@@ -1,15 +1,15 @@
 {
   "name": "w-geo",
-  "version": "1.2.60",
+  "version": "1.2.61",
   "main": "dist/w-geo.umd.js",
   "dependencies": {
-    "w-highcharts": "^1.0.75",
-    "w-optimization": "^1.0.92",
-    "w-statistic": "^1.0.95",
-    "wsemi": "^1.9.94"
+    "w-highcharts": "^1.0.76",
+    "w-optimization": "^1.0.93",
+    "w-statistic": "^1.0.97",
+    "wsemi": "^1.9.95"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.33"
+    "w-package-tools": "^1.1.34"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
