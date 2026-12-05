@@ -1,12 +1,12 @@
 {
   "name": "w-geo",
-  "version": "1.2.61",
+  "version": "1.2.62",
   "main": "dist/w-geo.umd.js",
   "dependencies": {
-    "w-highcharts": "^1.0.76",
-    "w-optimization": "^1.0.93",
-    "w-statistic": "^1.0.97",
-    "wsemi": "^1.9.95"
+    "w-highcharts": "^1.0.78",
+    "w-optimization": "^1.0.94",
+    "w-statistic": "^1.0.99",
+    "wsemi": "^1.9.103"
   },
   "devDependencies": {
     "w-package-tools": "^1.1.34"
