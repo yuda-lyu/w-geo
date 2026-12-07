@@ -1,15 +1,16 @@
 {
   "name": "w-geo",
-  "version": "1.2.66",
+  "version": "1.2.67",
+  "description": "大地工程分析:土壤分類、CPT判讀、液化分析與深度分層處理",
   "main": "dist/w-geo.umd.js",
   "dependencies": {
-    "w-highcharts": "^1.0.80",
-    "w-optimization": "^1.0.97",
-    "w-statistic": "^1.0.103",
-    "wsemi": "^1.9.106"
+    "w-highcharts": "^1.0.81",
+    "w-optimization": "^1.0.98",
+    "w-statistic": "^1.0.105",
+    "wsemi": "^1.9.107"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.36"
+    "w-package-tools": "^1.1.37"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
@@ -24,7 +25,15 @@
     "tool",
     "geotech",
     "nodejs",
-    "browser"
+    "browser",
+    "geotechnical",
+    "USCS",
+    "CPT",
+    "SPT",
+    "liquefaction",
+    "大地工程",
+    "土壤分類",
+    "液化分析"
   ],
   "author": "yuda-lyu(semisphere)",
   "license": "MIT"
