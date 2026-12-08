@@ -1,13 +1,13 @@
 {
   "name": "w-geo",
-  "version": "1.2.69",
+  "version": "1.2.70",
   "description": "大地工程分析:土壤分類、CPT判讀、液化分析與深度分層處理",
   "main": "dist/w-geo.umd.js",
   "dependencies": {
-    "w-highcharts": "^1.0.82",
-    "w-optimization": "^1.0.99",
-    "w-statistic": "^1.0.106",
-    "wsemi": "^1.9.108"
+    "w-highcharts": "^1.0.83",
+    "w-optimization": "^1.0.100",
+    "w-statistic": "^1.0.107",
+    "wsemi": "^1.9.109"
   },
   "devDependencies": {
     "w-package-tools": "^1.1.40"
