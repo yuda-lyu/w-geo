@@ -8,7 +8,7 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
-import interp1 from 'wsemi/src/interp1.mjs'
+import interp1DupX from './lib/_interp1DupX.mjs'
 
 
 function intrpPsdBySize(pfss, psizes, opt = {}) {
@@ -95,12 +95,12 @@ function intrpPsdBySize(pfss, psizes, opt = {}) {
             return sizeLogMin[keyFraction]
         }
 
-        //interp1
+        //interp1, 曲線可有重複粒徑
         let optP = {
             keyX: keySize,
             keyY: keyFraction,
         }
-        let pfraction = interp1(rls, sizeLog, optP)
+        let pfraction = interp1DupX(rls, sizeLog, optP)
         // console.log('pfraction', pfraction)
 
         //check

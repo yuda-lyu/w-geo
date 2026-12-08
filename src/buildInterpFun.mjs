@@ -5,8 +5,8 @@ import sortBy from 'lodash-es/sortBy.js'
 import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
-import interp1 from 'wsemi/src/interp1.mjs'
 import { calcDepthMax } from './calcDepthMaxMin.mjs'
+import interp1DupX from './lib/_interp1DupX.mjs'
 
 
 function buildInterpFun(ltdt, keyDepth, keyTarget, opt = {}) {
@@ -89,7 +89,7 @@ function buildInterpFun(ltdt, keyDepth, keyTarget, opt = {}) {
             x = [x]
         }
         let r = map(x, (v) => {
-            return interp1(ps, v, optInp)
+            return interp1DupX(ps, v, optInp) //同深度之多筆樣本使x重複
         })
         if (one) {
             r = r[0]

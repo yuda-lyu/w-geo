@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | R-JUDGE-FINITE-01 | 送入 wsemi `judge` 之運算元須為有限數:取自資料之值先 `cdbl`(2026-10-31,wsemi 1.9.35～1.9.36 `judge` 改以 `isenum` 判定且容差改 12 位有效數字) | 本檔 |
 | R-LIQ-CLONE-01 | 液化分析內部函數之複製與共用計算:公開入口複製一次、內部不重複複製、較快之複製須與 `cloneDeep` 同結果、與 PGA 無關之前段於多 PGA 間只算一次;輸出須與 1.2.49 逐字相同(2026-11-28,Gitea #232) | 本檔 |
+| R-INTERP1-DUPX-01 | 交給 wsemi `interp1` 之資料不得含相鄰重複 x;重複 x 沿用舊版之取值(2026-12-08,排程第 1009 項之下游) | 本檔 |
 
 ## R-JUDGE-FINITE-01 送入 `judge` 之運算元須為有限數
 
@@ -94,3 +95,33 @@
 - 凍結值測試:`test/unit-liquefactionFrozen.test.mjs`(期望值 `test/unit-liquefactionFrozen.json`,以 1.2.49 之 `src` 對 `test/tools/liqGen.mjs` 之合成輸入計算後凍結,比對「呼叫後之輸入＋輸出」之型別化序列化、拋錯與 console 輸出).執行:`npx mocha --no-parallel test/unit-liquefactionFrozen.test.mjs --timeout 180000`(以 `quiet-run --lock` 包).改 `liqGen.mjs` 之產生邏輯即須以 1.2.49 之 `src` 重產(`node test/tools/liqFrozenMake.mjs <1.2.49之根>`),不可以改後之程式碼重產.
 - 新舊對拍:`git archive <基準commit> src | tar -x -C ./tmp/ref`,再 `node test/tools/liqDuel.mjs ./tmp/ref . critical,spt,calcSpt,calcCpt,extractErr,vstress 500`,末行須為 `DUEL PASS`.
 - 使用端之實際呼叫參數夾具(Gitea #232,含使用端之鑽孔試驗數據)由主控保管,不入本庫.
+
+## R-INTERP1-DUPX-01 交給 wsemi `interp1` 之資料不得含相鄰重複 x,重複 x 沿用舊版之取值
+
+**背景**:wsemi 後續版之 `interp1` 遇有效點中相鄰兩點 x 相同時整組回 `{ err: 'invalid ps[<i>]: must have a distinct x' }`,1.9.108(含)以前照常內插.本套件之曲線內插含重複 x(相同深度之樣本、相同粒徑、液化沉陷 TS 法於 `CSR=0` 時各體積應變曲線之 `N160` 皆為 0),輸出須維持舊版之值,且本套件可先於 wsemi 發布(新舊版下結果相同).
+
+### 規則
+
+1. 呼叫 wsemi `interp1` 之 `ps` 無相鄰重複 x(依 x 排序者即嚴格遞增);相鄰重複 x 一律經 `src/lib/_interp1DupX.mjs`,不得直接交給 wsemi.無相鄰重複 x 者原樣呼叫.
+2. 重複 x 之處置即舊版實際行為(實跑舊版確認):不做單調檢查亦不反轉,照給定順序處理(故遞減且含重複 x 之資料於中間點一律「超出範圍」);範圍以第 1 點與末點之 x 為界,超出回 `{ err: 'out of x-range', msg, data: { ps, x, xmin, xmax } }`(液化沉陷之外插讀 `data.ps`);`linear` 取依序第 1 個含 x 之線段(重複值左側用該組第 1 個 y、右側用末個 y;重複在起點且 x 等於該值時為 `0/0=NaN`);`blocks` 取該線段終點之 y;`stairs` 取依序第 1 個中點區間含 x 之點之 y,`xMin`／`xMax` 之擴充與檢查同舊版.
+3. `interp1` 回之 `{ err }` 依各站點既有之錯誤通道回報(回傳物件、`console.log` 後回 `null`、記入 `err` 清單),不得改成靜默之 `null`.
+4. 處理模組為自寫之理由:要保持的是舊版 wsemi `interp1` 對重複 x 之選段規則,後續版不再提供,亦無其他套件提供同一定義;線性之算術仍交 wsemi(以選定之 2 點線段呼叫).`w-gis` 另有內容相同之一份(`src/_interp1DupX.mjs`),改其一須同改另一.
+
+### 盤點指令與站點全集(2026-12-08)
+
+盤點:`Grep "wsemi/src/interp1\.mjs|_interp1DupX\.mjs" src`.
+
+| 站點 | 資料 | 判準 |
+| --- | --- | --- |
+| `src/lib/_interp1DupX.mjs` | 處理模組:無相鄰重複 x 者原樣轉呼 wsemi `interp1` | 已套 |
+| `buildInterpFun.mjs`(`calcRelaPlasticity`、`calcEstmRelativeDensity` 經此) | 依深度排序之樣本,同深度可有多筆 | 已套 |
+| `intrpPsdBySize.mjs`(`dtIntrpPsd*`、`calcIntrpPsd*` 經此) | 使用端給定順序之粒徑曲線,可有重複粒徑 | 已套 |
+| `calcLiquefaction.mjs` TS 法第二段(`interp(N160s, …, interp1DupX)`) | x 為各曲線內插所得之 `N160`,`CSR=0` 時全為 0 | 已套 |
+| `calcLiquefaction.mjs` `interp` 之其餘呼叫(TS 法第一段、IY 法兩段、Seed 法 `CRR75` 兩段) | x 為固定曲線之值或固定標籤(`N172`、`FC`),嚴格單調(2026-12-08 逐條查) | 刻意不套(重複 x 不可能出現;位於熱路徑,不多掃一次) |
+| `calcEstmVerticalStress.mjs`(`interp1` 4 處) | `buildSvsAndSvps` 經 `calcDepthStartEndByDepth` 者深度嚴格遞增(重複即先拋錯) | 刻意不套(重複 x 不可能出現) |
+
+### 驗證
+
+- 測試 `test/unit-interp1DupX.test.mjs`,案例與期望值(1.9.108 之實際輸出)在 `test/tools/interp1DupCases.mjs`;以「重複 x 即拒收」之替身(`test/tools/wsemiInterp1DupStrict.mjs`,經 `registerWsemiDupStrict.mjs` 導向 `src/` 之引用)重跑同組案例,結果須逐值相同且交給 wsemi 之資料無相鄰重複 x(任一站點改回直呼 wsemi 即轉紅;整流程案例使全部固定曲線皆經替身,曲線若被改出重複 x 亦轉紅).
+- `CSR=0` 之體積應變維持 0.1%(`N160>0`)之案在上述案例檔.
+- 單跑:`npx mocha --no-parallel test/unit-interp1DupX.test.mjs --timeout 180000`.

@@ -23,6 +23,7 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import interp1 from 'wsemi/src/interp1.mjs'
+import interp1DupX from './lib/_interp1DupX.mjs'
 import dtmapping from 'wsemi/src/dtmapping.mjs'
 import cnst from './cnst.mjs'
 import { intrpDefPp } from './intrpDefParam.mjs'
@@ -175,7 +176,7 @@ function isSandByUSCS(soilClassification) {
 // }
 
 
-function interp(vx, vy, x) {
+function interp(vx, vy, x, funInterp = interp1) {
 
     //check
     if (size(vx) <= 0) {
@@ -196,7 +197,7 @@ function interp(vx, vy, x) {
     })
 
     //interp1
-    let y = interp1(ps, x)
+    let y = funInterp(ps, x)
 
     //check
     if (y.err) {
@@ -478,14 +479,14 @@ function sptVolumetricStrainTokimatsuAndSeed(N160, CSR) {
     N160s = N160sNew
     volumetricStrains = volumetricStrainsNew
 
-    //volumetricStrain
-    let volumetricStrain = interp(N160s, volumetricStrains, N160)
+    //volumetricStrain, x為各曲線內插所得之N160, 可相同(CSR=0時皆為0), 故經interp1DupX; 固定曲線之x嚴格單調者直接呼叫wsemi
+    let volumetricStrain = interp(N160s, volumetricStrains, N160, interp1DupX)
     if (get(volumetricStrain, 'err')) {
         // console.log('TS: r', volumetricStrain)
 
         if (volumetricStrain.err === 'out of x-range') {
 
-            //ps, interp1內部會排序x必定為遞增, 且為有效數據(至少2點)
+            //ps, 為有效數據(至少2點)且x遞增; 有重複x時不排序而保持原順序(N160s本即非遞減)
             let ps = volumetricStrain.data.ps
             // console.log('ps', ps)
 
