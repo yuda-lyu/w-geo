@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li></ul></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcPropInterfaceFrictionAngle">calcPropInterfaceFrictionAngle</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li></ul></li></ul>
     
 </nav>
 
@@ -62,9 +62,9 @@ import iseobj from 'wsemi/src/iseobj.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/relaPlasticity.test.js Github}
  * @memberOf w-geo
- * @param {Number} [LL=null] 輸入液限數字，單位%，預設null
- * @param {Number} [PI=null] 輸入塑性指數數字，單位%，預設null
- * @param {Number} [PL=null] 輸入塑限數字，單位%，預設null
+ * @param {Number} [LL=null] 輸入液限數字，單位%，&lt;=0者自動清除(視為未給、不參與反算，並於err記'液限為數字但&lt;=0，自動清除')，預設null
+ * @param {Number} [PI=null] 輸入塑性指數數字，單位%，&lt;=0者自動清除(同LL，err記'塑性指數為數字但&lt;=0，自動清除')，預設null
+ * @param {Number} [PL=null] 輸入塑限數字，單位%，&lt;=0者自動清除(同LL，err記'塑限為數字但&lt;=0，自動清除')，預設null
  * @returns {Object} 回傳物件，含鍵值LL、PI、PL
  * @example
  *
@@ -168,33 +168,36 @@ import iseobj from 'wsemi/src/iseobj.mjs'
 function relaPlasticity(LL, PI, PL, WC = null) {
     let kpErr = {} //非中斷報錯訊息
 
-    //LL, %
+    //LL, %, &lt;=0者清除(視為未給, 不參與反算), 訊息不帶值
     if (isnum(LL)) {
         LL = cdbl(LL)
         if (LL &lt;= 0) {
-            kpErr['LL'] = `液限[${LL}]為數字但&lt;=0，自動清除`
+            kpErr['LL'] = `液限為數字但&lt;=0，自動清除`
+            LL = null
         }
     }
     else {
         LL = null
     }
 
-    //PL, %
+    //PL, %, &lt;=0者清除(視為未給, 不參與反算), 訊息不帶值
     if (isnum(PL)) {
         PL = cdbl(PL)
         if (PL &lt;= 0) {
-            kpErr['PL'] = `塑限[${PL}]為數字但&lt;=0，自動清除`
+            kpErr['PL'] = `塑限為數字但&lt;=0，自動清除`
+            PL = null
         }
     }
     else {
         PL = null
     }
 
-    //PI, %
+    //PI, %, &lt;=0者清除(視為未給, 不參與反算), 訊息不帶值
     if (isnum(PI)) {
         PI = cdbl(PI)
         if (PI &lt;= 0) {
-            kpErr['PI'] = `塑性指數[${PI}]為數字但&lt;=0，自動清除`
+            kpErr['PI'] = `塑性指數為數字但&lt;=0，自動清除`
+            PI = null
         }
     }
     else {
@@ -360,7 +363,7 @@ export default relaPlasticity
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Thu Dec 10 2026 07:17:08 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Dec 11 2026 11:39:41 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
