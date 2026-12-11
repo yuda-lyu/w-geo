@@ -21,7 +21,8 @@ function buildIntrpSvSvp(ed, depth) {
             ...ed.svs,
         ]
     }
-    let dsvp0 = get(rsv0, '0', null)
+    let rsvp0 = get(ed, 'svps.0', null)
+    let dsvp0 = get(rsvp0, '0', null)
     if (dsvp0 > 0) {
         ed.svps = [
             [0, 0],
@@ -237,4 +238,5 @@ function calcEstmVerticalStress(ltdt, opt = {}) {
 }
 
 
+export { buildIntrpSvSvp } //內部函數, 只供單元測試, 不經WGeo.mjs公開
 export default calcEstmVerticalStress

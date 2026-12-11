@@ -124,7 +124,11 @@ function buildSvsAndSvps(ltdt, opt = {}) {
         }]
 
     //calcDepthStartEndByDepth, 由中點深度反算起訖深度
-    rs = calcDepthStartEndByDepth(rs)
+    rs = calcDepthStartEndByDepth(rs, {
+        keyDepth,
+        keyDepthStart,
+        keyDepthEnd,
+    })
     // console.log('rs(calcDepthStartEndByDepth)', rs)
 
     //檢核, 深度(depth)位於 7.82m 處:
@@ -166,13 +170,13 @@ function buildSvsAndSvps(ltdt, opt = {}) {
     each(rsn, (v, k) => {
 
         //sv, svp(kN/m2)
-        svs.push([v.depth, v.sv])
-        svps.push([v.depth, Math.min(v.svpUsual, v.svpDesign)]) //選svpUsual與svpDesign較小值, 偏保守
+        svs.push([v[keyDepth], v.sv])
+        svps.push([v[keyDepth], Math.min(v.svpUsual, v.svpDesign)]) //選svpUsual與svpDesign較小值, 偏保守
 
         //rd, rsat(kN/m3)
         let vv = get(rs, k)
-        rds.push([vv.depth, vv[keyRd]])
-        rsats.push([vv.depth, vv[keyRsat]])
+        rds.push([vv[keyDepth], vv[keyRd]])
+        rsats.push([vv[keyDepth], vv[keyRsat]])
 
     })
     // console.log('svs', svs)

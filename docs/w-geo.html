@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li></ul></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcPropInterfaceFrictionAngle">calcPropInterfaceFrictionAngle</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li></ul></li></ul>
     
 </nav>
 
@@ -2360,6 +2360,410 @@
     <dd>
         
 <span class="param-type">Array</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id=".calcPropInterfaceFrictionAngle"><span class="type-signature type-signature-async, static">(async, static) </span>calcPropInterfaceFrictionAngle<span class="signature">(ltdt, xMeanTarget, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>以線性迴歸計算界面摩擦角之最佳估計(BE)與95%信賴上下界(UE、LE)</p>
+<p>Unit Test: <a href="https://github.com/yuda-lyu/w-geo/blob/master/test/calcPropInterfaceFrictionAngle.test.mjs">Github</a></p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="calcPropInterfaceFrictionAngle.mjs.html">calcPropInterfaceFrictionAngle.mjs</a>, <a href="calcPropInterfaceFrictionAngle.mjs.html#line32">line 32</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>ltdt</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Array</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入數據物件陣列，各物件之x為D50或PI，y為phi_peak或phi_residual，x、y皆為有效數字之點至少須3點(信賴區間之t分布自由度為點數-2)，不足3點則reject錯誤'invalid ltdt: must be an array of at least 3 points with valid x and y'，0點則reject錯誤'no effective data'</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>xMeanTarget</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+|
+
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入指定D50或PI處內插BE值之x，通常為全部試體之平均D50或平均PI，須為有效數字(有限數字或數字字串)，非有效數字則reject錯誤'invalid xMeanTarget: must be a valid number'</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>opt</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>{}</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設定物件，預設{}</p>
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>keyX</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>'x'</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入x欄位鍵名稱字串，預設'x'</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>keyY</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>'y'</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入y欄位鍵名稱字串，預設'y'</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>useRegIntercept</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Boolean</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>true</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入線性迴歸是否使用截距布林值，預設true</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳Promise，resolve回傳物件，含鍵值rgl(迴歸之m、b)、BE、UE、LE、psBE、psUE、psLE，reject回傳錯誤</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise</span>
 
 
 
@@ -5193,7 +5597,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入液限數字，單位%，預設null</p></td>
+            <td class="description last"><p>輸入液限數字，單位%，&lt;=0者自動清除(視為未給、不參與反算，並於err記'液限為數字但&lt;=0，自動清除')，預設null</p></td>
         </tr>
 
     
@@ -5233,7 +5637,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入塑性指數數字，單位%，預設null</p></td>
+            <td class="description last"><p>輸入塑性指數數字，單位%，&lt;=0者自動清除(同LL，err記'塑性指數為數字但&lt;=0，自動清除')，預設null</p></td>
         </tr>
 
     
@@ -5273,7 +5677,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入塑限數字，單位%，預設null</p></td>
+            <td class="description last"><p>輸入塑限數字，單位%，&lt;=0者自動清除(同LL，err記'塑限為數字但&lt;=0，自動清除')，預設null</p></td>
         </tr>
 
     
@@ -5457,7 +5861,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入乾單位重數字，單位kN/m3，預設null</p></td>
+            <td class="description last"><p>輸入乾單位重數字，單位kN/m3，&lt;=0者自動清除(視為未給、不參與反算，並於err記'乾單位重為數字但&lt;=0，自動清除')，介於0與水單位重之間者保留並於err提示，預設null</p></td>
         </tr>
 
     
@@ -5497,7 +5901,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入飽和單位重數字，單位kN/m3，預設null</p></td>
+            <td class="description last"><p>輸入飽和單位重數字，單位kN/m3，&lt;=0者自動清除(同rd，err記'飽和單位重為數字但&lt;=0，自動清除')，介於0與水單位重之間者保留並於err提示，預設null</p></td>
         </tr>
 
     
@@ -5537,7 +5941,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入比重數字，無單位，預設null</p></td>
+            <td class="description last"><p>輸入比重數字，無單位，&lt;=0者自動清除(同rd，err記'比重為數字但&lt;=0，自動清除')，預設null</p></td>
         </tr>
 
     
@@ -5577,7 +5981,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入孔隙比數字，無單位，預設null</p></td>
+            <td class="description last"><p>輸入孔隙比數字，無單位，&lt;=0者自動清除(同rd，err記'孔隙比為數字但&lt;=0，自動清除')，預設null</p></td>
         </tr>
 
     
@@ -6127,7 +6531,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="smoothDepthByKey.mjs.html">smoothDepthByKey.mjs</a>, <a href="smoothDepthByKey.mjs.html#line34">line 34</a>
+        <a href="smoothDepthByKey.mjs.html">smoothDepthByKey.mjs</a>, <a href="smoothDepthByKey.mjs.html#line35">line 35</a>
     </li></ul></dd>
     
 
@@ -6456,7 +6860,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入提取窗形方式之設定物件，預設{}</p>
+            <td class="description last"><p>輸入提取窗形方式之設定物件，窗形之優先序：ranger.countHalf給了而有效(非負之有效整數，0至4294967295，Infinity、'0x10'等無效)則用點數窗；否則ranger.depthHalf給了而有效(正數)則用深度窗；兩者皆未給或皆無效則用點數窗且countHalf=5；兩者皆給且皆有效則用點數窗(明給之點數優先)，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -6492,7 +6896,7 @@
             <td class="type">
             
                 
-<span class="param-type">Intger</span>
+<span class="param-type">Integer</span>
 
 
 
@@ -6519,7 +6923,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入提取上下點數整數，例如給予5代表上下取5點加自己共11點，預設5</p></td>
+            <td class="description last"><p>輸入提取上下點數整數，例如給予5代表上下取5點加自己共11點，未給或無效時改看ranger.depthHalf，兩者皆未給或皆無效時為5</p></td>
         </tr>
 
     
@@ -6554,12 +6958,10 @@
             
                 <td class="default">
                 
-                    <code>0.25</code>
-                
                 </td>
             
 
-            <td class="description last"><p>輸入提取上下距離數字，單位m，例如給予0.25代表上下取0.25m共0.5m，預設0.25</p></td>
+            <td class="description last"><p>輸入提取上下距離正數，單位m，例如給予0.25代表取與自身深度差小於0.25m之點(共約0.5m)，僅於ranger.countHalf未給或無效時使用，預設未給</p></td>
         </tr>
 
     
@@ -6599,7 +7001,7 @@
 
         
 <div class="param-desc">
-    <p>回傳平滑化後陣列</p>
+    <p>回傳平滑化後陣列，各列為新物件(深度欄位轉為數字)，不修改輸入rows之物件</p>
 </div>
 
 
@@ -10228,7 +10630,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Thu Dec 10 2026 07:17:08 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Dec 11 2026 11:39:41 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

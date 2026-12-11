@@ -65,12 +65,12 @@ function buildInterpFun(ltdt, keyDepth, keyTarget, opt = {}) {
     ps = sortBy(ps, 'x') //深度已變更為x
     // console.log('ps', ps)
 
-    //calcDepthMax
+    //calcDepthMax, 最大深度以0.1m為單位進位, 作為stairs之範圍上限(calcDepthMax之進位選項為approximate)
     let depthMax = calcDepthMax(ltdt, {
         keyDepth,
         keyDepthStart,
         keyDepthEnd,
-        useCeil: true,
+        approximate: true,
     })
 
     //optInp

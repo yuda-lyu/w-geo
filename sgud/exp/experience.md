@@ -39,3 +39,14 @@
 - **對拍之序列化須含物件同一性**:`JSON.stringify` 看不到「輸出與輸入共用物件」與別名;`test/tools/liqSer.mjs` 之 `ser` 首見記 `@id`、再見記 `#id`,並區分 `-0`、`NaN`、`undefined`、原型;console 輸出(Error 取名稱與訊息)與拋錯亦比.
 - **錯誤路徑之變異須有可觀察之輸入**:「拋錯時回傳之 `ltdt` 未改寫 PGA」「拋錯時未複製 `preCalc`」兩變異只在「`returnLtdtForEachPga: true` 且液化分析拋錯」時可觀察;純隨機之產生器 60 組內碰不到而存活,改以「情境」先選(各錯誤路徑及其與逐 PGA 回傳之組合)後才被抓到.凍結值之選案亦須以情境為特徵.
 - **主控之 `quiet-run` 經 cmd 執行,空字串參數(`""`)會消失**:變異腳本以 `all` 等明確值代替,並對「0 個變異被執行」報失敗(首輪即因此空跑而誤報全抓到).
+
+## 6. 「給了 opt 卻不生效」之修正與測試(2026-12-11,排程第 1070 項第 a 輪)
+
+- **鍵名類之 oracle**:「給自訂鍵名之結果 = 預設鍵名之結果」只證得「有讀到值」;同列另放預設欄名之誘餌值(與自訂欄不同),才證明讀的是自訂欄而非仍讀預設欄(`dtIntrpPsdBySize` 之 `GSP` 即如此抓到).
+- **選項名不存在會被靜默忽略**:`buildInterpFun` 傳 `useCeil` 給 `calcDepthMax`,後者只讀 `approximate`;改動前 Grep 被呼叫函數之 `get(opt, '<名>')` 即可查出.
+- **公開 API 觀察不到之內部錯誤**:`calcEstmVerticalStress` 之 `dsvp0` 誤取 `svs` 首點,公開路徑下 `svs`、`svps` 首點同源而無差異;以具名匯出內部函數(不經 `WGeo.mjs`)直測.修前鏡像之舊檔無此匯出,測試以命名空間匯入(`import * as m`)取得,缺匯出時該案紅而不致整檔載入失敗.
+- **`calcCpt` 之測試列須每列帶 `coe_a`**:`calcCptCore` 逐列檢查,缺則 throw `coe_a[undefined] is not a number`.
+- **量測差異之腳本取欄位要掃全部列**:首列之 `Qt` 等為 `null` 時,只取首列之鍵會漏掉該欄而誤判「無差異」.
+- **`smoothDepthByKey` 之窗形改動影響面大**:`calcCpt` 之 `average`／`averageIn95` 預設 `depthHalf=0.25` 自本輪起生效,5000 列樣本每列皆有差異、`iIcn` 約 4% 列改變;此類「修正使既有預設實際生效」之改動須量化並寫入 README〈Breaking changes〉.
+- **w-statistic `studentTInv` 以字串 reject(非 `Error`)**:呼叫端之錯誤處理不可倚賴 `e.message`;本套件改為事先檢查點數,不讓其拒絕值外洩.
+- **計數、索引類之整數選項用 wsemi `iseint(v, { use: 'count' })`,不用 `isp0int`**:`isp0int` 依數學定義,收 `Infinity`、`'0x10'`、`'0b1'` 及大於 4294967295 之整數;`smoothDepthByKey` 沿用既有之 `isp0int` 判 `countHalf`,至外審才發現 `Infinity` 會蓋過有效之 `depthHalf`.沿用既有判定函數時,同樣以 `Infinity`、16 進位字串、超大整數各試一次.變異工具只改呼叫之引數與條件,不會換成另一個判定函數,所以這類缺口靠變異抓不到.

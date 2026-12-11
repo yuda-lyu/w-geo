@@ -7,8 +7,9 @@ import arrAt from 'wsemi/src/arrAt.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import cint from 'wsemi/src/cint.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import isp0int from 'wsemi/src/isp0int.mjs'
+import iseint from 'wsemi/src/iseint.mjs'
 import arrAverage from 'w-statistic/src/arrAverage.mjs'
 import arrStd from 'w-statistic/src/arrStd.mjs'
 import arrCount from 'w-statistic/src/arrCount.mjs'
@@ -24,10 +25,10 @@ import arrCount from 'w-statistic/src/arrCount.mjs'
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepth='depth'] 輸入深度欄位鍵名稱字串，預設'depth'
  * @param {String} [opt.methodSmooth='average'] 輸入平滑化方法字串，可選'average'、'averageIn95'、'maxCount'，預設'average'
- * @param {Object} [opt.ranger={}] 輸入提取窗形方式之設定物件，預設{}
- * @param {Intger} [opt.ranger.countHalf=5] 輸入提取上下點數整數，例如給予5代表上下取5點加自己共11點，預設5
- * @param {Number} [opt.ranger.depthHalf=0.25] 輸入提取上下距離數字，單位m，例如給予0.25代表上下取0.25m共0.5m，預設0.25
- * @returns {Array} 回傳平滑化後陣列
+ * @param {Object} [opt.ranger={}] 輸入提取窗形方式之設定物件，窗形之優先序：ranger.countHalf給了而有效(非負之有效整數，0至4294967295，Infinity、'0x10'等無效)則用點數窗；否則ranger.depthHalf給了而有效(正數)則用深度窗；兩者皆未給或皆無效則用點數窗且countHalf=5；兩者皆給且皆有效則用點數窗(明給之點數優先)，預設{}
+ * @param {Integer} [opt.ranger.countHalf=5] 輸入提取上下點數整數，例如給予5代表上下取5點加自己共11點，未給或無效時改看ranger.depthHalf，兩者皆未給或皆無效時為5
+ * @param {Number} [opt.ranger.depthHalf] 輸入提取上下距離正數，單位m，例如給予0.25代表取與自身深度差小於0.25m之點(共約0.5m)，僅於ranger.countHalf未給或無效時使用，預設未給
+ * @returns {Array} 回傳平滑化後陣列，各列為新物件(深度欄位轉為數字)，不修改輸入rows之物件
  * @example
  * 待補充
  */
@@ -41,19 +42,21 @@ function smoothDepthByKey(rows, key, opt = {}) {
         return []
     }
 
-    //countHalf
+    //countHalf, depthHalf, 窗形之優先序: countHalf給了而有效 > depthHalf給了而有效 > 預設點數窗countHalf=5
     let countHalf = get(opt, 'ranger.countHalf')
-    if (!isp0int(countHalf)) {
-        countHalf = 5 //上下取5點加自己共11點
-    }
-    countHalf = cint(countHalf)
-
-    //depthHalf
     let depthHalf = get(opt, 'ranger.depthHalf')
-    if (!isnum(depthHalf)) {
-        depthHalf = 0.25 //上下取0.25m共0.5m
+    if (iseint(countHalf, { use: 'count' })) { //非負之有效整數(0~4294967295), Infinity、'0x10'等無效
+        countHalf = cint(countHalf)
+        depthHalf = null
     }
-    depthHalf = cdbl(depthHalf)
+    else if (isenum(depthHalf, { use: 'positive' })) {
+        countHalf = null
+        depthHalf = cdbl(depthHalf) //取與自身深度差小於depthHalf之點
+    }
+    else {
+        countHalf = 5 //上下取5點加自己共11點
+        depthHalf = null
+    }
 
     //keyDepth
     let keyDepth = get(opt, 'keyDepth')
@@ -73,9 +76,11 @@ function smoothDepthByKey(rows, key, opt = {}) {
         let d = get(v, keyDepth)
         let r = get(v, key)
         if (isnum(d) && (isestr(r) || isnum(r))) { //key值允許字串或數字
-            v[keyDepth] = cdbl(d)
-            v[key] = r
-            ltdtEff.push(v)
+            ltdtEff.push({
+                ...v,
+                [keyDepth]: cdbl(d),
+                [key]: r,
+            }) //先複製再寫入, 不修改呼叫端之物件
         }
     })
 

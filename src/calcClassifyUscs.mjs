@@ -4,6 +4,7 @@ import join from 'lodash-es/join.js'
 import isNumber from 'lodash-es/isNumber.js'
 import isnum from 'wsemi/src/isnum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
+import trim from 'wsemi/src/trim.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import judge from 'wsemi/src/judge.mjs'
 
@@ -15,12 +16,22 @@ let cErrLL = `is not a number or '${cEmpty}' or '${cNP}'`
 let cErrPI = cErrLL
 
 
+//isMarker, 標記比對先去頭尾空白、區分大小寫(與calcLiquefaction之NP判斷一致)
+function isMarker(v) {
+    if (!isestr(v)) {
+        return false
+    }
+    let t = trim(v)
+    return t === cEmpty || t === cNP
+}
+
+
 function cvLL(oLL) {
     let LL = null
     if (isnum(oLL)) {
         LL = cdbl(oLL)
     }
-    else if (oLL === cEmpty || oLL === cNP) { //PI與LL可以給予NP
+    else if (isMarker(oLL)) { //PI與LL可以給予NP
         LL = 40
     }
     else {
@@ -35,7 +46,7 @@ function cvPI(oPI) {
     if (isnum(oPI)) {
         PI = cdbl(oPI)
     }
-    else if (oPI === cEmpty || oPI === cNP) { //PI與LL可以給予NP
+    else if (isMarker(oPI)) { //PI與LL可以給予NP
         PI = 0
     }
     else {

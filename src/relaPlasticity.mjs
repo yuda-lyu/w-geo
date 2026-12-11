@@ -15,9 +15,9 @@ import iseobj from 'wsemi/src/iseobj.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/relaPlasticity.test.js Github}
  * @memberOf w-geo
- * @param {Number} [LL=null] 輸入液限數字，單位%，預設null
- * @param {Number} [PI=null] 輸入塑性指數數字，單位%，預設null
- * @param {Number} [PL=null] 輸入塑限數字，單位%，預設null
+ * @param {Number} [LL=null] 輸入液限數字，單位%，<=0者自動清除(視為未給、不參與反算，並於err記'液限為數字但<=0，自動清除')，預設null
+ * @param {Number} [PI=null] 輸入塑性指數數字，單位%，<=0者自動清除(同LL，err記'塑性指數為數字但<=0，自動清除')，預設null
+ * @param {Number} [PL=null] 輸入塑限數字，單位%，<=0者自動清除(同LL，err記'塑限為數字但<=0，自動清除')，預設null
  * @returns {Object} 回傳物件，含鍵值LL、PI、PL
  * @example
  *
@@ -121,33 +121,36 @@ import iseobj from 'wsemi/src/iseobj.mjs'
 function relaPlasticity(LL, PI, PL, WC = null) {
     let kpErr = {} //非中斷報錯訊息
 
-    //LL, %
+    //LL, %, <=0者清除(視為未給, 不參與反算), 訊息不帶值
     if (isnum(LL)) {
         LL = cdbl(LL)
         if (LL <= 0) {
-            kpErr['LL'] = `液限[${LL}]為數字但<=0，自動清除`
+            kpErr['LL'] = `液限為數字但<=0，自動清除`
+            LL = null
         }
     }
     else {
         LL = null
     }
 
-    //PL, %
+    //PL, %, <=0者清除(視為未給, 不參與反算), 訊息不帶值
     if (isnum(PL)) {
         PL = cdbl(PL)
         if (PL <= 0) {
-            kpErr['PL'] = `塑限[${PL}]為數字但<=0，自動清除`
+            kpErr['PL'] = `塑限為數字但<=0，自動清除`
+            PL = null
         }
     }
     else {
         PL = null
     }
 
-    //PI, %
+    //PI, %, <=0者清除(視為未給, 不參與反算), 訊息不帶值
     if (isnum(PI)) {
         PI = cdbl(PI)
         if (PI <= 0) {
-            kpErr['PI'] = `塑性指數[${PI}]為數字但<=0，自動清除`
+            kpErr['PI'] = `塑性指數為數字但<=0，自動清除`
+            PI = null
         }
     }
     else {

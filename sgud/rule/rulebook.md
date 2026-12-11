@@ -9,6 +9,9 @@
 | R-JUDGE-FINITE-01 | 送入 wsemi `judge` 之運算元須為有限數:取自資料之值先 `cdbl`(2026-10-31,wsemi 1.9.35～1.9.36 `judge` 改以 `isenum` 判定且容差改 12 位有效數字) | 本檔 |
 | R-LIQ-CLONE-01 | 液化分析內部函數之複製與共用計算:公開入口複製一次、內部不重複複製、較快之複製須與 `cloneDeep` 同結果、與 PGA 無關之前段於多 PGA 間只算一次;輸出須與 1.2.49 逐字相同(2026-11-28,Gitea #232) | 本檔 |
 | R-INTERP1-DUPX-01 | 交給 wsemi `interp1` 之資料不得含相鄰重複 x;重複 x 沿用舊版之取值(2026-12-08,排程第 1009 項之下游) | 本檔 |
+| R-OPT-KEY-01 | 給了 opt 之鍵名或選項即須生效:讀欄位用鍵名變數、往深度工具函數轉傳鍵名、傳給被呼叫函數之選項名須存在(2026-12-11,排程第 1070 項) | 本檔 |
+| R-SMOOTH-WIN-01 | `smoothDepthByKey` 窗形之優先序(點數窗 > 深度窗 > 預設點數窗 5)與不改呼叫端物件(2026-12-11,排程第 1070 項) | 本檔 |
+| R-INPUT-CLEAR-01 | 參數檢測與自動清除:必要參數無效即拒絕且訊息固定不含值、標記先去頭尾空白再比對、訊息寫「自動清除」者確實清為 `null`(2026-12-11,排程第 1070 項) | 本檔 |
 
 ## R-JUDGE-FINITE-01 送入 `judge` 之運算元須為有限數
 
@@ -125,3 +128,66 @@
 - 測試 `test/unit-interp1DupX.test.mjs`,案例與期望值(1.9.108 之實際輸出)在 `test/tools/interp1DupCases.mjs`;以「重複 x 即拒收」之替身(`test/tools/wsemiInterp1DupStrict.mjs`,經 `registerWsemiDupStrict.mjs` 導向 `src/` 之引用)重跑同組案例,結果須逐值相同且交給 wsemi 之資料無相鄰重複 x(任一站點改回直呼 wsemi 即轉紅;整流程案例使全部固定曲線皆經替身,曲線若被改出重複 x 亦轉紅).
 - `CSR=0` 之體積應變維持 0.1%(`N160>0`)之案在上述案例檔.
 - 單跑:`npx mocha --no-parallel test/unit-interp1DupX.test.mjs --timeout 180000`.
+
+## R-OPT-KEY-01 給了 opt 之鍵名或選項即須生效
+
+**背景**:排程第 1070 項之審計指出數處「給了 opt 卻不生效」:`dtIntrpPsdBySize` 取得 `opt.keyGSP` 後仍讀 `dt.GSP`;`buildSvsAndSvps` 未把深度鍵名轉傳給 `calcDepthStartEndByDepth`,迴圈內又寫死 `v.depth`;`buildInterpFun` 傳給 `calcDepthMax` 之 `useCeil` 不存在(其進位選項名為 `approximate`)而被靜默忽略.
+
+### 規則
+
+1. 讀資料列之欄位一律用 opt 解析後之鍵名變數(`v[keyDepth]`、`get(dt, keyGSP)`),不寫死預設欄名.
+2. 呼叫本套件之深度工具函數(`calcDepthStartEndByDepth`、`calcDepthMax`、`calcDepthMin`、`calcDepthMaxMin`)時,轉傳 `keyDepth`、`keyDepthStart`、`keyDepthEnd`(或整個 `opt`).
+3. 傳給被呼叫函數之選項名須存在於被呼叫函數(以 Grep 被呼叫函數之 `get(opt, '<名>')` 核對);不存在之選項名會被靜默忽略.
+4. 測試以「給自訂鍵名之結果與預設鍵名相同」為 oracle,另以同列放置預設欄名之誘餌值(與自訂欄不同),證明讀的是自訂欄.
+
+### 盤點指令與站點全集(2026-12-11)
+
+盤點:`Grep "(calcDepthStartEndByDepth|calcDepthMax|calcDepthMin|calcDepthMaxMin)\(" src`(扣除定義與 JSDoc 範例須 8 處).判準:已轉傳/本輪補套/已知缺口.
+
+| 站點 | 判準 |
+| --- | --- |
+| `buildInterpFun.mjs` `calcDepthMax` | **本輪補套**:鍵名已轉傳;選項 `useCeil` 改 `approximate`(stairs 之範圍上限以 0.1m 進位) |
+| `buildSvsAndSvps.mjs` `calcDepthStartEndByDepth` | **本輪補套**:轉傳三個鍵名;迴圈內 `svs`、`svps`、`rds`、`rsats` 之深度改讀 `[keyDepth]` |
+| `calcCptLayers.mjs`、`calcCptUnitWeight.mjs`、`calcDepthStartEndFromCenter.mjs` `calcDepthStartEndByDepth` | 已轉傳(整個 `opt`) |
+| `calcDepthStartEndByGroup.mjs` `calcDepthStartEndByDepth` | 已轉傳(三鍵名與 `depthEndMax`) |
+| `calcDepthMaxMin.mjs` `calcDepthMax`、`calcDepthMin` | 已轉傳(整個 `opt`) |
+| `dtIntrpPsdBySize.mjs` 讀 `GSP` | **本輪補套**(`get(dt, keyGSP, '')`) |
+| `dtIntrpPsdContentIso.mjs:77-80`、`dtIntrpPsdContentUscs.mjs:110-114` `find(psds, { size: … })` | **已知缺口**(本輪範圍外,未修):寫死 `size`,給 `opt.keySize` 時找不到粒徑;已記 `sgud/state/state.md` |
+
+### 測試對應
+
+`test/unit-optApplied.test.mjs` 之 `D-GE02`(7 案)、`D-GE03`(4 案)、`D-GE04`(5 案)、`D-GE17`(3 案,經具名匯出 `buildIntrpSvSvp`).單跑:`npx mocha --no-parallel test/unit-optApplied.test.mjs --timeout 180000`(以 `quiet-run --lock` 包).
+
+## R-SMOOTH-WIN-01 `smoothDepthByKey` 窗形之優先序與不改呼叫端物件
+
+### 規則
+
+1. `ranger.countHalf` 為非負之有效整數(wsemi `iseint` 之 `count`,0～4294967295;`Infinity`、`'0x10'`、`'0b1'`、大於 4294967295 之整數無效——`isp0int` 依數學定義收此等值,不用)→ 點數窗;否則 `ranger.depthHalf` 為正有限數(`isenum` 之 `positive`)→ 深度窗;兩者皆無效或皆未給 → 點數窗 5.兩者皆給時用點數窗(主控裁示,2026-12-11).
+2. 不改寫呼叫端 `rows` 之物件:寫入深度與平滑值前先複製該列(`{ ...v, … }`).
+3. 優先序寫入 JSDoc 之 `ranger`、`countHalf`、`depthHalf` 說明.
+
+### 已知影響
+
+`calcCpt` 之 `methodSmooth` 為 `'average'`、`'averageIn95'` 且未給 `ranger` 時,其預設 `depthHalf=0.25` 自本輪起實際生效(舊版因預設點數窗而忽略);`'none'` 不受影響.量化見 README〈Breaking changes〉.
+
+### 測試對應
+
+`test/unit-optApplied.test.mjs` 之 `D-GE05`(11 案,含「深度窗與點數窗結果至少一處不同」之前提斷言,oracle 為以獨立寫法算之窗內平均;`countHalf` 為 `Infinity`、`'0x10'` 之案於 `isp0int` 版為紅).
+
+## R-INPUT-CLEAR-01 參數檢測與自動清除
+
+依主控跨套件規格〈輸入參數之檢測機制〉(K2 一般參數必填、V19 訊息格式 `invalid <名>: must be <說明>`、V20 訊息不含輸入值、§3.2 標記先去頭尾空白再比對且區分大小寫).
+
+### 規則與站點(2026-12-11)
+
+| 站點 | 規則 |
+| --- | --- |
+| `calcPropInterfaceFrictionAngle.mjs` `xMeanTarget` | 以 `isenum` 判定,無效即 reject `invalid xMeanTarget: must be a valid number`;有效者 `cdbl` |
+| `calcPropInterfaceFrictionAngle.mjs` 有效點數 | 0 點維持 `no effective data`;1、2 點 reject `invalid ltdt: must be an array of at least 3 points with valid x and y`(UE/LE 之信賴區間需自由度 `nps-2 >= 1`);不倚賴 w-statistic `studentTInv` 拒絕值之型別 |
+| `calcClassifyUscs.mjs` `LL`、`PI` 之標記(`-`、`NP`) | 先 `trim` 再比對,區分大小寫(同 `calcLiquefaction`) |
+| `relaPlasticity.mjs` `LL`、`PL`、`PI` <=0 | 記 `<名>為數字但<=0，自動清除` 後清為 `null`,不參與反算 |
+| `relaPorous.mjs` `rd`、`rsat`、`GS`、`e` <=0 | 同上;`rd`、`rsat` 介於 0 與水單位重之間者保留值並維持原訊息(含值,屬後續輪次) |
+
+### 測試對應
+
+`test/unit-optApplied.test.mjs` 之 `D-GE06`(3 案)、`D-GE07`(3 案,含 0 點維持 `no effective data` 之案)、`D-GE10`(3 案)、`D-GE14`(5 案).

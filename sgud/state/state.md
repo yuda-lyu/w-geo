@@ -2,7 +2,7 @@
 
 本檔記載當前已開發功能之最新狀態:各功能做到哪裡、對應之規則帳本條目與測試檔、已知缺口與待辦、最近一次驗證或發布之版本.只記現況,不寫過程(過程見 `sgud/exp/experience.md`).規則帳本為藍圖(`sgud/rule/rulebook.md`),兩者比對即知尚未做到者.
 
-套件:`w-geo`(大地工程分析工具套件;`package.json` version 未動,現為 1.2.49,2026-11-28 修正輪(Gitea #232)之改動待主控複審並發布).相依 `wsemi` ^1.9.83、`w-optimization` ^1.0.82、`w-statistic` ^1.0.85、`w-highcharts` ^1.0.65,devDependencies `w-package-tools` ^1.1.32.
+套件:`w-geo`(大地工程分析工具套件;`package.json` version 未動,現為 1.2.73;2026-12-11 排程第 1070 項第 a 輪之改動未提交、待主控複審並發布).相依 `wsemi` ^1.9.112、`w-optimization` ^1.0.103、`w-statistic` ^1.0.110、`w-highcharts` ^1.0.86,devDependencies `w-package-tools` ^1.1.40.
 
 ## 功能現況
 
@@ -12,13 +12,13 @@
 | --- | --- | --- | --- | --- |
 | 深度檢查 | `checkDepth`、`checkDepthStartEnd` | 完成 | R-JUDGE-FINITE-01(站點已套) | `checkDepth`、`checkDepthStartEnd` |
 | 起訖深度與深度互算 | `calcDepthStartEndByDepth`、`calcDepthStartEndByConnect`、`calcDepthStartEndByGroup`、`calcDepthByDepthStartEnd`、`calcDepthStartEndFromCenter`、`calcDepthMaxMin` | 完成(2026-10-31:`ByConnect`、`ByGroup` 之原始值直送 `judge` 處補 `cdbl`) | R-JUDGE-FINITE-01 | `calcDepthStartEndByDepth`、`calcDepthStartEndByConnect`(含 `f7`)、`calcDepthStartEndByGroup`(含 `f5`)、`calcDepthByDepthStartEnd`、`calcDepthMaxMin`;`calcDepthStartEndFromCenter` 無獨立測試檔 |
-| 依深度分組／分割／合併／裁切 | `groupByDepthStartEnd`、`sepDepthStartEndByDepth`、`mergeByDepthStartEnd`、`cutByDepthStartEnd`、`complementDepthData`、`calcLayersByMerge`、`calcLayersByCompress`、`smoothDepthByKey` | 完成(2026-10-31:`groupByDepthStartEnd`、`sepDepthStartEndByDepth` 補 `cdbl`) | R-JUDGE-FINITE-01 | `groupByDepthStartEnd`(含 `f6`)、`sepDepthStartEndByDepth`(含 `f7`)、`mergeByDepthStartEnd`、`cutByDepthStartEnd`、`complementDepthData`、`calcLayersByCompress`;`calcLayersByMerge`、`smoothDepthByKey` 無獨立測試檔 |
-| 土壤分類 USCS 與粒徑 | `calcClassifyUscs`、`intrpPsdBySize`、`calcIntrpPsdContentIso`／`Uscs`、`dtIntrpPsd*`、`calcRelaPsdContent`／`dtRelaPsdContent` | 完成;`calcClassifyUscs` 有一處待裁示(見下) | R-JUDGE-FINITE-01(`calcClassifyUscs.mjs:244` 待裁示) | `calcClassifyUscs`、`intrpPsdBySize`、`calcIntrpPsdContentIso`、`calcIntrpPsdContentUscs`、`dtIntrpPsdBySize`、`dtIntrpPsdContentIso`、`dtIntrpPsdContentUscs`、`relaPsdContent`、`calcRelaPsdContent`、`dtRelaPsdContent` |
-| 孔隙、塑性、相對密度、OCR 估算 | `calcRelaPorous`／`relaPorous`、`calcRelaPlasticity`／`relaPlasticity`、`calcEstmRelativeDensity`／`estmRelativeDensity`、`calcEstmOcr`／`estmOcr`、`dtRelaPorous`、`dtRelaPlasticity`、`dtEstm*`、`trimParams` | 完成 | — | 同名測試檔 |
-| 垂直應力 | `calcVerticalStress`、`calcEstmVerticalStress`、`checkVerticalStress`、`buildSvsAndSvps` | 完成 | — | `calcVerticalStress`、`calcEstmVerticalStress`;`checkVerticalStress`、`buildSvsAndSvps` 無獨立測試檔 |
+| 依深度分組／分割／合併／裁切 | `groupByDepthStartEnd`、`sepDepthStartEndByDepth`、`mergeByDepthStartEnd`、`cutByDepthStartEnd`、`complementDepthData`、`calcLayersByMerge`、`calcLayersByCompress`、`smoothDepthByKey` | 完成(2026-10-31:`groupByDepthStartEnd`、`sepDepthStartEndByDepth` 補 `cdbl`;2026-12-11:`smoothDepthByKey` 窗形優先序與不改呼叫端物件) | R-JUDGE-FINITE-01、R-SMOOTH-WIN-01 | `groupByDepthStartEnd`(含 `f6`)、`sepDepthStartEndByDepth`(含 `f7`)、`mergeByDepthStartEnd`、`cutByDepthStartEnd`、`complementDepthData`、`calcLayersByCompress`;`smoothDepthByKey` 由 `unit-optApplied` 之 `D-GE05` 覆蓋;`calcLayersByMerge` 無獨立測試檔 |
+| 土壤分類 USCS 與粒徑 | `calcClassifyUscs`、`intrpPsdBySize`、`calcIntrpPsdContentIso`／`Uscs`、`dtIntrpPsd*`、`calcRelaPsdContent`／`dtRelaPsdContent` | 完成;`calcClassifyUscs` 有一處待裁示(見下);2026-12-11:`dtIntrpPsdBySize` 讀 `opt.keyGSP`、`calcClassifyUscs` 標記先去頭尾空白 | R-JUDGE-FINITE-01(`calcClassifyUscs.mjs:244` 待裁示)、R-OPT-KEY-01、R-INPUT-CLEAR-01 | `calcClassifyUscs`、`intrpPsdBySize`、`calcIntrpPsdContentIso`、`calcIntrpPsdContentUscs`、`dtIntrpPsdBySize`、`dtIntrpPsdContentIso`、`dtIntrpPsdContentUscs`、`relaPsdContent`、`calcRelaPsdContent`、`dtRelaPsdContent`、`unit-optApplied` |
+| 孔隙、塑性、相對密度、OCR 估算 | `calcRelaPorous`／`relaPorous`、`calcRelaPlasticity`／`relaPlasticity`、`calcEstmRelativeDensity`／`estmRelativeDensity`、`calcEstmOcr`／`estmOcr`、`dtRelaPorous`、`dtRelaPlasticity`、`dtEstm*`、`trimParams` | 完成(2026-12-11:`relaPlasticity`、`relaPorous` 之 <=0 值確實清為 `null`) | R-INPUT-CLEAR-01 | 同名測試檔、`unit-optApplied` |
+| 垂直應力 | `calcVerticalStress`、`calcEstmVerticalStress`、`checkVerticalStress`、`buildSvsAndSvps` | 完成(2026-12-11:`buildSvsAndSvps` 轉傳深度鍵名;`calcEstmVerticalStress` 之 `dsvp0` 取自 `svps`) | R-OPT-KEY-01 | `calcVerticalStress`、`calcEstmVerticalStress`、`unit-optApplied`(`D-GE03`、`D-GE17`,後者經具名匯出 `buildIntrpSvSvp`);`checkVerticalStress` 無獨立測試檔 |
 | CPT 分析 | `calcCpt`、`calcCptClassify`、`calcCptLayers`、`calcCptUnitWeight`、`calcCptVelocityShear`、`getCptDepthHcOpt` | 完成(`dig` 站點結果不變,見下) | — | `calcCpt`、`calcCptLayers`、`calcCptUnitWeight`、`calcCptVelocityShear`;`calcCptClassify`、`getCptDepthHcOpt` 無獨立測試檔 |
 | 液化分析 | `calcLiquefaction`、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga`、`calcLiquefactionSpt*`、`calcLiquefactionAddErr`／`ClearStress`／`ExtractErr` | 完成(2026-11-28:內部複製與共用計算之加速,輸出與 1.2.49 逐字相同;使用端夾具合計耗時約為改前之 1/3.7,見下〈最近一次驗證〉) | R-LIQ-CLONE-01 | `calcLiquefaction-cpt`、`calcLiquefaction-spt`、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga`、`unit-liquefactionFrozen`(1.2.49 凍結值 61 案);對拍工具 `test/tools/liqDuel.mjs` |
-| 其他 | `buildInterpFun`、`calcPropInterfaceFrictionAngle` | 完成 | — | `buildInterpFun`、`calcPropInterfaceFrictionAngle` |
+| 其他 | `buildInterpFun`、`calcPropInterfaceFrictionAngle` | 完成(2026-12-11:`buildInterpFun` 之 stairs 上限以 0.1m 進位;`calcPropInterfaceFrictionAngle` 之 `xMeanTarget` 檢測與點數不足 3 之固定錯誤) | R-OPT-KEY-01、R-INPUT-CLEAR-01 | `buildInterpFun`、`calcPropInterfaceFrictionAngle`、`unit-optApplied` |
 | 曲線含重複 x 之內插(同深度樣本、同粒徑、液化沉陷 TS 法 `CSR=0`) | `buildInterpFun`、`intrpPsdBySize`、`calcLiquefaction`(TS 法第二段),經 `src/lib/_interp1DupX.mjs` | 完成(2026-12-08,未提交未發布):輸出沿用 wsemi 1.9.108 之值,在「重複 x 即回 `{ err }`」之 wsemi 後續版下結果相同 | R-INTERP1-DUPX-01 | `unit-interp1DupX` |
 
 ## 待裁示
@@ -32,8 +32,12 @@
 - 未發布:`dist/`、`docs/` 為發布時自動產製,本輪未重編.
 - 液化分析改後之耗時以各方法之實際計算為主(`sptNJRA`、`sptSettlement`,其內 wsemi `interp1` 約占 1/4),屬 wsemi 之部分已記 `sgud/feedback/feedback.md`,未改.
 - `calcLiquefactionSptForCriticalPga` 會就地補齊呼叫端層物件之 `FC`、`rd`、`rsat`、`N60`、`soilClassification`,且回傳之 `ltdt` 即呼叫端之物件:1.2.49 即如此,刻意不改(語意不變);其餘液化相關公開函數不修改輸入.
+- 排程第 1070 項第 b 輪(未做):全套件之 `isnum`→`cdbl`、lodash `get`／`isNumber` 之統一與訊息不含值(含 `relaPorous` 之 `rd`／`rsat` <= 水單位重之含值訊息、`calcClassifyUscs` 之標記錯誤訊息).
+- 第 a 輪範圍外發現、未修:`dtIntrpPsdContentIso`／`Uscs` 以 `find(psds, { size })` 寫死鍵名,給 `opt.keySize` 時找不到粒徑(R-OPT-KEY-01 已知缺口);`relaPorous` 對退化輸入(實測 `relaPorous(null, 9.81, 1, null)`,即 `rsat` 等於水單位重、`GS=1`、其餘未給)之 `while (b) { b = core() }` 不收斂(既有;觸發條件全集未界定);`calcVerticalStress` 缺 `rsat` 之層以重量 0 計(既有);`calcClassifyUscs` 無 JSDoc 說明標記規則.
 
 ## 最近一次驗證
+
+2026-12-11(主控任務 20261211101001 之 ge1070a;1.2.73,wsemi 1.9.112):R-OPT-KEY-01、R-SMOOTH-WIN-01、R-INPUT-CLEAR-01;新增 `test/unit-optApplied.test.mjs` 44 案(修前鏡像 23 紅/21 綠,紅皆為預期原因、綠者為正向對照、邊界與守住既有分支者;修後 44/44);全套 `npm test` 兩次各 5519 通過/0 失敗/0 略過;`liqDuel` 6 組各 500 組 `DUEL PASS`;`calcCpt` 之 `smooth` 差異已量化於 README;變異 81 個首輪 70 被抓、補 6 案後重跑存活之 11 個再抓 6,餘 5 個經隨機對拍(各 1000～3000 組、0 差異,並以負對照驗對拍有鑑別力)判為等價;外審(DeepSeek V4.1 Flash,經 OpenCode Go)4 條:`countHalf` 之判定改用 `iseint`(count)、README 之 `rsat` 例改為條件式、補 0 點之案,3 條已修,具名匯出 `buildIntrpSvSvp` 一條保留;修後 `smoothDepthByKey` 之變異 20 個全被抓.
 
 2026-12-08(主控任務 20261208170658 之 gg1009;1.2.68,wsemi 1.9.108):R-INTERP1-DUPX-01;全套 `npm test` 5475 通過/0 失敗/0 略過,把 `interp1` 導向 wsemi 未發布版再跑一次同為 5475;修前修後對拍 10428 案 0 差異(兩版 wsemi);`liqDuel` 6 組各 500 組 `DUEL PASS`;eslint 改動檔僅既有之 `t` 未用.
 

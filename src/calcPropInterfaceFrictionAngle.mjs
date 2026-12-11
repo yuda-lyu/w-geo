@@ -8,6 +8,7 @@ import mean from 'lodash-es/mean.js'
 import sum from 'lodash-es/sum.js'
 import range from 'lodash-es/range.js'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
@@ -15,9 +16,28 @@ import regLine from 'w-statistic/src/regLine.mjs'
 import studentTInv from 'w-statistic/src/studentTInv.mjs'
 
 
+/**
+ * 以線性迴歸計算界面摩擦角之最佳估計(BE)與95%信賴上下界(UE、LE)
+ *
+ * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcPropInterfaceFrictionAngle.test.mjs Github}
+ * @memberOf w-geo
+ * @param {Array} ltdt 輸入數據物件陣列，各物件之x為D50或PI，y為phi_peak或phi_residual，x、y皆為有效數字之點至少須3點(信賴區間之t分布自由度為點數-2)，不足3點則reject錯誤'invalid ltdt: must be an array of at least 3 points with valid x and y'，0點則reject錯誤'no effective data'
+ * @param {Number|String} xMeanTarget 輸入指定D50或PI處內插BE值之x，通常為全部試體之平均D50或平均PI，須為有效數字(有限數字或數字字串)，非有效數字則reject錯誤'invalid xMeanTarget: must be a valid number'
+ * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {String} [opt.keyX='x'] 輸入x欄位鍵名稱字串，預設'x'
+ * @param {String} [opt.keyY='y'] 輸入y欄位鍵名稱字串，預設'y'
+ * @param {Boolean} [opt.useRegIntercept=true] 輸入線性迴歸是否使用截距布林值，預設true
+ * @returns {Promise} 回傳Promise，resolve回傳物件，含鍵值rgl(迴歸之m、b)、BE、UE、LE、psBE、psUE、psLE，reject回傳錯誤
+ */
 async function calcPropInterfaceFrictionAngle(ltdt, xMeanTarget, opt = {}) {
     //x為D50或PI, y為phi_peak或phi_residual
     //xMeanTarget為指定D50或PI處內插BE值, 通常為全部試體的平均D50或平均PI
+
+    //xMeanTarget, 一般參數必給, 須為有效數字(訊息不帶值)
+    if (!isenum(xMeanTarget)) {
+        throw new Error('invalid xMeanTarget: must be a valid number')
+    }
+    xMeanTarget = cdbl(xMeanTarget)
 
     //keyX
     let keyX = get(opt, 'keyX', '')
@@ -61,24 +81,13 @@ async function calcPropInterfaceFrictionAngle(ltdt, xMeanTarget, opt = {}) {
         throw new Error('no effective data')
     }
 
+    //check, 信賴區間之t分布自由度為nps-2, 有效點數至少須3點(原只有1點之分支因studentTInv拒絕而無法完成, 改為明確錯誤)
+    if (nps < 3) {
+        throw new Error('invalid ltdt: must be an array of at least 3 points with valid x and y')
+    }
+
     //rgl, 線性回歸y=mx+b
-    let rgl = null
-    if (nps === 1) {
-        if (useRegIntercept) {
-            //需有截距但只有1點, 故強制視為斜率0截距y之直線
-            rgl = {
-                m: 0,
-                interpY: ps[0][1],
-            }
-        }
-        else {
-            //只有1點但使用基於無截距內外差, 則採用線性回歸內外插
-            rgl = await regLine(ps, { useRegIntercept, useSync: false })
-        }
-    }
-    else {
-        rgl = await regLine(ps, { useRegIntercept, useSync: false }) //採用線性回歸內外插
-    }
+    let rgl = await regLine(ps, { useRegIntercept, useSync: false }) //採用線性回歸內外插
     // console.log('rgl', rgl)
 
     //phisEst

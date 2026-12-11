@@ -72,7 +72,7 @@ function dtIntrpPsdBySize(dt, psizes, opt = {}) {
     // console.log('GSD', GSD)
 
     //GSP
-    let GSP = get(dt, 'GSP', '')
+    let GSP = get(dt, keyGSP, '')
     if (!isestr(GSP) && !isearr(GSP)) {
         if (useShowLog) console.log('dt', dt)
         throw new Error('invalid dt.GSP')
