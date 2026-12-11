@@ -37,7 +37,7 @@ describe(`checkDepthStartEnd`, function() {
         },
     ]
     // let errs2 = checkDepthStartEnd(rows)
-    let errs2 = ['第 1 樣本結束深度depthEnd[5]不等於第 2 個樣本起始深度depthStart[10]']
+    let errs2 = ['invalid rows[1].depthStart: must be equal to rows[0].depthEnd']
     it(`should return ${JSON.stringify(errs2)} when checkDepthStartEnd(${JSON.stringify(rows2)})`, function() {
         let r = checkDepthStartEnd(rows2)
         let rr = errs2
@@ -92,8 +92,8 @@ describe(`checkDepthStartEnd`, function() {
     ]
     // let errs5 = checkDepthStartEnd(rows5)
     let errs5 = [
-        '第 0 樣本結束深度depthEnd[abc]非有效數字',
-        '第 1 樣本起始深度depthStart[abc]非有效數字'
+        'invalid rows[0].depthEnd: must be a valid number',
+        'invalid rows[1].depthStart: must be a valid number'
     ]
     it(`should return ${JSON.stringify(errs5)} when checkDepthStartEnd(${JSON.stringify(rows5)})`, function() {
         let r = checkDepthStartEnd(rows5)

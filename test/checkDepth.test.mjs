@@ -64,7 +64,7 @@ describe(`checkDepth`, function() {
         },
     ]
     // let errs4 = checkDepth(rows4)
-    let errs4 = ['第 1 樣本中點深度depth[abc]非有效數字']
+    let errs4 = ['invalid rows[1].depth: must be a valid number']
     it(`should return ${JSON.stringify(errs4)} when checkDepth(${JSON.stringify(rows4)})`, function() {
         let r = checkDepth(rows4)
         let rr = errs4

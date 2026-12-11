@@ -1,12 +1,12 @@
 import each from 'lodash-es/each.js'
+import every from 'lodash-es/every.js'
 import map from 'lodash-es/map.js'
 import get from 'lodash-es/get.js'
 import j2o from 'wsemi/src/j2o.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import intrpPsdBySize from './intrpPsdBySize.mjs'
 
@@ -79,15 +79,18 @@ function dtIntrpPsdBySize(dt, psizes, opt = {}) {
 
     //one
     let one = false
-    if (isnum(psizes)) {
+    if (isenum(psizes)) {
         one = true
     }
 
-    //psizes
-    if (isnum(psizes)) {
-        psizes = [cdbl(psizes)]
+    //psizes, 位置參數但未給時取預設(同opt之鍵, K2), 給了而無效(非有效數字, 亦非全為有效數字之陣列)者視為未給改用預設(K3), 於opt.debug為true時提示(不含傳入之值)
+    if (isenum(psizes)) {
+        psizes = [Number(psizes)]
     }
-    else if (!isearr(psizes)) {
+    else if (!(isearr(psizes) && every(psizes, isenum))) {
+        if (psizes !== undefined && psizes !== null) {
+            ro.warn('psizes', 'a valid number or a non-empty array of valid numbers', 'the ASTM sieve sizes')
+        }
         //ASTM
         psizes = [
             101.6,
@@ -134,17 +137,17 @@ function dtIntrpPsdBySize(dt, psizes, opt = {}) {
     let fss = []
     each(GSD, (_v, k) => {
         let size = get(GSD, k, '')
-        if (!isnum(size)) {
+        if (!isenum(size)) {
             if (useShowLog) console.log(k, 'size', size)
-            throw new Error(`size[${size}] is not an effective number`)
+            throw new Error(`invalid dt.${keyGSD}[${k}]: must be a valid number`)
         }
-        size = cdbl(size)
+        size = Number(size)
         let fraction = get(GSP, k, '')
-        if (!isnum(fraction)) {
+        if (!isenum(fraction)) {
             if (useShowLog) console.log(k, 'fraction', fraction)
-            throw new Error(`fraction[${fraction}] is not an effective number`)
+            throw new Error(`invalid dt.${keyGSP}[${k}]: must be a valid number`)
         }
-        fraction = cdbl(fraction)
+        fraction = Number(fraction)
         fss.push({
             [keySize]: size,
             [keyFraction]: fraction,

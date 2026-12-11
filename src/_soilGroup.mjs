@@ -248,7 +248,7 @@ function getSoilGroupsIcIcn(k) {
 
     //check
     if (k !== 'Ic' && k !== 'Icn') {
-        throw new Error(`k[${k}] must be Ic or Icn`)
+        throw new Error(`invalid k: must be one of 'Ic', 'Icn'`)
     }
 
     //getIcInfor

@@ -7,6 +7,7 @@ import calcLiquefaction from '../src/calcLiquefaction.mjs'
 import calcLiquefactionExtractErr from '../src/calcLiquefactionExtractErr.mjs'
 import calcVerticalStress from '../src/calcVerticalStress.mjs'
 import { runOne, firstDiff } from './tools/liqSer.mjs'
+import { mapE4 } from './tools/liqMsgMap.mjs'
 import * as G from './tools/liqGen.mjs'
 
 
@@ -21,6 +22,7 @@ import * as G from './tools/liqGen.mjs'
 //  E1(V20) getMw、getPGA於拋錯前不再console.log輸入值: 期望console=凍結值去掉此4種列
 //  E2(K3例外) unitSvSvp給了而無效即於入口拋錯: 下列unitBad之種子其輸入unitSvSvp='xx', 期望拋固定訊息、無console、不修改輸入
 //  E3(K3) pgaMax、pgaSlice非正數視同未給: 下列pgaBad之種子, 期望=1.2.49之src跑「刪除該鍵之同一輸入」所得(state與console之sha256, console再依E1去列)
+//  E4(V19/V20, 排程第1070項b輪批2b) 非液化函數之錯誤訊息改為固定句型且不帶輸入值, 其文字傳遞進液化之輸出(state、err、console)隨之改變, 數值與其餘文字不變; 期望由凍結值依test/tools/liqMsgMap.mjs之mapE4導出(對應之訊息見該檔檔頭), json不重產
 
 
 let rmV20 = (s) => s.split('\n').filter((l) => !/^log:('rows\[0\]\.PGA' |'opt\.PGA' |'rows\[0\]\.Mw' |'opt\.Mw' )/.test(l)).join('\n')
@@ -89,13 +91,15 @@ describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
             }
 
             let r = runOne(d.f, d.call, g.args)
-            let logs = rmV20(c.logs)
+            let logs = mapE4(rmV20(c.logs))
+            let cstate = mapE4(c.state)
+            let cerr = mapE4(c.err)
 
-            //S1: 輸出(與呼叫後之輸入)逐字相同
-            assert.ok(r.state === c.state, `輸出或呼叫後之輸入與1.2.49不同 ${r.state === c.state ? '' : firstDiff(c.state, r.state)}`)
+            //S1: 輸出(與呼叫後之輸入)逐字相同(E4之訊息文字除外)
+            assert.ok(r.state === cstate, `輸出或呼叫後之輸入與1.2.49不同 ${r.state === cstate ? '' : firstDiff(cstate, r.state)}`)
 
-            //S1: 拋錯之名稱與訊息相同
-            assert.ok(r.err === c.err, `拋錯與1.2.49不同: 1.2.49[${c.err}] 現[${r.err}]`)
+            //S1: 拋錯之名稱與訊息相同(E4之訊息文字除外)
+            assert.ok(r.err === cerr, `拋錯與1.2.49不同: 1.2.49[${c.err}] 現[${r.err}]`)
 
             //S1: console輸出相同(E1之4種列除外)
             assert.ok(r.logs === logs, `console輸出與1.2.49不同 ${r.logs === logs ? '' : firstDiff(logs, r.logs)}`)

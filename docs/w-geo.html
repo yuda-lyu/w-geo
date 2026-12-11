@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcPropInterfaceFrictionAngle">calcPropInterfaceFrictionAngle</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li></ul></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcClassifyUscs">calcClassifyUscs</a></li><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcPropInterfaceFrictionAngle">calcPropInterfaceFrictionAngle</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li></ul></li></ul>
     
 </nav>
 
@@ -245,6 +245,226 @@
 
     
 
+    <h4 class="name" id=".calcClassifyUscs"><span class="type-signature type-signature-static">(static) </span>calcClassifyUscs<span class="signature">(dt, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>依美國統一土壤分類法(USCS)分類單一土樣</p>
+<p>Unit Test: <a href="https://github.com/yuda-lyu/w-geo/blob/master/test/calcClassifyUscs.test.mjs">Github</a></p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="calcClassifyUscs.mjs.html">calcClassifyUscs.mjs</a>, <a href="calcClassifyUscs.mjs.html#line247">line 247</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-examples">Example</h5>
+    
+    <pre class="prettyprint"><code>LL與PI之非數字標記(M4): 分類需用阿太堡限度之土樣(細粒料)，若無液限、塑性指數可用，須給標記字串'-'或'NP'(去頭尾空白、區分大小寫)，標記代表「不需阿太堡/非塑性」，計算塑性圖(A-line)時LL視為40、PI視為0，即預設位於A-line以下之ML(LL&lt;50)。其餘非數字(含空字串''、'abc'、null)於分類需要LL或PI之分支記錄err，不套用標記代換。console.log(calcClassifyUscs({ ctGravel: 0, ctSand: 10, ctSilt: 60, ctClay: 30, LL: 'NP', PI: 'NP' }))// => { USCS: 'ML', ... }  (LL視為40, PI視為0)console.log(calcClassifyUscs({ ctGravel: 0, ctSand: 10, ctSilt: 60, ctClay: 30, LL: 'abc', PI: 'NP' }).err)// => [ "invalid LL: must be a valid number, '-' or 'NP'" ]</code></pre>
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>dt</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入土樣物件，可含Organic(0或1，預設0)、LL(液限，%)、LLdry(烘乾後液限，%)、PI(塑性指數，%)、Cu、Cc、ctClay、ctSilt、ctSand、ctGravel(黏土、粉土、砂、礫含量，%)與FC(細粒料含量，%)。有效數字(有限數或十進位字串)皆轉為數字使用；NaN、±Infinity、'0x10'、包裝數字(new Number(5))視同非數字；null、陣列、布林與物件原樣視為非數字，僅在分類需要該欄位時回報錯誤，不拋錯</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>opt</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>{}</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設定物件，預設{}</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳物件，含USCS(分類符號)、USCSDspEng、USCSDspCht、icd；有錯誤時另含err(錯誤訊息陣列，固定句型且不帶輸入值，如&quot;invalid LL: must be a valid number, '-' or 'NP'&quot;)與msg(err以', '串接之字串)。數據不足以分類時USCS為空字串且err為['invalid USCS']</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
     <h4 class="name" id=".calcDepthByDepthStartEnd"><span class="type-signature type-signature-static">(static) </span>calcDepthByDepthStartEnd<span class="signature">(rows, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Array}</span></h4>
 
     
@@ -262,7 +482,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcDepthByDepthStartEnd.mjs.html">calcDepthByDepthStartEnd.mjs</a>, <a href="calcDepthByDepthStartEnd.mjs.html#line92">line 92</a>
+        <a href="calcDepthByDepthStartEnd.mjs.html">calcDepthByDepthStartEnd.mjs</a>, <a href="calcDepthByDepthStartEnd.mjs.html#line91">line 91</a>
     </li></ul></dd>
     
 
@@ -372,7 +592,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -632,7 +852,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcDepthStartEndByConnect.mjs.html">calcDepthStartEndByConnect.mjs</a>, <a href="calcDepthStartEndByConnect.mjs.html#line146">line 146</a>
+        <a href="calcDepthStartEndByConnect.mjs.html">calcDepthStartEndByConnect.mjs</a>, <a href="calcDepthStartEndByConnect.mjs.html#line145">line 145</a>
     </li></ul></dd>
     
 
@@ -679,7 +899,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let rowslet rsrows = [    {        depthStart: 0,        depthEnd: 4,    },    {        depthStart: 6,        depthEnd: 10,    },    {        depthStart: 11,        depthEnd: 15,    },]rs = calcDepthStartEndByConnect(rows)console.log(rs)// => [//   { depthStart: 0, depthEnd: 5 },//   { depthStart: 5, depthEnd: 10.5 },//   { depthStart: 10.5, depthEnd: 15 }// ]rows = [    {        depthStart: 0,        depthEnd: 5,    },    {        depthStart: 4,        depthEnd: 15,    },]try {    rs = calcDepthStartEndByConnect(rows)}catch (err) {    rs = err.toString()}console.log(rs)// => Error: 第 0 樣本之結束深度depthEnd[5]大於第 1 樣本之起點深度depthStart[4]rows = [    {        depthStart: '0',        depthEnd: '4',    },    {        depthStart: '6',        depthEnd: '10',    },]rs = calcDepthStartEndByConnect(rows)console.log(rs)// => [ { depthStart: '0', depthEnd: 5 }, { depthStart: 5, depthEnd: '10' } ]rows = [    {        depthStart: '0',        depthEnd: 'abc',    },    {        depthStart: 'abc',        depthEnd: '10',    },]try {    rs = calcDepthStartEndByConnect(rows)}catch (err) {    rs = err.toString()}console.log(rs)// => Error: 第 0 樣本結束深度depthEnd[abc]非有效數字, 第 1 樣本起始深度depthStart[abc]非有效數字rows = [    {        top_depth: 0,        bottom_depth: 4,    },    {        top_depth: 6,        bottom_depth: 10,    },]rs = calcDepthStartEndByConnect(rows, { keyDepthStart: 'top_depth', keyDepthEnd: 'bottom_depth' })console.log(rs)// => [//   { top_depth: 0, bottom_depth: 5 },//   { top_depth: 5, bottom_depth: 10 }// ]rows = [    {        depthStart: 0,        depthEnd: 4,    },    {        depthStart: 6,        depthEnd: 10,    },    {        depthStart: 11,        depthEnd: 15,    },]rs = calcDepthStartEndByConnect(rows, { depthEndMax: 20 })console.log(rs)// => [//   { depthStart: 0, depthEnd: 5 },//   { depthStart: 5, depthEnd: 10.5 },//   { depthStart: 10.5, depthEnd: 20 }// ]</code></pre>
+    <pre class="prettyprint"><code>let rowslet rsrows = [    {        depthStart: 0,        depthEnd: 4,    },    {        depthStart: 6,        depthEnd: 10,    },    {        depthStart: 11,        depthEnd: 15,    },]rs = calcDepthStartEndByConnect(rows)console.log(rs)// => [//   { depthStart: 0, depthEnd: 5 },//   { depthStart: 5, depthEnd: 10.5 },//   { depthStart: 10.5, depthEnd: 15 }// ]rows = [    {        depthStart: 0,        depthEnd: 5,    },    {        depthStart: 4,        depthEnd: 15,    },]try {    rs = calcDepthStartEndByConnect(rows)}catch (err) {    rs = err.toString()}console.log(rs)// => Error: invalid rows[1].depthStart: must be >= rows[0].depthEndrows = [    {        depthStart: '0',        depthEnd: '4',    },    {        depthStart: '6',        depthEnd: '10',    },]rs = calcDepthStartEndByConnect(rows)console.log(rs)// => [ { depthStart: '0', depthEnd: 5 }, { depthStart: 5, depthEnd: '10' } ]rows = [    {        depthStart: '0',        depthEnd: 'abc',    },    {        depthStart: 'abc',        depthEnd: '10',    },]try {    rs = calcDepthStartEndByConnect(rows)}catch (err) {    rs = err.toString()}console.log(rs)// => Error: invalid rows[0].depthEnd: must be a valid number, invalid rows[1].depthStart: must be a valid numberrows = [    {        top_depth: 0,        bottom_depth: 4,    },    {        top_depth: 6,        bottom_depth: 10,    },]rs = calcDepthStartEndByConnect(rows, { keyDepthStart: 'top_depth', keyDepthEnd: 'bottom_depth' })console.log(rs)// => [//   { top_depth: 0, bottom_depth: 5 },//   { top_depth: 5, bottom_depth: 10 }// ]rows = [    {        depthStart: 0,        depthEnd: 4,    },    {        depthStart: 6,        depthEnd: 10,    },    {        depthStart: 11,        depthEnd: 15,    },]rs = calcDepthStartEndByConnect(rows, { depthEndMax: 20 })console.log(rs)// => [//   { depthStart: 0, depthEnd: 5 },//   { depthStart: 5, depthEnd: 10.5 },//   { depthStart: 10.5, depthEnd: 20 }// ]</code></pre>
 
 
 
@@ -742,7 +962,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -1002,7 +1222,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcDepthStartEndByDepth.mjs.html">calcDepthStartEndByDepth.mjs</a>, <a href="calcDepthStartEndByDepth.mjs.html#line130">line 130</a>
+        <a href="calcDepthStartEndByDepth.mjs.html">calcDepthStartEndByDepth.mjs</a>, <a href="calcDepthStartEndByDepth.mjs.html#line129">line 129</a>
     </li></ul></dd>
     
 
@@ -1112,7 +1332,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -1412,7 +1632,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcDepthStartEndByGroup.mjs.html">calcDepthStartEndByGroup.mjs</a>, <a href="calcDepthStartEndByGroup.mjs.html#line320">line 320</a>
+        <a href="calcDepthStartEndByGroup.mjs.html">calcDepthStartEndByGroup.mjs</a>, <a href="calcDepthStartEndByGroup.mjs.html#line319">line 319</a>
     </li></ul></dd>
     
 
@@ -1522,7 +1742,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -1862,7 +2082,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLayersByMerge.mjs.html">calcLayersByMerge.mjs</a>, <a href="calcLayersByMerge.mjs.html#line50">line 50</a>
+        <a href="calcLayersByMerge.mjs.html">calcLayersByMerge.mjs</a>, <a href="calcLayersByMerge.mjs.html#line49">line 49</a>
     </li></ul></dd>
     
 
@@ -1972,7 +2192,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(keyDepthStart)與結束深度(keyDepthEnd)，深度單位為m</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(keyDepthStart)與結束深度(keyDepthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -2392,7 +2612,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcPropInterfaceFrictionAngle.mjs.html">calcPropInterfaceFrictionAngle.mjs</a>, <a href="calcPropInterfaceFrictionAngle.mjs.html#line33">line 33</a>
+        <a href="calcPropInterfaceFrictionAngle.mjs.html">calcPropInterfaceFrictionAngle.mjs</a>, <a href="calcPropInterfaceFrictionAngle.mjs.html#line31">line 31</a>
     </li></ul></dd>
     
 
@@ -3282,7 +3502,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="checkDepth.mjs.html">checkDepth.mjs</a>, <a href="checkDepth.mjs.html#line92">line 92</a>
+        <a href="checkDepth.mjs.html">checkDepth.mjs</a>, <a href="checkDepth.mjs.html#line91">line 91</a>
     </li></ul></dd>
     
 
@@ -3329,7 +3549,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let rowslet errsrows = [    {        depth: 0,    },    {        depth: 5,    },    {        depth: 10,    },]errs = checkDepth(rows)console.log(errs)// => []rows = [    {        depth: 0,    },    {        depth: 10,    },]errs = checkDepth(rows)console.log(errs)// => []rows = [    {        depth: '0',    },    {        depth: '5',    },]errs = checkDepth(rows)console.log(errs)// => []rows = [    {        depth: '0',    },    {        depth: 'abc',    },]errs = checkDepth(rows)console.log(errs)// => [ '第 1 樣本中點深度depth[abc]非有效數字' ]rows = [    {        center_depth: 0,    },    {        center_depth: 5,    },]errs = checkDepth(rows, { keyDepth: 'center_depth' })console.log(errs)// => []</code></pre>
+    <pre class="prettyprint"><code>let rowslet errsrows = [    {        depth: 0,    },    {        depth: 5,    },    {        depth: 10,    },]errs = checkDepth(rows)console.log(errs)// => []rows = [    {        depth: 0,    },    {        depth: 10,    },]errs = checkDepth(rows)console.log(errs)// => []rows = [    {        depth: '0',    },    {        depth: '5',    },]errs = checkDepth(rows)console.log(errs)// => []rows = [    {        depth: '0',    },    {        depth: 'abc',    },]errs = checkDepth(rows)console.log(errs)// => [ 'invalid rows[1].depth: must be a valid number' ]rows = [    {        center_depth: 0,    },    {        center_depth: 5,    },]errs = checkDepth(rows, { keyDepth: 'center_depth' })console.log(errs)// => []</code></pre>
 
 
 
@@ -3392,7 +3612,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -3619,7 +3839,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let rowslet errsrows = [    {        depthStart: 0,        depthEnd: 5,    },    {        depthStart: 5,        depthEnd: 10,    },    {        depthStart: 10,        depthEnd: 20,    },]errs = checkDepthStartEnd(rows)console.log(errs)// => []rows = [    {        depthStart: 0,        depthEnd: 5,    },    {        depthStart: 10,        depthEnd: 20,    },]errs = checkDepthStartEnd(rows)console.log(errs)// => [ '第 1 樣本結束深度depthEnd[5]不等於第 2 個樣本起始深度depthStart[10]' ]rows = [    {        depthStart: 0,        depthEnd: 5,    },    {        depthStart: 10,        depthEnd: 20,    },]errs = checkDepthStartEnd(rows, { stateConn: 'overlap' })console.log(errs)// => []rows = [    {        depthStart: '0',        depthEnd: '5',    },    {        depthStart: '5',        depthEnd: '10',    },]errs = checkDepthStartEnd(rows)console.log(errs)// => []rows = [    {        depthStart: '0',        depthEnd: 'abc',    },    {        depthStart: 'abc',        depthEnd: '10',    },]errs = checkDepthStartEnd(rows)console.log(errs)// => [//     '第 0 樣本起始非有效數字: depthStart[0], depthEnd[abc]',//     '第 1 樣本起始非有效數字: depthStart[abc], depthEnd[10]'// ]rows = [    {        top_depth: 0,        bottom_depth: 5,    },    {        top_depth: 5,        bottom_depth: 10,    },]errs = checkDepthStartEnd(rows, { keyDepthStart: 'top_depth', keyDepthEnd: 'bottom_depth' })console.log(errs)// => []</code></pre>
+    <pre class="prettyprint"><code>let rowslet errsrows = [    {        depthStart: 0,        depthEnd: 5,    },    {        depthStart: 5,        depthEnd: 10,    },    {        depthStart: 10,        depthEnd: 20,    },]errs = checkDepthStartEnd(rows)console.log(errs)// => []rows = [    {        depthStart: 0,        depthEnd: 5,    },    {        depthStart: 10,        depthEnd: 20,    },]errs = checkDepthStartEnd(rows)console.log(errs)// => [ 'invalid rows[1].depthStart: must be equal to rows[0].depthEnd' ]rows = [    {        depthStart: 0,        depthEnd: 5,    },    {        depthStart: 10,        depthEnd: 20,    },]errs = checkDepthStartEnd(rows, { stateConn: 'overlap' })console.log(errs)// => []rows = [    {        depthStart: '0',        depthEnd: '5',    },    {        depthStart: '5',        depthEnd: '10',    },]errs = checkDepthStartEnd(rows)console.log(errs)// => []rows = [    {        depthStart: '0',        depthEnd: 'abc',    },    {        depthStart: 'abc',        depthEnd: '10',    },]errs = checkDepthStartEnd(rows)console.log(errs)// => [//     'invalid rows[0].depthEnd: must be a valid number',//     'invalid rows[1].depthStart: must be a valid number'// ]rows = [    {        top_depth: 0,        bottom_depth: 5,    },    {        top_depth: 5,        bottom_depth: 10,    },]errs = checkDepthStartEnd(rows, { keyDepthStart: 'top_depth', keyDepthEnd: 'bottom_depth' })console.log(errs)// => []</code></pre>
 
 
 
@@ -3682,7 +3902,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -3902,7 +4122,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="complementDepthData.mjs.html">complementDepthData.mjs</a>, <a href="complementDepthData.mjs.html#line368">line 368</a>
+        <a href="complementDepthData.mjs.html">complementDepthData.mjs</a>, <a href="complementDepthData.mjs.html#line362">line 362</a>
     </li></ul></dd>
     
 
@@ -4012,7 +4232,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含深度(depth，單位m)與任意數值</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含深度(depth，單位m)與任意數值。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -4420,7 +4640,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="groupByDepthStartEnd.mjs.html">groupByDepthStartEnd.mjs</a>, <a href="groupByDepthStartEnd.mjs.html#line265">line 265</a>
+        <a href="groupByDepthStartEnd.mjs.html">groupByDepthStartEnd.mjs</a>, <a href="groupByDepthStartEnd.mjs.html#line264">line 264</a>
     </li></ul></dd>
     
 
@@ -4467,7 +4687,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let rowslet rangeslet rsrows = [    {        depth: 0,    },    {        depth: 1,    },    {        depth: 3,    },    {        depth: 10,    },]ranges = [    {        depthStart: 0,        depthEnd: 1,    },    {        depthStart: 1,        depthEnd: 4,    },]rs = groupByDepthStartEnd(rows, ranges)console.log(JSON.stringify(rs, null, 2))// => [//   {//     "depthStart": 0,//     "depthEnd": 1,//     "rows": [//       {//         "depth": 0//       },//       {//         "depth": 1//       }//     ]//   },//   {//     "depthStart": 1,//     "depthEnd": 4,//     "rows": [//       {//         "depth": 3//       }//     ]//   }// ]rows = [    {        depth: 0,    },    {        depth: 1,    },    {        depth: 3,    },    {        depth: 10,    },]ranges = [    {        depthStart: 0,        depthEnd: 3,    },    {        depthStart: 1,        depthEnd: 5,    },]try {    rs = groupByDepthStartEnd(rows, ranges)}catch (err) {    rs = err.toString()}console.log(rs)// => Error: 第 1 樣本結束深度depthEnd[3]大於第 2 個樣本起始深度depthStart[1]rows = [    {        depth: 0,    },    {        depth: 1,    },    {        depth: 3,    },    {        depth: 10,    },]ranges = [    {        depthStart: 0,        depthEnd: 2,    },    {        depthStart: 5,        depthEnd: 10,    },]rs = groupByDepthStartEnd(rows, ranges)console.log(JSON.stringify(rs, null, 2))// => [//   {//     "depthStart": 0,//     "depthEnd": 2,//     "rows": [//       {//         "depth": 0//       },//       {//         "depth": 1//       }//     ]//   },//   {//     "depthStart": 5,//     "depthEnd": 10,//     "rows": [//       {//         "depth": 10//       }//     ]//   }// ]rows = [    {        depth: 0,    },    {        depth: 1,    },    {        depth: 3,    },    {        depth: 10,    },]ranges = [    {        depthStart: 0,        depthEnd: 10,    },]rs = groupByDepthStartEnd(rows, ranges)console.log(JSON.stringify(rs, null, 2))// => [//   {//     "depthStart": 0,//     "depthEnd": 10,//     "rows": [//       {//         "depth": 0//       },//       {//         "depth": 1//       },//       {//         "depth": 3//       },//       {//         "depth": 10//       }//     ]//   }// ]rows = [    {        dc: 0,    },    {        dc: 1,    },    {        dc: 3,    },    {        dc: 10,    },]ranges = [    {        ds: 0,        de: 1,    },    {        ds: 1,        de: 4,    },]rs = groupByDepthStartEnd(rows, ranges, { keyDepth: 'dc', keyDepthStart: 'ds', keyDepthEnd: 'de' })console.log(JSON.stringify(rs, null, 2))// => [//   {//     "ds": 0,//     "de": 1,//     "rows": [//       {//         "dc": 0//       },//       {//         "dc": 1//       }//     ]//   },//   {//     "ds": 1,//     "de": 4,//     "rows": [//       {//         "dc": 3//       }//     ]//   }// ]</code></pre>
+    <pre class="prettyprint"><code>let rowslet rangeslet rsrows = [    {        depth: 0,    },    {        depth: 1,    },    {        depth: 3,    },    {        depth: 10,    },]ranges = [    {        depthStart: 0,        depthEnd: 1,    },    {        depthStart: 1,        depthEnd: 4,    },]rs = groupByDepthStartEnd(rows, ranges)console.log(JSON.stringify(rs, null, 2))// => [//   {//     "depthStart": 0,//     "depthEnd": 1,//     "rows": [//       {//         "depth": 0//       },//       {//         "depth": 1//       }//     ]//   },//   {//     "depthStart": 1,//     "depthEnd": 4,//     "rows": [//       {//         "depth": 3//       }//     ]//   }// ]rows = [    {        depth: 0,    },    {        depth: 1,    },    {        depth: 3,    },    {        depth: 10,    },]ranges = [    {        depthStart: 0,        depthEnd: 3,    },    {        depthStart: 1,        depthEnd: 5,    },]try {    rs = groupByDepthStartEnd(rows, ranges)}catch (err) {    rs = err.toString()}console.log(rs)// => Error: invalid depthStartAndEnds[1].depthStart: must be >= depthStartAndEnds[0].depthEndrows = [    {        depth: 0,    },    {        depth: 1,    },    {        depth: 3,    },    {        depth: 10,    },]ranges = [    {        depthStart: 0,        depthEnd: 2,    },    {        depthStart: 5,        depthEnd: 10,    },]rs = groupByDepthStartEnd(rows, ranges)console.log(JSON.stringify(rs, null, 2))// => [//   {//     "depthStart": 0,//     "depthEnd": 2,//     "rows": [//       {//         "depth": 0//       },//       {//         "depth": 1//       }//     ]//   },//   {//     "depthStart": 5,//     "depthEnd": 10,//     "rows": [//       {//         "depth": 10//       }//     ]//   }// ]rows = [    {        depth: 0,    },    {        depth: 1,    },    {        depth: 3,    },    {        depth: 10,    },]ranges = [    {        depthStart: 0,        depthEnd: 10,    },]rs = groupByDepthStartEnd(rows, ranges)console.log(JSON.stringify(rs, null, 2))// => [//   {//     "depthStart": 0,//     "depthEnd": 10,//     "rows": [//       {//         "depth": 0//       },//       {//         "depth": 1//       },//       {//         "depth": 3//       },//       {//         "depth": 10//       }//     ]//   }// ]rows = [    {        dc: 0,    },    {        dc: 1,    },    {        dc: 3,    },    {        dc: 10,    },]ranges = [    {        ds: 0,        de: 1,    },    {        ds: 1,        de: 4,    },]rs = groupByDepthStartEnd(rows, ranges, { keyDepth: 'dc', keyDepthStart: 'ds', keyDepthEnd: 'de' })console.log(JSON.stringify(rs, null, 2))// => [//   {//     "ds": 0,//     "de": 1,//     "rows": [//       {//         "dc": 0//       },//       {//         "dc": 1//       }//     ]//   },//   {//     "ds": 1,//     "de": 4,//     "rows": [//       {//         "dc": 3//       }//     ]//   }// ]</code></pre>
 
 
 
@@ -4530,7 +4750,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含深度(depth)，深度單位為m</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含深度(depth)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -4869,7 +5089,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mergeByDepthStartEnd.mjs.html">mergeByDepthStartEnd.mjs</a>, <a href="mergeByDepthStartEnd.mjs.html#line338">line 338</a>
+        <a href="mergeByDepthStartEnd.mjs.html">mergeByDepthStartEnd.mjs</a>, <a href="mergeByDepthStartEnd.mjs.html#line337">line 337</a>
     </li></ul></dd>
     
 
@@ -4979,7 +5199,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(keyDepthStart)與結束深度(keyDepthEnd)，深度單位為m</p></td>
+            <td class="description last"><p>輸入數據陣列，各數據為物件，至少需包含起始深度(keyDepthStart)與結束深度(keyDepthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -5593,7 +5813,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入液限數字，單位%，&lt;=0者自動清除(視為未給、不參與反算，並於err記'液限為數字但&lt;=0，自動清除')，預設null</p></td>
+            <td class="description last"><p>輸入液限數字(LL、PI、PL皆須為有限數或十進位字串，'0x10'、±Infinity等視同未給)，單位%，&lt;=0者自動清除(視為未給、不參與反算，並於err記'液限為數字但&lt;=0，自動清除')，預設null</p></td>
         </tr>
 
     
@@ -5857,7 +6077,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入乾單位重數字，單位kN/m3，&lt;=0者自動清除(視為未給、不參與反算，並於err記'乾單位重為數字但&lt;=0，自動清除')，介於0與水單位重之間者保留並於err提示，預設null</p></td>
+            <td class="description last"><p>輸入乾單位重數字(rd、rsat、GS、e皆須為有限數或十進位字串，'0x10'、±Infinity等視同未給)，單位kN/m3，&lt;=0者自動清除(視為未給、不參與反算，並於err記'乾單位重為數字但&lt;=0，自動清除')，介於0與水單位重之間者保留並於err提示，預設null</p></td>
         </tr>
 
     
@@ -6157,7 +6377,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="sepDepthStartEndByDepth.mjs.html">sepDepthStartEndByDepth.mjs</a>, <a href="sepDepthStartEndByDepth.mjs.html#line160">line 160</a>
+        <a href="sepDepthStartEndByDepth.mjs.html">sepDepthStartEndByDepth.mjs</a>, <a href="sepDepthStartEndByDepth.mjs.html#line159">line 159</a>
     </li></ul></dd>
     
 
@@ -6527,7 +6747,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="smoothDepthByKey.mjs.html">smoothDepthByKey.mjs</a>, <a href="smoothDepthByKey.mjs.html#line36">line 36</a>
+        <a href="smoothDepthByKey.mjs.html">smoothDepthByKey.mjs</a>, <a href="smoothDepthByKey.mjs.html#line34">line 34</a>
     </li></ul></dd>
     
 
@@ -6637,7 +6857,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入物件陣列</p></td>
+            <td class="description last"><p>輸入物件陣列。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字</p></td>
         </tr>
 
     
@@ -10626,7 +10846,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Dec 11 2026 19:52:42 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sat Dec 12 2026 06:24:12 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

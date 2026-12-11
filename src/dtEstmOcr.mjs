@@ -1,6 +1,6 @@
 import get from 'lodash-es/get.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import estmOcr from './estmOcr.mjs'
@@ -31,13 +31,13 @@ function dtEstmOcr(dt, opt = {}) {
     let svp = get(dt, 'svp', null) //svp的key不提供修改
 
     //check
-    if (!isnum(compressiveStrength)) {
+    if (!isenum(compressiveStrength)) {
         if (useShowLog) console.log('dt', dt)
-        throw new Error(`compressiveStrength[${compressiveStrength}] is not a number`)
+        throw new Error(`invalid compressiveStrength: must be a valid number`)
     }
-    if (!isnum(svp)) {
+    if (!isenum(svp)) {
         if (useShowLog) console.log('dt', dt)
-        throw new Error(`svp[${svp}] is not a number`)
+        throw new Error(`invalid svp: must be a valid number`)
     }
 
     //estmOcr

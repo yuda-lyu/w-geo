@@ -7,10 +7,9 @@ import join from 'lodash-es/join.js'
 import sortBy from 'lodash-es/sortBy.js'
 import pullAt from 'lodash-es/pullAt.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import judge from 'wsemi/src/judge.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import calcDepthStartEndByDepth from './calcDepthStartEndByDepth.mjs'
@@ -21,7 +20,7 @@ import calcDepthStartEndByDepth from './calcDepthStartEndByDepth.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcDepthStartEndByGroup.test.js Github}
  * @memberOf w-geo
- * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m
+ * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepth='depth'] 輸入中點深度欄位鍵值字串，預設'depth'
  * @param {String} [opt.keyGroup='group'] 輸入群組代號欄位鍵值字串，預設'group'
@@ -353,16 +352,16 @@ function calcDepthStartEndByGroup(rows, opt = {}) {
         let dc = get(v, keyDepth, null)
 
         //check
-        if (!isnum(dc)) {
-            errs.push(`第 ${k} 樣本中點深度${keyDepth}[${dc}]非有效數字`)
+        if (!isenum(dc)) {
+            errs.push(`invalid rows[${k}].${keyDepth}: must be a valid number`)
         }
 
         //g
         let g = get(v, keyGroup, '')
 
         //check
-        if (!isestr(g) && !isnum(g)) {
-            errs.push(`第 ${k} 樣本群組代號${keyGroup}[${g}]非有效字串或數字`)
+        if (!isestr(g) && !isenum(g)) {
+            errs.push(`invalid rows[${k}].${keyGroup}: must be a non-empty string or a valid number`)
         }
 
     })
@@ -374,7 +373,7 @@ function calcDepthStartEndByGroup(rows, opt = {}) {
 
     //sortBy
     rows = sortBy(rows, (v) => {
-        return cdbl(v[keyDepth])
+        return Number(v[keyDepth])
     })
 
     //check
@@ -386,12 +385,12 @@ function calcDepthStartEndByGroup(rows, opt = {}) {
         //dc0, dc1
         let dc0 = get(rows, `${k - 1}.${keyDepth}`, null)
         let dc1 = get(v, keyDepth, null)
-        dc0 = cdbl(dc0)
-        dc1 = cdbl(dc1)
+        dc0 = Number(dc0)
+        dc1 = Number(dc1)
 
         //check
         if (judge(dc0, '>=', dc1)) {
-            errs.push(`第 ${k - 1} 樣本之中點深度${keyDepth}[${dc0}]大於等於第 ${k} 樣本之中點深度${keyDepth}[${dc1}]`)
+            errs.push(`invalid rows[${k}].${keyDepth}: must be > rows[${k - 1}].${keyDepth}`)
         }
 
     })
@@ -468,7 +467,7 @@ function calcDepthStartEndByGroup(rows, opt = {}) {
         let rrows = [] //本群(輪)所屬的ts樣本
         each(ts, (t, kt) => {
             let rdc = t[keyDepth]
-            rdc = cdbl(rdc)
+            rdc = Number(rdc)
             if (judge(rdc, '>=', ds) && judge(rdc, '<=', de)) {
                 rdels.push(kt)
                 rrows.push(t)

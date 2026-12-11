@@ -7,7 +7,6 @@ import sortBy from 'lodash-es/sortBy.js'
 import pullAt from 'lodash-es/pullAt.js'
 import uniq from 'lodash-es/uniq.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import arrInsert from 'wsemi/src/arrInsert.mjs'
@@ -192,7 +191,7 @@ function sepDepthStartEndByDepth(rows, points, opt = {}) {
 
     //sortBy
     rows = sortBy(rows, (v) => {
-        return cdbl(v[keyDepthStart])
+        return Number(v[keyDepthStart])
     })
 
     //checkDepth
@@ -216,7 +215,7 @@ function sepDepthStartEndByDepth(rows, points, opt = {}) {
         rows = cloneDeep(rows)
 
         //dic, 比較用有限數字, 分割時仍使用原di
-        let dic = cdbl(di)
+        let dic = Number(di)
 
         //detect
         each(rows, (v, k) => {
@@ -224,8 +223,8 @@ function sepDepthStartEndByDepth(rows, points, opt = {}) {
             //ds, de
             let ds = get(v, keyDepthStart, null)
             let de = get(v, keyDepthEnd, null)
-            ds = cdbl(ds)
-            de = cdbl(de)
+            ds = Number(ds)
+            de = Number(de)
 
             //check
             if (judge(dic, '>', ds) && judge(dic, '<', de)) { //需位於土層內, 故判斷中為不等於起訖深度

@@ -2,9 +2,9 @@ import join from 'lodash-es/join.js'
 import values from 'lodash-es/values.js'
 import isNumber from 'lodash-es/isNumber.js'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import cnst from './cnst.mjs'
 
@@ -100,7 +100,7 @@ function get_GS_from_rsat_e(rsat, e) {
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/relaPorous.test.js Github}
  * @memberOf w-geo
- * @param {Number} [rd=null] 輸入乾單位重數字，單位kN/m3，<=0者自動清除(視為未給、不參與反算，並於err記'乾單位重為數字但<=0，自動清除')，介於0與水單位重之間者保留並於err提示，預設null
+ * @param {Number} [rd=null] 輸入乾單位重數字(rd、rsat、GS、e皆須為有限數或十進位字串，'0x10'、±Infinity等視同未給)，單位kN/m3，<=0者自動清除(視為未給、不參與反算，並於err記'乾單位重為數字但<=0，自動清除')，介於0與水單位重之間者保留並於err提示，預設null
  * @param {Number} [rsat=null] 輸入飽和單位重數字，單位kN/m3，<=0者自動清除(同rd，err記'飽和單位重為數字但<=0，自動清除')，介於0與水單位重之間者保留並於err提示，預設null
  * @param {Number} [GS=null] 輸入比重數字，無單位，<=0者自動清除(同rd，err記'比重為數字但<=0，自動清除')，預設null
  * @param {Number} [e=null] 輸入孔隙比數字，無單位，<=0者自動清除(同rd，err記'孔隙比為數字但<=0，自動清除')，預設null
@@ -269,14 +269,14 @@ function relaPorous(rd, rsat, GS, e, opt = {}) {
     let returnFuncs = ro('returnFuncs', false, isbol)
 
     //rd, 乾單位重(kN/m3), <=0者清除(視為未給, 不參與反算), 訊息不帶值; 介於0與水單位重之間者保留並提示
-    if (isnum(rd)) {
-        rd = cdbl(rd)
+    if (isenum(rd)) {
+        rd = Number(rd)
         if (rd <= 0) {
             kpErr['rd'] = `乾單位重為數字但<=0，自動清除`
             rd = null
         }
         else if (rd <= rw) {
-            kpErr['rd'] = `乾單位重[${rd}]<=水單位重[${rw}]`
+            kpErr['rd'] = `乾單位重<=水單位重`
         }
     }
     else {
@@ -284,14 +284,14 @@ function relaPorous(rd, rsat, GS, e, opt = {}) {
     }
 
     //rsat, 飽和單位重(kN/m3), <=0者清除(視為未給, 不參與反算), 訊息不帶值; 介於0與水單位重之間者保留並提示
-    if (isnum(rsat)) {
-        rsat = cdbl(rsat)
+    if (isenum(rsat)) {
+        rsat = Number(rsat)
         if (rsat <= 0) {
             kpErr['rsat'] = `飽和單位重為數字但<=0，自動清除`
             rsat = null
         }
         else if (rsat <= rw) {
-            kpErr['rsat'] = `飽和單位重[${rsat}]<=水單位重[${rw}]`
+            kpErr['rsat'] = `飽和單位重<=水單位重`
         }
     }
     else {
@@ -299,8 +299,8 @@ function relaPorous(rd, rsat, GS, e, opt = {}) {
     }
 
     //GS, 比重, <=0者清除(視為未給, 不參與反算), 訊息不帶值
-    if (isnum(GS)) {
-        GS = cdbl(GS)
+    if (isenum(GS)) {
+        GS = Number(GS)
         if (GS <= 0) {
             kpErr['GS'] = `比重為數字但<=0，自動清除`
             GS = null
@@ -311,8 +311,8 @@ function relaPorous(rd, rsat, GS, e, opt = {}) {
     }
 
     //e, 孔隙比, <=0者清除(視為未給, 不參與反算), 訊息不帶值
-    if (isnum(e)) {
-        e = cdbl(e)
+    if (isenum(e)) {
+        e = Number(e)
         if (e <= 0) {
             kpErr['e'] = `孔隙比為數字但<=0，自動清除`
             e = null

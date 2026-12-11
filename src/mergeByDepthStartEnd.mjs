@@ -7,9 +7,8 @@ import sortBy from 'lodash-es/sortBy.js'
 import pullAt from 'lodash-es/pullAt.js'
 import filter from 'lodash-es/filter.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isarr from 'wsemi/src/isarr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
@@ -25,7 +24,7 @@ import checkDepthStartEnd from './checkDepthStartEnd.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/mergeByDepthStartEnd.test.js Github}
  * @memberOf w-geo
- * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(keyDepthStart)與結束深度(keyDepthEnd)，深度單位為m
+ * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(keyDepthStart)與結束深度(keyDepthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepthStart='depthStart'] 輸入欲儲存之起始深度欄位鍵值字串，預設'depthStart'
  * @param {String} [opt.keyDepthEnd='depthEnd'] 輸入欲儲存之結束深度欄位鍵值字串，預設'depthEnd'
@@ -558,13 +557,13 @@ function mergeByDepthStartEnd(rows, opt = {}) {
 
     //sortBy
     rows = sortBy(rows, (v) => {
-        return cdbl(v[keyDepthStart])
+        return Number(v[keyDepthStart])
     })
 
     //saveFromInds
     if (saveFromInds) {
         rows = map(rows, (v, k) => {
-            if (!isnum(v[keyInd])) {
+            if (!isenum(v[keyInd])) {
                 v[keyInd] = k
             }
             return v
@@ -597,24 +596,22 @@ function mergeByDepthStartEnd(rows, opt = {}) {
 
                 //check
                 if (vl0 === null) {
-                    console.log('v0', v0, 'keyValue', keyValue)
                     throw new Error(`invalid vl0`)
                 }
                 if (vl1 === null) {
-                    console.log('v1', v1, 'keyValue', keyValue)
                     throw new Error(`invalid vl1`)
                 }
 
                 //check
-                if (!isnum(ds0) || !isnum(de0) || !isnum(ds1) || !isnum(de1)) {
+                if (!isenum(ds0) || !isenum(de0) || !isenum(ds1) || !isenum(de1)) {
                     return true //跳出換下一個
                 }
 
                 //cdbl
-                ds0 = cdbl(ds0)
-                de0 = cdbl(de0)
-                ds1 = cdbl(ds1)
-                de1 = cdbl(de1)
+                ds0 = Number(ds0)
+                de0 = Number(de0)
+                ds1 = Number(ds1)
+                de1 = Number(de1)
 
                 //check
                 if (vl0 === vl1 && judge(de0, '===', ds1)) {
@@ -650,7 +647,7 @@ function mergeByDepthStartEnd(rows, opt = {}) {
 
                         //check
                         if (!iseobj(vm)) {
-                            throw new Error(`funMerge回傳[${vm}]非有效物件`)
+                            throw new Error(`invalid funMerge result: must be a non-empty object`)
                         }
 
                     }
@@ -731,24 +728,22 @@ function mergeByDepthStartEnd(rows, opt = {}) {
 
             //check
             if (vl0 === null) {
-                console.log('v0', v0, 'keyValue', keyValue)
                 throw new Error(`invalid vl0`)
             }
             if (vl1 === null) {
-                console.log('v1', v1, 'keyValue', keyValue)
                 throw new Error(`invalid vl1`)
             }
 
             //check
-            if (!isnum(ds0) || !isnum(de0) || !isnum(ds1) || !isnum(de1)) {
+            if (!isenum(ds0) || !isenum(de0) || !isenum(ds1) || !isenum(de1)) {
                 return true //跳出換下一個
             }
 
             //cdbl
-            ds0 = cdbl(ds0)
-            de0 = cdbl(de0)
-            ds1 = cdbl(ds1)
-            de1 = cdbl(de1)
+            ds0 = Number(ds0)
+            de0 = Number(de0)
+            ds1 = Number(ds1)
+            de1 = Number(de1)
 
             //check
             if (vl0 === vl1 && judge(de0, '===', ds1)) {
@@ -783,7 +778,7 @@ function mergeByDepthStartEnd(rows, opt = {}) {
 
                     //check
                     if (!iseobj(vm)) {
-                        throw new Error(`funMerge回傳[${vm}]非有效物件`)
+                        throw new Error(`invalid funMerge result: must be a non-empty object`)
                     }
 
                 }

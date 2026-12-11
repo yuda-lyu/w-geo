@@ -4,9 +4,7 @@ import map from 'lodash-es/map.js'
 import size from 'lodash-es/size.js'
 import sortBy from 'lodash-es/sortBy.js'
 import arrAt from 'wsemi/src/arrAt.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import cint from 'wsemi/src/cint.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import iseint from 'wsemi/src/iseint.mjs'
@@ -21,7 +19,7 @@ import arrCount from 'w-statistic/src/arrCount.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcDepthStartEndByConnect.test.js Github}
  * @memberOf w-geo
- * @param {Array} rows 輸入物件陣列
+ * @param {Array} rows 輸入物件陣列。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {String} key 輸入欲平滑之欄位鍵名稱字串
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepth='depth'] 輸入深度欄位鍵名稱字串，預設'depth'
@@ -56,7 +54,7 @@ function smoothDepthByKey(rows, key, opt = {}) {
     }
     else if (isenum(depthHalf, { use: 'positive' })) {
         countHalf = null
-        depthHalf = cdbl(depthHalf) //取與自身深度差小於depthHalf之點
+        depthHalf = Number(depthHalf) //取與自身深度差小於depthHalf之點
     }
     else {
         countHalf = 5 //上下取5點加自己共11點
@@ -74,10 +72,10 @@ function smoothDepthByKey(rows, key, opt = {}) {
     each(rows, (v) => {
         let d = get(v, keyDepth)
         let r = get(v, key)
-        if (isnum(d) && (isestr(r) || isnum(r))) { //key值允許字串或數字
+        if (isenum(d) && (isestr(r) || isenum(r))) { //key值允許字串或數字
             ltdtEff.push({
                 ...v,
-                [keyDepth]: cdbl(d),
+                [keyDepth]: Number(d),
                 [key]: r,
             }) //先複製再寫入, 不修改呼叫端之物件
         }
@@ -166,8 +164,8 @@ function smoothDepthByKey(rows, key, opt = {}) {
             let ts = []
             each(ltdtTemp, (v) => {
                 let t = get(v, key)
-                if (isnum(t)) {
-                    t = cdbl(t)
+                if (isenum(t)) {
+                    t = Number(t)
                     _ts.push(t)
                     if (t >= a - 2 * s && t <= a + 2 * s) {
                         ts.push(t) //介於平均值2倍標準差內數字才儲存

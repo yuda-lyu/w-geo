@@ -4,17 +4,17 @@ import sortBy from 'lodash-es/sortBy.js'
 import isNumber from 'lodash-es/isNumber.js'
 import size from 'lodash-es/size.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import { toFinNum } from './lib/_num.mjs'
 
 
 function pickData(dt, pickKey) {
     let value = null
     if (isestr(pickKey)) {
         let t = get(dt, pickKey)
-        if (isnum(t)) {
-            value = cdbl(t) //只有數字才回傳, 否則傳null
+        let n = toFinNum(t)
+        if (n !== null) {
+            value = n //只有有效數字才回傳, 否則傳null
         }
     }
     else if (isfun(pickKey)) {

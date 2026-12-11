@@ -1,6 +1,6 @@
 import get from 'lodash-es/get.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import estmRelativeDensity from './estmRelativeDensity.mjs'
@@ -35,17 +35,17 @@ function dtEstmRelativeDensity(dt, opt = {}) {
     let rdMax = get(dt, keyRdMax, null)
 
     //check
-    if (!isnum(rd)) {
+    if (!isenum(rd)) {
         if (useShowLog) console.log('dt', dt)
-        throw new Error(`rd[${rd}] is not a number`)
+        throw new Error(`invalid rd: must be a valid number`)
     }
-    if (!isnum(rdMin)) {
+    if (!isenum(rdMin)) {
         if (useShowLog) console.log('dt', dt)
-        throw new Error(`rdMin[${rdMin}] is not a number`)
+        throw new Error(`invalid rdMin: must be a valid number`)
     }
-    if (!isnum(rdMax)) {
+    if (!isenum(rdMax)) {
         if (useShowLog) console.log('dt', dt)
-        throw new Error(`rdMax[${rdMax}] is not a number`)
+        throw new Error(`invalid rdMax: must be a valid number`)
     }
 
     //estmRelativeDensity

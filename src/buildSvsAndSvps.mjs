@@ -2,8 +2,7 @@ import each from 'lodash-es/each.js'
 import get from 'lodash-es/get.js'
 import sortBy from 'lodash-es/sortBy.js'
 import size from 'lodash-es/size.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { readWaterLevels } from './lib/_num.mjs'
@@ -41,26 +40,26 @@ function buildSvsAndSvps(ltdt, opt = {}) {
 
         //depth(m)
         let depth = get(v, keyDepth)
-        if (!isnum(depth)) {
+        if (!isenum(depth)) {
             return true //跳出換下一個
         }
-        depth = cdbl(depth)
+        depth = Number(depth)
         // console.log('depth', depth)
 
         //rd(kN/m3)
         let rd = get(v, keyRd)
-        if (!isnum(rd)) {
+        if (!isenum(rd)) {
             return true //跳出換下一個
         }
-        rd = cdbl(rd)
+        rd = Number(rd)
         // console.log('rd', rd)
 
         //rsat(kN/m3)
         let rsat = get(v, keyRsat)
-        if (!isnum(rsat)) {
+        if (!isenum(rsat)) {
             return true //跳出換下一個
         }
-        rsat = cdbl(rsat)
+        rsat = Number(rsat)
         // console.log('rsat', rsat)
 
         //push
@@ -136,7 +135,6 @@ function buildSvsAndSvps(ltdt, opt = {}) {
         })
     }
     catch (err) {
-        console.log(err)
         throw new Error('無法計算垂直總應力與有效應力')
     }
     // console.log('rsn(calcVerticalStress)', rsn)

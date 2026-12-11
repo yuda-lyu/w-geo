@@ -4,12 +4,12 @@ import filter from 'lodash-es/filter.js'
 import map from 'lodash-es/map.js'
 import maxBy from 'lodash-es/maxBy.js'
 import minBy from 'lodash-es/minBy.js'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import interp1DupX from './lib/_interp1DupX.mjs'
+import { toFinNum } from './lib/_num.mjs'
 
 
 function intrpPsdBySize(pfss, psizes, opt = {}) {
@@ -27,30 +27,40 @@ function intrpPsdBySize(pfss, psizes, opt = {}) {
     let pfs0 = get(pfss, 0)
     let size0 = get(pfs0, keySize, '')
     let fraction0 = get(pfs0, keyFraction, '')
-    if (!isnum(size0)) {
+    if (!isenum(size0)) {
         throw new Error(`pfssp[0][${keySize}] is not an effective number`)
     }
-    if (!isnum(fraction0)) {
+    if (!isenum(fraction0)) {
         throw new Error(`fraction0[0][${keyFraction}] is not an effective number`)
     }
 
     //check
-    if (!isnum(psizes) && !isearr(psizes)) {
-        console.log('psizes', psizes)
+    if (!isenum(psizes) && !isearr(psizes)) {
         throw new Error('psizes is not a number or an effective array')
     }
 
     //one
     let one = false
-    if (isnum(psizes)) {
+    if (isenum(psizes)) {
         one = true
-        psizes = [cdbl(psizes)]
+        psizes = [Number(psizes)]
+    }
+    else {
+        //陣列之各元素須為有效數字(位置參數, 無效即拒, 訊息帶索引不帶值), 轉為number後使用
+        psizes = map(psizes, (v, k) => {
+            if (!isenum(v)) {
+                throw new Error(`invalid psizes[${k}]: must be a valid number`)
+            }
+            return Number(v)
+        })
     }
 
-    //取粒徑size與fraction為數字, 且size大於0(因要轉log內插), fraction要大於等於0, 且無施篩孔時值為-1亦須剔除
+    //取粒徑size與fraction為有效數字, 且size大於0(因要轉log內插), fraction要大於等於0, 且無施篩孔時值為-1亦須剔除; 非有效數字者(含'abc'、'Infinity')整列剔除, 使端點列回傳之值必為有效數字
     let rs = filter(pfss, (v) => {
-        let bs = cdbl(v[keySize]) > 0
-        let bf = cdbl(v[keyFraction]) >= 0
+        let s = toFinNum(v[keySize])
+        let f = toFinNum(v[keyFraction])
+        let bs = s !== null && s > 0
+        let bf = f !== null && f >= 0
         // console.log('bs', bs, v[keySize])
         // console.log('bf', bf, v[keyFraction])
         return bs && bf
@@ -59,17 +69,17 @@ function intrpPsdBySize(pfss, psizes, opt = {}) {
 
     //check
     if (size(rs) === 0) {
-        console.log('pfss', pfss)
         throw new Error(`invalid rs`)
     }
 
-    //rls
+    //rls, 粒徑取log, 通過百分比轉為number(檢測之值即使用之值)
     let rls = map(rs, (v) => {
-        let vlog = Math.log(v[keySize])
+        let vlog = Math.log(Number(v[keySize]))
         // v[keySize] = Math.log(v[keySize]) //因取filter再Math.log, 實際會造成對外部陣列物件修改, 得要用{...}或cloneDeep脫勾
         return {
             ...v,
             [keySize]: vlog,
+            [keyFraction]: Number(v[keyFraction]),
         }
     })
 

@@ -3,10 +3,9 @@ import get from 'lodash-es/get.js'
 import size from 'lodash-es/size.js'
 import sortBy from 'lodash-es/sortBy.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import judge from 'wsemi/src/judge.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 
@@ -16,7 +15,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/checkDepth.test.js Github}
  * @memberOf w-geo
- * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m
+ * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepth='depth'] 輸入深度欄位鍵值字串，預設'depth'
  * @returns {Array} 回傳錯誤訊息陣列
@@ -74,7 +73,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  * ]
  * errs = checkDepth(rows)
  * console.log(errs)
- * // => [ '第 1 樣本中點深度depth[abc]非有效數字' ]
+ * // => [ 'invalid rows[1].depth: must be a valid number' ]
  *
  * rows = [
  *     {
@@ -113,8 +112,8 @@ function checkDepth(rows, opt = {}) {
         let dc = get(v, keyDepth, null)
 
         //check
-        if (!isnum(dc)) {
-            errs.push(`第 ${k} 樣本中點深度${keyDepth}[${dc}]非有效數字`)
+        if (!isenum(dc)) {
+            errs.push(`invalid rows[${k}].${keyDepth}: must be a valid number`)
         }
 
     })
@@ -126,7 +125,7 @@ function checkDepth(rows, opt = {}) {
 
     //sortBy
     rows = sortBy(rows, (v) => {
-        return cdbl(v[keyDepth])
+        return Number(v[keyDepth])
     })
 
     //check, 排序後仍可能有同值, 故仍需檢核
@@ -138,12 +137,12 @@ function checkDepth(rows, opt = {}) {
         //dc0, dc1
         let dc0 = get(rows, `${k - 1}.${keyDepth}`, null)
         let dc1 = get(v, keyDepth, null)
-        dc0 = cdbl(dc0)
-        dc1 = cdbl(dc1)
+        dc0 = Number(dc0)
+        dc1 = Number(dc1)
 
         //check
         if (judge(dc0, '>=', dc1)) {
-            errs.push(`第 ${k - 1} 樣本之中點深度${keyDepth}[${dc0}]大於等於第 ${k} 樣本之中點深度${keyDepth}[${dc1}]`)
+            errs.push(`invalid rows[${k}].${keyDepth}: must be > rows[${k - 1}].${keyDepth}`)
         }
 
     })

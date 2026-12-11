@@ -6,16 +6,15 @@ import size from 'lodash-es/size.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import isarr from 'wsemi/src/isarr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import cstr from 'wsemi/src/cstr.mjs'
 import arrSort from 'wsemi/src/arrSort.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
 import calcLayersByMerge from './calcLayersByMerge.mjs'
+import { toFinNum } from './lib/_num.mjs'
 
 
 function calcLayersByCompress(ltdt, opt = {}) {
@@ -127,7 +126,7 @@ function calcLayersByCompress(ltdt, opt = {}) {
     //saveFromInds, 儲存keyInd得要是未合併之前
     if (saveFromInds) {
         rowsIn = map(rowsIn, (v, k) => {
-            if (!isnum(v[keyInd])) {
+            if (!isenum(v[keyInd])) {
                 v[keyInd] = k
             }
             return v
@@ -149,8 +148,8 @@ function calcLayersByCompress(ltdt, opt = {}) {
 
     //getLayerThickness
     let getLayerThickness = (v) => {
-        let ds = cdbl(v[keyDepthStart])
-        let de = cdbl(v[keyDepthEnd])
+        let ds = toFinNum(v[keyDepthStart]) ?? 0
+        let de = toFinNum(v[keyDepthEnd]) ?? 0
         let tk = Math.max(de - ds, 0)
         return tk
     }
@@ -159,14 +158,12 @@ function calcLayersByCompress(ltdt, opt = {}) {
     let getDirByKeyStr = (v1, v2, key) => {
         let v1Value = get(v1, key, '')
         let v2Value = get(v2, key, '')
-        let b1 = isestr(v1Value) || isnum(v1Value)
-        let b2 = isestr(v2Value) || isnum(v2Value)
+        let b1 = isestr(v1Value) || isenum(v1Value)
+        let b2 = isestr(v2Value) || isenum(v2Value)
         if (!b1) {
-            console.log('v1', v1)
             throw new Error(`invalid key[${key}] in the this layer`)
         }
         if (!b2) {
-            console.log('v2', v2)
             throw new Error(`invalid key[${key}] in the lower layer`)
         }
         v1Value = cstr(v1Value)
@@ -188,18 +185,16 @@ function calcLayersByCompress(ltdt, opt = {}) {
     let getDirByKeyNum = (v1, v2, dv, key) => {
         let v1Value = get(v1, key, '')
         let v2Value = get(v2, key, '')
-        let b1 = isnum(v1Value)
-        let b2 = isnum(v2Value)
+        let b1 = isenum(v1Value)
+        let b2 = isenum(v2Value)
         if (!b1) {
-            console.log('v1', v1)
             throw new Error(`invalid key[${key}] in the this layer`)
         }
         if (!b2) {
-            console.log('v2', v2)
             throw new Error(`invalid key[${key}] in the lower layer`)
         }
-        v1Value = cdbl(v1Value)
-        v2Value = cdbl(v2Value)
+        v1Value = Number(v1Value)
+        v2Value = Number(v2Value)
         let dv12 = Math.abs(v1Value - v2Value)
         if (dv12 > dv) {
             return '' //交給後續決定
@@ -216,8 +211,8 @@ function calcLayersByCompress(ltdt, opt = {}) {
 
     //updateLayerDepthAndThickness
     let updateLayerDepthAndThickness = (r) => {
-        let ds = cdbl(r[keyDepthStart])
-        let de = cdbl(r[keyDepthEnd])
+        let ds = toFinNum(r[keyDepthStart]) ?? 0
+        let de = toFinNum(r[keyDepthEnd]) ?? 0
         let dc = (ds + de) / 2
         r[keyDepth] = dc
         r[keyThickness] = Math.max(de - ds, 0)
@@ -284,9 +279,7 @@ function calcLayersByCompress(ltdt, opt = {}) {
 
         //check
         if (k + 1 > nrs - 1) { //最底層
-            console.log('k', k)
-            console.log('nrs', nrs)
-            throw new Error(`k+1(${k + 1}) > nrs-1(${nrs - 1})`)
+            throw new Error(`unexpected error: k+1 > nrs-1`)
         }
 
         //update
@@ -404,8 +397,6 @@ function calcLayersByCompress(ltdt, opt = {}) {
             //check
             if (v1 === null) {
                 if (!rev) {
-                    console.log('nrs', nrs)
-                    console.log('k1', k1, 'k2', k2)
                     throw new Error(`invalid v1`)
                 }
                 else {
@@ -416,8 +407,6 @@ function calcLayersByCompress(ltdt, opt = {}) {
                 }
             }
             if (v2 === null) {
-                console.log('nrs', nrs)
-                console.log('k1', k1, 'k2', k2)
                 throw new Error(`invalid v2`)
             }
 
@@ -636,8 +625,8 @@ function calcLayersByCompress(ltdt, opt = {}) {
         each(rowsOut, (v, k) => {
         // console.log(k, v)
             let type = v.type
-            if (isnum(type)) {
-                type = cdbl(type)
+            if (isenum(type)) {
+                type = Number(type)
             }
             v.fromInds = arrSort(v.fromInds)
             each(v.fromInds, (i) => {

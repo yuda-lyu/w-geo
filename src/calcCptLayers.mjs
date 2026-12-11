@@ -76,14 +76,14 @@ function genLayer(ltdt, opt = {}) {
         //depthStart
         let depthStart = get(v, keyDepthStart, null)
         if (!isnum(depthStart)) {
-            throw new Error(`depthStart[${depthStart}] is not a number`)
+            throw new Error(`invalid depthStart: must be a valid number`)
         }
         depthStart = cdbl(depthStart)
 
         //depthEnd
         let depthEnd = get(v, keyDepthEnd, null)
         if (!isnum(depthEnd)) {
-            throw new Error(`depthEnd[${depthEnd}] is not a number`)
+            throw new Error(`invalid depthEnd: must be a valid number`)
         }
         depthEnd = cdbl(depthEnd)
 
@@ -147,7 +147,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //check
         if (key !== 'Ic' && key !== 'Icn') {
-            throw new Error(`key[${key}] must be Ic or Icn`)
+            throw new Error(`invalid key: must be one of 'Ic', 'Icn'`)
         }
 
         //optGenLayer
@@ -177,7 +177,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //check
         if (T !== 'T4' && T !== 'T6') {
-            throw new Error(`T[${T}] must be T4 or T6`)
+            throw new Error(`invalid T: must be one of 'T4', 'T6'`)
         }
 
         //numOfType
@@ -233,7 +233,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //check
         if (T !== 'T4' && T !== 'T6') {
-            throw new Error(`T[${T}] must be T4 or T6`)
+            throw new Error(`invalid T: must be one of 'T4', 'T6'`)
         }
 
         //numOfType
@@ -289,7 +289,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //check
         if (T !== 'T4' && T !== 'T6') {
-            throw new Error(`T[${T}] must be T4 or T6`)
+            throw new Error(`invalid T: must be one of 'T4', 'T6'`)
         }
 
         //numOfType
@@ -345,7 +345,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //check
         if (T !== 'T4' && T !== 'T6') {
-            throw new Error(`T[${T}] must be T4 or T6`)
+            throw new Error(`invalid T: must be one of 'T4', 'T6'`)
         }
 
         //numOfType
@@ -432,8 +432,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
     //check
     if (!haskey(kp, method)) {
-        console.log(`invalid method[${method}]`, kp)
-        throw new Error(`invalid method[${method}]`)
+        throw new Error(`invalid method: must be a supported method name`)
     }
 
     //rs
@@ -454,7 +453,7 @@ function calcCptLayers(ltdt, methods, opt = {}) {
         methods = [methods]
     }
     if (!isearr(methods)) {
-        throw new Error(`methods[${methods}] is not an effective array`)
+        throw new Error(`invalid methods: must be a method name or a non-empty array of method names`)
     }
 
     //rrs

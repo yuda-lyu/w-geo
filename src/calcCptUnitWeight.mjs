@@ -2,6 +2,7 @@ import map from 'lodash-es/map.js'
 import get from 'lodash-es/get.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isint from 'wsemi/src/isint.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
@@ -81,7 +82,6 @@ function stress(ltdt, opt = {}) {
 
         //check
         if (!isnum(rsat)) {
-            console.log('stress', k, v)
             throw new Error(`stress: 樣本無飽和單位重rsat`)
         }
 
@@ -212,7 +212,6 @@ function estUnitWeightCore(ltdt, opt = {}, rsatIni) {
 
         //check 無rsat
         if (!isnum(v.rsat)) {
-            console.log('樣本無飽和單位重rsat', k, v)
             throw new Error(`樣本無飽和單位重rsat`)
         }
 
@@ -224,14 +223,14 @@ function estUnitWeightCore(ltdt, opt = {}, rsatIni) {
             if (rsat === null && isint(v.iRobRfqt)) { //查qt圖優先
                 rsat = get(kpCPTClassForRobBqRfqt, v.iRobRfqt, null)
                 if (!isnum(rsat)) {
-                    throw new Error(`於kpCPTClassForRobBqRfqt找不到iRobRfqt[${v.iRobRfqt}]區域`)
+                    throw new Error(`於kpCPTClassForRobBqRfqt找不到iRobRfqt區域`)
                 }
             }
 
             if (rsat === null && isint(v.iRobBqqt)) { //若查無qt圖才查fs圖
                 rsat = get(kpCPTClassForRobBqRfqt, v.iRobBqqt, null)
                 if (!isnum(rsat)) {
-                    throw new Error(`於kpCPTClassForRobBqRfqt找不到iRobBqqt[${v.iRobBqqt}]區域`)
+                    throw new Error(`於kpCPTClassForRobBqRfqt找不到iRobBqqt區域`)
                 }
             }
 
@@ -247,14 +246,14 @@ function estUnitWeightCore(ltdt, opt = {}, rsatIni) {
             if (rsat === null && isint(v.iRobFrQt)) { //查FrQt圖優先
                 rsat = get(kpCPTClassForLunneBqFrQt, v.iRobFrQt, null)
                 if (!isnum(rsat)) {
-                    throw new Error(`於kpCPTClassForLunneBqFrQt找不到iRobFrQt[${v.iRobFrQt}]區域`)
+                    throw new Error(`於kpCPTClassForLunneBqFrQt找不到iRobFrQt區域`)
                 }
             }
 
             if (rsat === null && isint(v.iRobBqQt)) { //若查無FrQt圖才查BqQt圖
                 rsat = get(kpCPTClassForLunneBqFrQt, v.iRobBqQt, null)
                 if (!isnum(rsat)) {
-                    throw new Error(`於kpCPTClassForLunneBqFrQt找不到iRobBqQt[${v.iRobBqQt}]區域`)
+                    throw new Error(`於kpCPTClassForLunneBqFrQt找不到iRobBqQt區域`)
                 }
             }
 
@@ -270,14 +269,14 @@ function estUnitWeightCore(ltdt, opt = {}, rsatIni) {
             if (rsat === null && isint(v.iRobFrQtn)) { //查FrQtn圖優先
                 rsat = get(kpCPTClassForLunneBqFrQt, v.iRobFrQtn, null)
                 if (!isnum(rsat)) {
-                    throw new Error(`於kpCPTClassForLunneBqFrQt找不到iRobFrQtn[${v.iRobFrQtn}]`)
+                    throw new Error(`於kpCPTClassForLunneBqFrQt找不到iRobFrQtn`)
                 }
             }
 
             if (rsat === null && isint(v.iRobBqQtn)) { //若查無FrQtn圖才查BqQtn圖
                 rsat = get(kpCPTClassForLunneBqFrQt, v.iRobBqQtn, null)
                 if (!isnum(rsat)) {
-                    throw new Error(`於kpCPTClassForLunneBqFrQt找不到iRobBqQtn[${v.iRobBqQtn}]`)
+                    throw new Error(`於kpCPTClassForLunneBqFrQt找不到iRobBqQtn`)
                 }
             }
 
@@ -427,21 +426,20 @@ function calcCptUnitWeight(ltdt, opt = {}) {
     let dc0 = get(ltdt, `0.${keyDepth}`)
     let ds0 = get(ltdt, `0.${keyDepthStart}`)
     let de0 = get(ltdt, `0.${keyDepthEnd}`)
-    if (isnum(dc0) && !isnum(ds0) && !isnum(de0)) {
+    if (isenum(dc0) && !isenum(ds0) && !isenum(de0)) {
         ltdt = calcDepthStartEndByDepth(ltdt, opt)
     }
-    else if (!isnum(dc0) && isnum(ds0) && isnum(de0)) {
+    else if (!isenum(dc0) && isenum(ds0) && isenum(de0)) {
         ltdt = map(ltdt, (v, k) => {
             let ds = get(v, keyDepthStart)
             let de = get(v, keyDepthEnd)
-            if (isnum(ds) && isnum(de)) {
-                ds = cdbl(ds)
-                de = cdbl(de)
+            if (isenum(ds) && isenum(de)) {
+                ds = Number(ds)
+                de = Number(de)
                 let dc = (ds + de) / 2
                 v[keyDepth] = dc
             }
             else {
-                console.log(k, v)
                 throw new Error(`第 ${k} 樣本的起始深度[${keyDepthStart}]或結束深度[${keyDepthEnd}]非數字`)
             }
             return v
@@ -453,12 +451,11 @@ function calcCptUnitWeight(ltdt, opt = {}) {
     //check coe_a
     ltdt = map(ltdt, (v, k) => {
         let coe_a = get(v, 'coe_a')
-        if (isnum(coe_a)) {
-            coe_a = cdbl(coe_a)
+        if (isenum(coe_a)) {
+            coe_a = Number(coe_a)
         }
         else {
-            console.log(k, v)
-            throw new Error(`第 ${k} 樣本的coe_a[${coe_a}]非數字`)
+            throw new Error(`invalid ltdt[${k}].coe_a: must be a valid number`)
         }
         v.coe_a = coe_a
         return v

@@ -1,7 +1,7 @@
 import get from 'lodash-es/get.js'
 import map from 'lodash-es/map.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import dtEstmOcr from './dtEstmOcr.mjs'
 
@@ -33,7 +33,7 @@ function calcEstmOcr(ltdt, opt = {}) {
             [keyCompressiveStrength]: compressiveStrength,
             svp, //svp的key不提供修改
         }
-        if (isnum(compressiveStrength) && isnum(svp)) {
+        if (isenum(compressiveStrength) && isenum(svp)) {
             r = dtEstmOcr(r, opt)
         }
 

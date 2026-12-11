@@ -8,8 +8,7 @@ import join from 'lodash-es/join.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import sep from 'wsemi/src/sep.mjs'
 import dig from 'wsemi/src/dig.mjs'
 import strleft from 'wsemi/src/strleft.mjs'
@@ -125,14 +124,14 @@ function mergeErrs(ltdt, keyDepthStart, keyDepthEnd, save) {
             let de = get(dt, keyDepthEnd, '')
 
             //ds
-            if (isnum(ds)) {
-                ds = cdbl(ds)
+            if (isenum(ds)) {
+                ds = Number(ds)
                 ds = dig(ds, 3)
             }
 
             //de
-            if (isnum(de)) {
-                de = cdbl(de)
+            if (isenum(de)) {
+                de = Number(de)
                 de = dig(de, 3)
             }
 

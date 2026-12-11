@@ -159,7 +159,7 @@ function getOption(optParam = {}) {
             s = v
         }
         else {
-            throw new Error(`invalid mode[${mode}]`)
+            throw new Error(`invalid mode: must be '' or 'custom'`)
         }
 
         //check
@@ -802,7 +802,7 @@ async function getCptDepthHcOpt(dataCPT, retKind = '', optParam = {}) {
     }
 
     if (optRes === null) {
-        throw new Error(`invalid retKind[${retKind}]`)
+        throw new Error(`invalid retKind: must be a supported kind`)
     }
 
     return optRes

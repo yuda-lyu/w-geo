@@ -3,8 +3,7 @@ import each from 'lodash-es/each.js'
 import map from 'lodash-es/map.js'
 import sortBy from 'lodash-es/sortBy.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { calcDepthMax } from './calcDepthMaxMin.mjs'
 import interp1DupX from './lib/_interp1DupX.mjs'
@@ -45,9 +44,9 @@ function buildInterpFun(ltdt, keyDepth, keyTarget, opt = {}) {
         let tar = get(v, keyTarget, null)
 
         //push
-        if (isnum(depth) && isnum(tar)) {
-            depth = cdbl(depth)
-            tar = cdbl(tar)
+        if (isenum(depth) && isenum(tar)) {
+            depth = Number(depth)
+            tar = Number(tar)
             ps.push({
                 x: depth,
                 y: tar,
@@ -78,9 +77,9 @@ function buildInterpFun(ltdt, keyDepth, keyTarget, opt = {}) {
     //interpFun
     let interpFun = (x) => {
         let one = false
-        if (isnum(x)) {
+        if (isenum(x)) {
             one = true
-            x = cdbl(x)
+            x = Number(x)
             x = [x]
         }
         let r = map(x, (v) => {

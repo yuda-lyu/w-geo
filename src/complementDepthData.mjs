@@ -4,22 +4,16 @@ import each from 'lodash-es/each.js'
 import size from 'lodash-es/size.js'
 import isNumber from 'lodash-es/isNumber.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
+import { toFinNum } from './lib/_num.mjs'
 
 
 function gv(rows, key, k) {
     let v = get(rows, `${k}.${key}`)
-    if (isnum(v)) {
-        v = cdbl(v)
-    }
-    else {
-        v = null
-    }
-    return v
+    return toFinNum(v)
 }
 
 
@@ -329,7 +323,7 @@ function cmpCut(rows, keys, k0, k1) {
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/complementDepthData.test.js Github}
  * @memberOf w-geo
- * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含深度(depth，單位m)與任意數值
+ * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含深度(depth，單位m)與任意數值。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {String} keyDepth 輸入深度欄位字串
  * @param {String} keyValue 輸入偵測數值欄位字串
  * @param {Array} keysValueCmp 輸入偵測數值與連帶處理欄位陣列

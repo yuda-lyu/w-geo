@@ -1,5 +1,4 @@
-import isnum from 'wsemi/src/isnum.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import cnst from './cnst.mjs'
 
 
@@ -7,14 +6,14 @@ function intrpDefPp(depth, unit = 'kPa') {
 
     //check
     if (unit !== 'kPa' && unit !== 'MPa') {
-        throw new Error(`unit[${unit}] need kPa or MPa`)
+        throw new Error(`invalid unit: must be one of 'kPa', 'MPa'`)
     }
 
     //check
-    if (!isnum(depth)) {
+    if (!isenum(depth)) {
         return null
     }
-    depth = cdbl(depth)
+    depth = Number(depth)
 
     let rw = cnst.rw //水單位重(kN/m3)
 
@@ -33,14 +32,14 @@ function intrpDefSvSvp(depth, unit = 'kPa') {
 
     //check
     if (unit !== 'kPa' && unit !== 'MPa') {
-        throw new Error(`unit[${unit}] need kPa or MPa`)
+        throw new Error(`invalid unit: must be one of 'kPa', 'MPa'`)
     }
 
     //check
-    if (!isnum(depth)) {
+    if (!isenum(depth)) {
         return null
     }
-    depth = cdbl(depth)
+    depth = Number(depth)
 
     //sv(kPa)
     let sv = depth * cnst.assesment_rsat //飽和單位重(kN/m3)

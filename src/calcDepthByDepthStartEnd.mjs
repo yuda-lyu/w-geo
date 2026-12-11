@@ -4,10 +4,9 @@ import size from 'lodash-es/size.js'
 import join from 'lodash-es/join.js'
 import sortBy from 'lodash-es/sortBy.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
@@ -16,7 +15,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcDepthByDepthStartEnd.test.js Github}
  * @memberOf w-geo
- * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m
+ * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepthStart='depthStart'] 輸入起始深度欄位鍵值字串，預設'depthStart'
  * @param {String} [opt.keyDepthEnd='depthEnd'] 輸入結束深度欄位鍵值字串，預設'depthEnd'
@@ -119,16 +118,16 @@ function calcDepthByDepthStartEnd(rows, opt = {}) {
         let ds = get(v, keyDepthStart, null)
 
         //check
-        if (!isnum(ds)) {
-            errs.push(`第 ${k} 樣本開始深度${keyDepthStart}[${ds}]非有效數字`)
+        if (!isenum(ds)) {
+            errs.push(`invalid rows[${k}].${keyDepthStart}: must be a valid number`)
         }
 
         //de
         let de = get(v, keyDepthEnd, null)
 
         //check
-        if (!isnum(de)) {
-            errs.push(`第 ${k} 樣本結束深度${keyDepthEnd}[${de}]非有效數字`)
+        if (!isenum(de)) {
+            errs.push(`invalid rows[${k}].${keyDepthEnd}: must be a valid number`)
         }
 
     })
@@ -140,7 +139,7 @@ function calcDepthByDepthStartEnd(rows, opt = {}) {
 
     //sortBy
     rows = sortBy(rows, (v) => {
-        return cdbl(v[keyDepthStart])
+        return Number(v[keyDepthStart])
     })
 
     //計算中點深度
@@ -150,9 +149,9 @@ function calcDepthByDepthStartEnd(rows, opt = {}) {
         let ds = get(v, keyDepthStart, null)
         let de = get(v, keyDepthEnd, null)
 
-        //cdbl
-        ds = cdbl(ds)
-        de = cdbl(de)
+        //Number
+        ds = Number(ds)
+        de = Number(de)
 
         //dc
         let dc = (ds + de) / 2

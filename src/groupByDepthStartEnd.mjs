@@ -6,11 +6,10 @@ import join from 'lodash-es/join.js'
 import sortBy from 'lodash-es/sortBy.js'
 import pullAt from 'lodash-es/pullAt.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import judge from 'wsemi/src/judge.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import checkDepth from './checkDepth.mjs'
@@ -21,7 +20,7 @@ import checkDepth from './checkDepth.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/groupByDepthStartEnd.test.js Github}
  * @memberOf w-geo
- * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含深度(depth)，深度單位為m
+ * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含深度(depth)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {Array|Object} depthStartAndEnds 輸入欲提取數據的起訖深度陣列或物件，為物件時需有至少需包含起始深度(depthStart)與結束深度(depthEnd)，為陣列時則須由前述物件組成之陣列，深度單位為m
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepth='depth'] 輸入中點深度欄位鍵值字串，預設'depth'
@@ -116,7 +115,7 @@ import checkDepth from './checkDepth.mjs'
  *     rs = err.toString()
  * }
  * console.log(rs)
- * // => Error: 第 1 樣本結束深度depthEnd[3]大於第 2 個樣本起始深度depthStart[1]
+ * // => Error: invalid depthStartAndEnds[1].depthStart: must be >= depthStartAndEnds[0].depthEnd
  *
  * rows = [
  *     {
@@ -295,8 +294,8 @@ function groupByDepthStartEnd(rows, depthStartAndEnds, opt = {}) {
         let dc = get(v, keyDepth, null)
 
         //check
-        if (!isnum(dc)) {
-            errs.push(`第 ${k} 樣本中點深度${keyDepth}[${dc}]非有效數字`)
+        if (!isenum(dc)) {
+            errs.push(`invalid rows[${k}].${keyDepth}: must be a valid number`)
         }
 
     })
@@ -308,7 +307,7 @@ function groupByDepthStartEnd(rows, depthStartAndEnds, opt = {}) {
 
     //sortBy
     rows = sortBy(rows, (v) => {
-        return cdbl(v[keyDepth])
+        return Number(v[keyDepth])
     })
 
     //checkDepth
@@ -330,11 +329,11 @@ function groupByDepthStartEnd(rows, depthStartAndEnds, opt = {}) {
         let de = get(v, keyDepthEnd, null)
 
         //check
-        if (!isnum(ds)) {
-            errs.push(`群組用起訖深度陣列中，第 ${k} 元素之起始深度${keyDepthStart}[${ds}]非有效數字`)
+        if (!isenum(ds)) {
+            errs.push(`invalid depthStartAndEnds[${k}].${keyDepthStart}: must be a valid number`)
         }
-        if (!isnum(de)) {
-            errs.push(`群組用起訖深度陣列中，第 ${k} 元素之結束深度${keyDepthEnd}[${de}]非有效數字`)
+        if (!isenum(de)) {
+            errs.push(`invalid depthStartAndEnds[${k}].${keyDepthEnd}: must be a valid number`)
         }
 
     })
@@ -350,12 +349,12 @@ function groupByDepthStartEnd(rows, depthStartAndEnds, opt = {}) {
         //ds1, de1
         let ds1 = get(v, keyDepthStart, null)
         let de1 = get(v, keyDepthEnd, null)
-        ds1 = cdbl(ds1)
-        de1 = cdbl(de1)
+        ds1 = Number(ds1)
+        de1 = Number(de1)
 
         //check
         if (judge(ds1, '>', de1)) {
-            errs.push(`群組用起訖深度陣列中，第 ${k} 元素之起始深度${keyDepthStart}[${ds1}]大於結束深度${keyDepthEnd}[${de1}]`)
+            errs.push(`invalid depthStartAndEnds[${k}].${keyDepthStart}: must be <= depthStartAndEnds[${k}].${keyDepthEnd}`)
         }
 
         if (k === 0) {
@@ -367,11 +366,11 @@ function groupByDepthStartEnd(rows, depthStartAndEnds, opt = {}) {
 
         //de0
         let de0 = get(v0, keyDepthEnd, null)
-        de0 = cdbl(de0)
+        de0 = Number(de0)
 
         //比較「上層結束深度」是否大於「下層起始深度」, 不要求上下層連續(上層結束深度等於下層起始深度)
         if (judge(de0, '>', ds1)) {
-            errs.push(`第 ${k} 樣本結束深度${keyDepthEnd}[${de0}]大於第 ${k + 1} 個樣本起始深度${keyDepthStart}[${ds1}]`)
+            errs.push(`invalid depthStartAndEnds[${k}].${keyDepthStart}: must be >= depthStartAndEnds[${k - 1}].${keyDepthEnd}`)
         }
 
     })
@@ -391,15 +390,15 @@ function groupByDepthStartEnd(rows, depthStartAndEnds, opt = {}) {
         //ds, de
         let ds = get(v, keyDepthStart, null)
         let de = get(v, keyDepthEnd, null)
-        ds = cdbl(ds)
-        de = cdbl(de)
+        ds = Number(ds)
+        de = Number(de)
 
         //detect
         let rdels = [] //本群(輪)可刪除的ts指標
         let rrows = [] //本群(輪)所屬的ts樣本
         each(ts, (t, kt) => {
             let rdc = t[keyDepth]
-            rdc = cdbl(rdc)
+            rdc = Number(rdc)
             if (judge(rdc, '>=', ds) && judge(rdc, '<=', de)) {
                 rdels.push(kt)
                 rrows.push(t)

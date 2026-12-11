@@ -5,10 +5,9 @@ import join from 'lodash-es/join.js'
 import isNumber from 'lodash-es/isNumber.js'
 import sortBy from 'lodash-es/sortBy.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import judge from 'wsemi/src/judge.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 
@@ -18,7 +17,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcDepthStartEndByConnect.test.js Github}
  * @memberOf w-geo
- * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m
+ * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepthStart='depthStart'] 輸入欲儲存之起始深度欄位鍵值字串，預設'depthStart'
  * @param {String} [opt.keyDepthEnd='depthEnd'] 輸入欲儲存之結束深度欄位鍵值字串，預設'depthEnd'
@@ -68,7 +67,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  *     rs = err.toString()
  * }
  * console.log(rs)
- * // => Error: 第 0 樣本之結束深度depthEnd[5]大於第 1 樣本之起點深度depthStart[4]
+ * // => Error: invalid rows[1].depthStart: must be >= rows[0].depthEnd
  *
  * rows = [
  *     {
@@ -101,7 +100,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  *     rs = err.toString()
  * }
  * console.log(rs)
- * // => Error: 第 0 樣本結束深度depthEnd[abc]非有效數字, 第 1 樣本起始深度depthStart[abc]非有效數字
+ * // => Error: invalid rows[0].depthEnd: must be a valid number, invalid rows[1].depthStart: must be a valid number
  *
  * rows = [
  *     {
@@ -174,11 +173,11 @@ function calcDepthStartEndByConnect(rows, opt = {}) {
         let de = get(v, keyDepthEnd, null)
 
         //check
-        if (!isnum(ds)) {
-            errs.push(`第 ${k} 樣本起始深度${keyDepthStart}[${ds}]非有效數字`)
+        if (!isenum(ds)) {
+            errs.push(`invalid rows[${k}].${keyDepthStart}: must be a valid number`)
         }
-        if (!isnum(de)) {
-            errs.push(`第 ${k} 樣本結束深度${keyDepthEnd}[${de}]非有效數字`)
+        if (!isenum(de)) {
+            errs.push(`invalid rows[${k}].${keyDepthEnd}: must be a valid number`)
         }
 
     })
@@ -190,7 +189,7 @@ function calcDepthStartEndByConnect(rows, opt = {}) {
 
     //sortBy
     rows = sortBy(rows, (v) => {
-        return cdbl(v[keyDepthStart])
+        return Number(v[keyDepthStart])
     })
 
     //判斷上層樣本結束深度不得大於下層樣本起始深度
@@ -202,12 +201,12 @@ function calcDepthStartEndByConnect(rows, opt = {}) {
         //de0, ds1
         let de0 = get(rows, `${k - 1}.${keyDepthEnd}`, null)
         let ds1 = get(v, keyDepthStart, null)
-        de0 = cdbl(de0)
-        ds1 = cdbl(ds1)
+        de0 = Number(de0)
+        ds1 = Number(ds1)
 
         //check
         if (judge(de0, '>', ds1)) {
-            errs.push(`第 ${k - 1} 樣本之結束深度${keyDepthEnd}[${de0}]大於第 ${k} 樣本之起點深度${keyDepthStart}[${ds1}]`)
+            errs.push(`invalid rows[${k}].${keyDepthStart}: must be >= rows[${k - 1}].${keyDepthEnd}`)
         }
 
     })
@@ -226,8 +225,8 @@ function calcDepthStartEndByConnect(rows, opt = {}) {
         //de0, ds1
         let de0 = get(rows, `${k - 1}.${keyDepthEnd}`, null)
         let ds1 = get(v, keyDepthStart, null)
-        de0 = cdbl(de0)
-        ds1 = cdbl(ds1)
+        de0 = Number(de0)
+        ds1 = Number(ds1)
 
         //check
         if (judge(de0, '<', ds1)) {
@@ -243,7 +242,7 @@ function calcDepthStartEndByConnect(rows, opt = {}) {
         let up = size(rows) - 1
         let rowsEnd = rows[up]
         let de = rowsEnd[keyDepthEnd]
-        de = cdbl(de)
+        de = Number(de)
         if (judge(de, '<', depthEndMax)) {
             rows[up][keyDepthEnd] = depthEndMax
         }

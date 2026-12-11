@@ -1,6 +1,5 @@
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
@@ -14,36 +13,36 @@ function estmRelativeDensity(rd, rdMin, rdMax, opt = {}) {
     let checkLimit = ro('checkLimit', true, isbol)
 
     //check rd
-    if (!isnum(rd)) {
-        throw new Error(`rd[${rd}] is not a number`)
+    if (!isenum(rd)) {
+        throw new Error(`invalid rd: must be a valid number`)
     }
-    rd = cdbl(rd)
+    rd = Number(rd)
 
     //check rdMin
-    if (!isnum(rdMin)) {
-        throw new Error(`rdMin[${rdMin}] is not a number`)
+    if (!isenum(rdMin)) {
+        throw new Error(`invalid rdMin: must be a valid number`)
     }
-    rdMin = cdbl(rdMin)
+    rdMin = Number(rdMin)
 
     //check rdMax
-    if (!isnum(rdMax)) {
-        throw new Error(`rdMax[${rdMax}] is not a number`)
+    if (!isenum(rdMax)) {
+        throw new Error(`invalid rdMax: must be a valid number`)
     }
-    rdMax = cdbl(rdMax)
+    rdMax = Number(rdMax)
 
     //check rdMin > rdMax
     if (checkLimit && rdMin > rdMax) {
-        throw new Error(`rdMin[${rdMin}] > rdMax[${rdMax}]`)
+        throw new Error(`invalid rdMin: must be <= rdMax`)
     }
 
     //check rd < rdMin
     if (checkLimit && rd < rdMin) {
-        throw new Error(`rd[${rd}] < rdMin[${rdMin}]`)
+        throw new Error(`invalid rd: must be >= rdMin`)
     }
 
     //check rd > rdMax
     if (checkLimit && rd > rdMax) {
-        throw new Error(`rd[${rd}] > rdMax[${rdMax}]`)
+        throw new Error(`invalid rd: must be <= rdMax`)
     }
 
     //dr1, dr2

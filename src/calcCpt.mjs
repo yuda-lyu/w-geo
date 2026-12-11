@@ -9,11 +9,11 @@ import isfun from 'wsemi/src/isfun.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isint from 'wsemi/src/isint.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import cint from 'wsemi/src/cint.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import { readUnitSvSvp } from './lib/_num.mjs'
+import { readUnitSvSvp, toFinNum } from './lib/_num.mjs'
 import binarySearch from 'w-optimization/src/binarySearch.mjs'
 import { pickData } from './_share.mjs'
 import cnst from './cnst.mjs'
@@ -116,16 +116,16 @@ function stress(ltdt, opt = {}) {
 
         //sv(MPa), 總覆土應力(根據海床水平計算)
         let svsvp = intrpSv(depth, k, v, ltdt)
-        let sv = svsvp.sv //MPa, 只取內插的垂直總應力(垂直有效應力是扣靜止水壓), 後續扣掉CPT的超額孔隙水壓u2與靜止水壓u0才能得到垂直有效應力
-        if (isnum(sv)) {
-            sv = cdbl(sv)
+        let sv = get(svsvp, 'sv', null) //MPa, 只取內插的垂直總應力(垂直有效應力是扣靜止水壓), 後續扣掉CPT的超額孔隙水壓u2與靜止水壓u0才能得到垂直有效應力, 深度無效時內插函數回null, 此時sv取null
+        if (isenum(sv)) {
+            sv = Number(sv)
         }
         // console.log('sv', sv)
 
         //u0(MPa), 現地孔隙壓力(根據海床水平計算)
         let u0 = intrpU0(depth, k, v, ltdt)
-        if (isnum(u0)) {
-            u0 = cdbl(u0)
+        if (isenum(u0)) {
+            u0 = Number(u0)
         }
         // console.log('u0', u0)
 
@@ -142,7 +142,7 @@ function stress(ltdt, opt = {}) {
 
         //svp(MPa), 有效覆土應力(根據海床水平計算)
         let svp = null
-        if (isNumber(sv) && isNumber(u0)) {
+        if (isenum(sv) && isenum(u0)) {
             svp = sv - u0 //svp是基於sv與u0計算而不是基於u2
             svp = Math.max(svp, 0)
         }
@@ -247,7 +247,6 @@ function calcRobQtnAndIcn(svp, qnet, Qt, Fr, Ic, cfg = {}) {
             nn = 0.381 * Icn + 0.05 * (svp / Pa) - 0.15 //Pa,svp單位對消
         }
         catch (err) {
-            console.log(err)
             throw new Error(`無法計算Icn與n`)
         }
         return {
@@ -379,32 +378,14 @@ function calcCptCore(dt, opt = {}) {
         return get(o, `success.${key}`, null)
     }
 
-    //depth(m)
-    let depth = get(dt, 'depth')
-    if (!isnum(depth)) {
-        depth = null
-    }
-    else {
-        depth = cdbl(depth)
-    }
+    //depth(m), 以下資料欄位非有效數字者一律取null
+    let depth = toFinNum(get(dt, 'depth'))
 
     //sv
-    let sv = get(dt, 'sv')
-    if (!isnum(sv)) {
-        sv = null
-    }
-    else {
-        sv = cdbl(sv)
-    }
+    let sv = toFinNum(get(dt, 'sv'))
 
     //svp
-    let svp = get(dt, 'svp')
-    if (!isnum(svp)) {
-        svp = null
-    }
-    else {
-        svp = cdbl(svp)
-    }
+    let svp = toFinNum(get(dt, 'svp'))
 
     //check sv, svp
     if (isNumber(sv)) {
@@ -431,48 +412,24 @@ function calcCptCore(dt, opt = {}) {
     }
 
     //qc(MPa)
-    let qc = get(dt, 'qc')
-    if (!isnum(qc)) {
-        qc = null
-    }
-    else {
-        qc = cdbl(qc)
-    }
+    let qc = toFinNum(get(dt, 'qc'))
 
     //fs(MPa)
-    let fs = get(dt, 'fs')
-    if (!isnum(fs)) {
-        fs = null
-    }
-    else {
-        fs = cdbl(fs)
-    }
+    let fs = toFinNum(get(dt, 'fs'))
 
     //u0(MPa)
-    let u0 = get(dt, 'u0')
-    if (!isnum(u0)) {
-        u0 = null
-    }
-    else {
-        u0 = cdbl(u0)
-    }
+    let u0 = toFinNum(get(dt, 'u0'))
 
     //u2(MPa), 一般是孔隙水壓, 非超額孔隙水壓, 但因為數據已扣掉初始值(若初始值為靜水壓), 視為基於海床面的孔隙水壓
-    let u2 = get(dt, 'u2')
-    if (!isnum(u2)) {
-        u2 = null
-    }
-    else {
-        u2 = cdbl(u2)
-    }
+    let u2 = toFinNum(get(dt, 'u2'))
 
     //coe_a
     let coe_a = get(dt, 'coe_a')
-    if (!isnum(coe_a)) {
-        throw new Error(`coe_a[${coe_a}] is not a number`)
+    if (!isenum(coe_a)) {
+        throw new Error(`invalid coe_a: must be a valid number`)
     }
     else {
-        coe_a = cdbl(coe_a)
+        coe_a = Number(coe_a)
     }
 
     //useCnLeq

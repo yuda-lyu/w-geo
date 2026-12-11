@@ -1,22 +1,21 @@
-import isnum from 'wsemi/src/isnum.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 
 
 function relaPsdContent(ctGravel, ctSand, ctSilt, ctClay, opt = {}) {
 
     //ctCoarse
     let ctCoarse = null
-    if (isnum(ctGravel) && isnum(ctSand)) {
-        ctGravel = cdbl(ctGravel)
-        ctSand = cdbl(ctSand)
+    if (isenum(ctGravel) && isenum(ctSand)) {
+        ctGravel = Number(ctGravel)
+        ctSand = Number(ctSand)
         ctCoarse = ctGravel + ctSand
     }
 
     //ctFine
     let ctFine = null
-    if (isnum(ctSilt) && isnum(ctClay)) {
-        ctSilt = cdbl(ctSilt)
-        ctClay = cdbl(ctClay)
+    if (isenum(ctSilt) && isenum(ctClay)) {
+        ctSilt = Number(ctSilt)
+        ctClay = Number(ctClay)
         ctFine = ctSilt + ctClay
     }
 

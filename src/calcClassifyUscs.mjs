@@ -7,12 +7,13 @@ import isestr from 'wsemi/src/isestr.mjs'
 import trim from 'wsemi/src/trim.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import judge from 'wsemi/src/judge.mjs'
+import { toFinNum, toNumOrMarker } from './lib/_num.mjs'
 
 
 //LL非數字應該為'-'或'NP'
 let cEmpty = '-'
 let cNP = 'NP'
-let cErrLL = `is not a number or '${cEmpty}' or '${cNP}'`
+let cErrLL = `a valid number, '${cEmpty}' or '${cNP}'`
 let cErrPI = cErrLL
 
 
@@ -26,16 +27,30 @@ function isMarker(v) {
 }
 
 
+//cvInput, 資料欄位: 有效數字轉number; NaN、±Infinity與包裝數字(lodash之isNumber視為數字)改為非數字字串, 使下游走非數字分支; 其餘原樣
+function cvInput(v) {
+    let num = toFinNum(v)
+    if (num !== null) {
+        return num
+    }
+    if (isNumber(v)) {
+        return typeof v === 'number' ? String(v) : `Number(${v})`
+    }
+    return v
+}
+
+
 function cvLL(oLL) {
     let LL = null
-    if (isnum(oLL)) {
-        LL = cdbl(oLL)
+    let r = toNumOrMarker(oLL)
+    if (r !== null && r.num !== undefined) {
+        LL = r.num
     }
-    else if (isMarker(oLL)) { //PI與LL可以給予NP
+    else if (r !== null && isMarker(r.marker)) { //PI與LL可以給予NP
         LL = 40
     }
     else {
-        throw new Error(`LL[${oLL}] ${cErrLL}`)
+        throw new Error(`invalid LL: must be ${cErrLL}`)
     }
     return LL
 }
@@ -43,14 +58,15 @@ function cvLL(oLL) {
 
 function cvPI(oPI) {
     let PI = null
-    if (isnum(oPI)) {
-        PI = cdbl(oPI)
+    let r = toNumOrMarker(oPI)
+    if (r !== null && r.num !== undefined) {
+        PI = r.num
     }
-    else if (isMarker(oPI)) { //PI與LL可以給予NP
+    else if (r !== null && isMarker(r.marker)) { //PI與LL可以給予NP
         PI = 0
     }
     else {
-        throw new Error(`PI[${oPI}] ${cErrLL}`)
+        throw new Error(`invalid PI: must be ${cErrPI}`)
     }
     return PI
 }
@@ -207,6 +223,27 @@ function getTypeByAline(oPI, oLL) {
 }
 
 
+/**
+ * 依美國統一土壤分類法(USCS)分類單一土樣
+ *
+ * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcClassifyUscs.test.mjs Github}
+ * @memberOf w-geo
+ * @param {Object} dt 輸入土樣物件，可含Organic(0或1，預設0)、LL(液限，%)、LLdry(烘乾後液限，%)、PI(塑性指數，%)、Cu、Cc、ctClay、ctSilt、ctSand、ctGravel(黏土、粉土、砂、礫含量，%)與FC(細粒料含量，%)。有效數字(有限數或十進位字串)皆轉為數字使用；NaN、±Infinity、'0x10'、包裝數字(new Number(5))視同非數字；null、陣列、布林與物件原樣視為非數字，僅在分類需要該欄位時回報錯誤，不拋錯
+ * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @returns {Object} 回傳物件，含USCS(分類符號)、USCSDspEng、USCSDspCht、icd；有錯誤時另含err(錯誤訊息陣列，固定句型且不帶輸入值，如"invalid LL: must be a valid number, '-' or 'NP'")與msg(err以', '串接之字串)。數據不足以分類時USCS為空字串且err為['invalid USCS']
+ * @example
+ *
+ * LL與PI之非數字標記(M4): 分類需用阿太堡限度之土樣(細粒料)，若無液限、塑性指數可用，須給標記字串'-'或'NP'(去頭尾空白、區分大小寫)，
+ * 標記代表「不需阿太堡/非塑性」，計算塑性圖(A-line)時LL視為40、PI視為0，即預設位於A-line以下之ML(LL<50)。
+ * 其餘非數字(含空字串''、'abc'、null)於分類需要LL或PI之分支記錄err，不套用標記代換。
+ *
+ * console.log(calcClassifyUscs({ ctGravel: 0, ctSand: 10, ctSilt: 60, ctClay: 30, LL: 'NP', PI: 'NP' }))
+ * // => { USCS: 'ML', ... }  (LL視為40, PI視為0)
+ *
+ * console.log(calcClassifyUscs({ ctGravel: 0, ctSand: 10, ctSilt: 60, ctClay: 30, LL: 'abc', PI: 'NP' }).err)
+ * // => [ "invalid LL: must be a valid number, '-' or 'NP'" ]
+ *
+ */
 function calcClassifyUscs(dt, opt = {}) {
     let err = []
     let USCS = ''
@@ -220,41 +257,44 @@ function calcClassifyUscs(dt, opt = {}) {
     function ckErrFun(key, value, fun, msg = '') {
         let b = fun(value)
         if (!b) {
-            err.push(`${key}[${value}] ${msg}`)
+            err.push(`invalid ${key}: must be ${msg}`)
         }
         return null
     }
 
+    //ckJudge, 訊息不帶輸入值(固定句型); 比較須為有限數字, 否則(含相加溢位成Infinity)記錄錯誤而非拋錯
     function ckJudge(key1, value1, jud, key2, value2) {
-        let ckv1 = `${key1}[${value1}]`
-        if (!isestr(key1)) {
-            ckv1 = `${value1}`
+        let isFin = (v) => {
+            return typeof v === 'number' && Number.isFinite(v)
         }
-        let ckv2 = `${key2}[${value2}]`
-        if (!isestr(key2)) {
-            ckv2 = `${value2}`
-        }
+        let nm1 = isestr(key1) ? key1 : 'value'
+        let nm2 = isestr(key2) ? key2 : 'value'
         if (true) {
             let b = false
-            if (!isNumber(value1)) {
+            //同一欄位非有限數之訊息只記一筆(ckJudge0To100連呼兩次、同欄位多處檢查時不重複)
+            if (!isFin(value1)) {
                 b = true
-                err.push(`${ckv1} is not a number`)
+                if (!err.includes(`invalid ${nm1}: must be a valid number`)) {
+                    err.push(`invalid ${nm1}: must be a valid number`)
+                }
             }
-            if (!isNumber(value2)) {
+            if (!isFin(value2)) {
                 b = true
-                err.push(`${ckv2} is not a number`)
+                if (!err.includes(`invalid ${nm2}: must be a valid number`)) {
+                    err.push(`invalid ${nm2}: must be a valid number`)
+                }
             }
             if (b) {
                 return
             }
         }
         if (true) {
-            // console.log('value1', value1)
-            // console.log('jud', jud)
-            // console.log('value2', value2)
             let b = judge(value1, jud, value2)
             if (b) {
-                err.push(`${ckv1} ${jud} ${ckv2}`)
+                let kpInv = { '<': '>=', '>': '<=', '<=': '>', '>=': '<' } //違反「value1 jud value2」即須滿足反向比較
+                let inv = get(kpInv, jud, `not ${jud}`)
+                let tar = isestr(key2) ? key2 : `${value2}` //key2為空時value2為程式內固定界限值(0或100), 非輸入值
+                err.push(`invalid ${nm1}: must be ${inv} ${tar}`)
                 return
             }
         }
@@ -308,72 +348,39 @@ function calcClassifyUscs(dt, opt = {}) {
     }
 
     //Organic
-    let Organic = get(dt, 'Organic', 0)
-    if (isnum(Organic)) {
-        Organic = cdbl(Organic)
-    }
+    let Organic = cvInput(get(dt, 'Organic', 0))
 
     //LL
-    let LL = get(dt, 'LL', '')
-    if (isnum(LL)) {
-        LL = cdbl(LL)
-    }
+    let LL = cvInput(get(dt, 'LL', ''))
 
     //LLdry
-    let LLdry = get(dt, 'LLdry', '')
-    if (isnum(LLdry)) {
-        LLdry = cdbl(LLdry)
-    }
+    let LLdry = cvInput(get(dt, 'LLdry', ''))
 
     //PI
-    let PI = get(dt, 'PI', '')
-    if (isnum(PI)) {
-        PI = cdbl(PI)
-    }
+    let PI = cvInput(get(dt, 'PI', ''))
 
     //Cu
-    let Cu = get(dt, 'Cu', '')
-    if (isnum(Cu)) {
-        Cu = cdbl(Cu)
-    }
+    let Cu = cvInput(get(dt, 'Cu', ''))
 
     //Cc
-    let Cc = get(dt, 'Cc', '')
-    if (isnum(Cc)) {
-        Cc = cdbl(Cc)
-    }
+    let Cc = cvInput(get(dt, 'Cc', ''))
 
     //ctClay
-    let ctClay = get(dt, 'ctClay', '')
-    if (isnum(ctClay)) {
-        ctClay = cdbl(ctClay)
-    }
+    let ctClay = cvInput(get(dt, 'ctClay', ''))
 
     //ctSilt
-    let ctSilt = get(dt, 'ctSilt', '')
-    if (isnum(ctSilt)) {
-        ctSilt = cdbl(ctSilt)
-    }
+    let ctSilt = cvInput(get(dt, 'ctSilt', ''))
 
     //ctSand
-    let ctSand = get(dt, 'ctSand', '')
-    if (isnum(ctSand)) {
-        ctSand = cdbl(ctSand)
-    }
+    let ctSand = cvInput(get(dt, 'ctSand', ''))
 
     //ctGravel
-    let ctGravel = get(dt, 'ctGravel', '')
-    if (isnum(ctGravel)) {
-        ctGravel = cdbl(ctGravel)
-    }
+    let ctGravel = cvInput(get(dt, 'ctGravel', ''))
 
     //rFineContent
-    let rFineContent = get(dt, 'FC', '')
+    let rFineContent = cvInput(get(dt, 'FC', ''))
     if (isNumber(ctClay) && isNumber(ctSilt)) {
         rFineContent = ctClay + ctSilt
-    }
-    else if (isnum(rFineContent)) {
-        rFineContent = cdbl(rFineContent)
     }
 
     //rCoarseContent
@@ -384,7 +391,7 @@ function calcClassifyUscs(dt, opt = {}) {
     else if (isnum(rCoarseContent)) {
         rCoarseContent = cdbl(rCoarseContent)
     }
-    else if (isnum(rFineContent)) {
+    else if (isNumber(rFineContent)) {
         rCoarseContent = 100 - rFineContent
     }
 

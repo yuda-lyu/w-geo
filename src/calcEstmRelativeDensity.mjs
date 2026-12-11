@@ -4,9 +4,9 @@ import map from 'lodash-es/map.js'
 import size from 'lodash-es/size.js'
 import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import buildInterpFun from './buildInterpFun.mjs'
 import dtEstmRelativeDensity from './dtEstmRelativeDensity.mjs'
@@ -44,9 +44,9 @@ function calcEstmRelativeDensity(ltdt, opt = {}) {
         each(ltdt, (dt) => {
             let depth = get(dt, keyDepth)
             let rd = get(dt, keyRd)
-            if (isnum(depth) && isnum(rd)) {
-                depth = cdbl(depth)
-                rd = cdbl(rd)
+            if (isenum(depth) && isenum(rd)) {
+                depth = Number(depth)
+                rd = Number(rd)
                 rds.push({
                     [keyDepth]: depth,
                     [keyRd]: rd,
@@ -92,7 +92,7 @@ function calcEstmRelativeDensity(ltdt, opt = {}) {
 
         //rd, 乾單位重(kN/m3)
         let rd = get(dt, keyRd)
-        if (!isnum(rd)) {
+        if (!isenum(rd)) {
             rd = null
         }
 
@@ -103,10 +103,10 @@ function calcEstmRelativeDensity(ltdt, opt = {}) {
             let depth = get(dt, keyDepth)
 
             //check
-            if (isnum(depth)) {
+            if (isenum(depth)) {
 
-                //cdbl
-                depth = cdbl(depth)
+                //Number
+                depth = Number(depth)
 
                 //interpRd
                 rd = interpRd(depth)
@@ -137,7 +137,7 @@ function calcEstmRelativeDensity(ltdt, opt = {}) {
             [keyRdMax]: rdMax,
             [keyDr]: null,
         }
-        if (isnum(rd) && isnum(rdMin) && isnum(rdMax)) {
+        if (isnum(rd) && isenum(rdMin) && isenum(rdMax)) {
             r = dtEstmRelativeDensity(r, opt)
         }
 

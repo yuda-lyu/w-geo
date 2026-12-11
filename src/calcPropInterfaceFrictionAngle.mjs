@@ -7,11 +7,9 @@ import min from 'lodash-es/min.js'
 import mean from 'lodash-es/mean.js'
 import sum from 'lodash-es/sum.js'
 import range from 'lodash-es/range.js'
-import isnum from 'wsemi/src/isnum.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import regLine from 'w-statistic/src/regLine.mjs'
 import studentTInv from 'w-statistic/src/studentTInv.mjs'
@@ -38,7 +36,7 @@ async function calcPropInterfaceFrictionAngle(ltdt, xMeanTarget, opt = {}) {
     if (!isenum(xMeanTarget)) {
         throw new Error('invalid xMeanTarget: must be a valid number')
     }
-    xMeanTarget = cdbl(xMeanTarget)
+    xMeanTarget = Number(xMeanTarget)
 
     //ro
     let ro = getOptReader('w-geo calcPropInterfaceFrictionAngle', opt)
@@ -57,9 +55,9 @@ async function calcPropInterfaceFrictionAngle(ltdt, xMeanTarget, opt = {}) {
     each(ltdt, (v) => {
         let x = get(v, keyX, '')
         let y = get(v, keyY, '')
-        if (isnum(x) && isnum(y)) {
-            x = cdbl(x)
-            y = cdbl(y)
+        if (isenum(x) && isenum(y)) {
+            x = Number(x)
+            y = Number(y)
             ps.push([x, y])
         }
     })

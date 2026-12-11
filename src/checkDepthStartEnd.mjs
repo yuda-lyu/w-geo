@@ -1,12 +1,12 @@
 import each from 'lodash-es/each.js'
 import get from 'lodash-es/get.js'
 import sortBy from 'lodash-es/sortBy.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import judge from 'wsemi/src/judge.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
+import { toFinNum } from './lib/_num.mjs'
 
 
 /**
@@ -14,7 +14,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/checkDepthStartEnd.test.js Github}
  * @memberOf w-geo
- * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m
+ * @param {Array} rows 輸入數據陣列，各數據為物件，至少需包含起始深度(depthStart)與結束深度(depthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepthStart='depthStart'] 輸入起始深度欄位鍵值字串，預設'depthStart'
  * @param {String} [opt.keyDepthEnd='depthEnd'] 輸入結束深度欄位鍵值字串，預設'depthEnd'
@@ -54,7 +54,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  * ]
  * errs = checkDepthStartEnd(rows)
  * console.log(errs)
- * // => [ '第 1 樣本結束深度depthEnd[5]不等於第 2 個樣本起始深度depthStart[10]' ]
+ * // => [ 'invalid rows[1].depthStart: must be equal to rows[0].depthEnd' ]
  *
  * rows = [
  *     {
@@ -97,8 +97,8 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  * errs = checkDepthStartEnd(rows)
  * console.log(errs)
  * // => [
- * //     '第 0 樣本起始非有效數字: depthStart[0], depthEnd[abc]',
- * //     '第 1 樣本起始非有效數字: depthStart[abc], depthEnd[10]'
+ * //     'invalid rows[0].depthEnd: must be a valid number',
+ * //     'invalid rows[1].depthStart: must be a valid number'
  * // ]
  *
  * rows = [
@@ -144,18 +144,20 @@ function checkDepthStartEnd(rows, opt = {}) {
         let de = get(v, keyDepthEnd, null)
 
         //check
-        if (!isnum(ds)) {
-            errs.push(`第 ${k} 樣本起始深度${keyDepthStart}[${ds}]非有效數字`)
+        if (!isenum(ds)) {
+            errs.push(`invalid rows[${k}].${keyDepthStart}: must be a valid number`)
         }
-        if (!isnum(de)) {
-            errs.push(`第 ${k} 樣本結束深度${keyDepthEnd}[${de}]非有效數字`)
+        if (!isenum(de)) {
+            errs.push(`invalid rows[${k}].${keyDepthEnd}: must be a valid number`)
         }
 
     })
 
+    //以下排序與比對沿用: 非有效數字者(已記錯誤)以0計
+
     //sortBy
     rows = sortBy(rows, (v) => {
-        return cdbl(v[keyDepthStart])
+        return toFinNum(v[keyDepthStart]) ?? 0
     })
 
     //each
@@ -164,12 +166,12 @@ function checkDepthStartEnd(rows, opt = {}) {
         //ds1, de1
         let ds1 = get(v, keyDepthStart, null)
         let de1 = get(v, keyDepthEnd, null)
-        ds1 = cdbl(ds1)
-        de1 = cdbl(de1)
+        ds1 = toFinNum(ds1) ?? 0
+        de1 = toFinNum(de1) ?? 0
 
         //比較起始深度是否大於結束深度
         if (judge(ds1, '>', de1)) {
-            errs.push(`第 ${k} 個樣本起始深度${keyDepthStart}[${ds1}]大於結束深度${keyDepthEnd}[${de1}]`)
+            errs.push(`invalid rows[${k}].${keyDepthStart}: must be <= rows[${k}].${keyDepthEnd}`)
         }
 
         if (k === 0) {
@@ -183,18 +185,18 @@ function checkDepthStartEnd(rows, opt = {}) {
         // let ds0 = get(v0, keyDepthStart, null)
         let de0 = get(v0, keyDepthEnd, null)
         // ds0 = cdbl(ds0)
-        de0 = cdbl(de0)
+        de0 = toFinNum(de0) ?? 0
 
         if (stateConn === 'conn') {
             //比較「上層結束深度」與「下層起始深度」是否相同
             if (judge(de0, '!==', ds1)) {
-                errs.push(`第 ${k} 樣本結束深度${keyDepthEnd}[${de0}]不等於第 ${k + 1} 個樣本起始深度${keyDepthStart}[${ds1}]`)
+                errs.push(`invalid rows[${k}].${keyDepthStart}: must be equal to rows[${k - 1}].${keyDepthEnd}`)
             }
         }
         else if (stateConn === 'overlap') {
             //比較「上層結束深度」是否超過「下層起始深度」
             if (judge(de0, '>', ds1)) {
-                errs.push(`第 ${k} 樣本結束深度${keyDepthEnd}[${de0}]大於第 ${k + 1} 個樣本起始深度${keyDepthStart}[${ds1}]`)
+                errs.push(`invalid rows[${k}].${keyDepthStart}: must be >= rows[${k - 1}].${keyDepthEnd}`)
             }
         }
 

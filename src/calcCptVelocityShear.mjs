@@ -1,11 +1,10 @@
 import map from 'lodash-es/map.js'
 import get from 'lodash-es/get.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import { readUnitSvSvp } from './lib/_num.mjs'
+import { readUnitSvSvp, toFinNum } from './lib/_num.mjs'
 import cnst from './cnst.mjs'
 
 
@@ -72,11 +71,11 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             let qc = get(v, 'qc', null)
             // let svp = get(v, 'svp', null)
             let svp = get(v, '_svp', null) //bbb
-            if (isnum(Ic) && isnum(qc) && isnum(svp)) {
-                Ic = cdbl(Ic)
+            if (isenum(Ic) && isenum(qc) && isenum(svp)) {
+                Ic = Number(Ic)
                 if (Ic <= sepIc) {
-                    qc = cdbl(qc)
-                    svp = cdbl(svp)
+                    qc = Number(qc)
+                    svp = Number(svp)
                     qc *= 1000 //MPa -> kPa
                     svp *= 1000 //MPa -> kPa
                     vs = 17.48 * (qc ** 0.13) * (svp ** 0.27)
@@ -90,11 +89,11 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             let qc = get(v, 'qc', null)
             // let svp = get(v, 'svp', null)
             let svp = get(v, '_svp', null) //bbb
-            if (isnum(Ic) && isnum(qc) && isnum(svp)) {
-                Ic = cdbl(Ic)
+            if (isenum(Ic) && isenum(qc) && isenum(svp)) {
+                Ic = Number(Ic)
                 if (Ic <= sepIc) {
-                    qc = cdbl(qc)
-                    svp = cdbl(svp)
+                    qc = Number(qc)
+                    svp = Number(svp)
                     qc *= 1000 //MPa -> kPa
                     svp *= 1000 //MPa -> kPa
                     vs = 13.18 * (qc ** 0.192) * (svp ** 0.179)
@@ -107,11 +106,11 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             let Ic = get(v, '_Ic', null) //bbb
             let qc = get(v, 'qc', null)
             let fs = get(v, 'fs', null)
-            if (isnum(Ic) && isnum(qc) && isnum(fs)) {
-                Ic = cdbl(Ic)
+            if (isenum(Ic) && isenum(qc) && isenum(fs)) {
+                Ic = Number(Ic)
                 if (Ic <= sepIc) {
-                    qc = cdbl(qc)
-                    fs = cdbl(fs)
+                    qc = Number(qc)
+                    fs = Number(fs)
                     qc *= 1000 //MPa -> kPa
                     fs *= 1000 //MPa -> kPa
                     vs = 12.02 * (qc ** 0.319) * (fs ** (-0.0466))
@@ -122,10 +121,10 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let qnet = get(v, 'qnet', null)
-            if (isnum(Icn) && isnum(qnet)) {
-                Icn = cdbl(Icn)
+            if (isenum(Icn) && isenum(qnet)) {
+                Icn = Number(Icn)
                 if (Icn <= sepIcn) {
-                    qnet = cdbl(qnet)
+                    qnet = Number(qnet)
                     qnet *= 1000 //MPa -> kPa
                     let Pat = Pa * 1000
                     let alpha_vs = 10 ** (0.55 * Icn + 1.68)
@@ -138,12 +137,12 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let depth = get(v, 'depth', null)
-            if (isnum(Icn) && isnum(qt)) {
-                Icn = cdbl(Icn)
+            if (isenum(Icn) && isenum(qt)) {
+                Icn = Number(Icn)
                 if (Icn <= sepIcn) {
-                    qt = cdbl(qt)
-                    Icn = cdbl(Icn)
-                    depth = cdbl(depth)
+                    qt = Number(qt)
+                    Icn = Number(Icn)
+                    depth = toFinNum(depth) ?? 0
                     qt *= 1000 //MPa -> kPa
                     let ASF = 1
                     vs = 2.27 * (qt ** 0.451) * (Icn ** 1.250) * (depth ** (-0.103)) * ASF
@@ -156,11 +155,11 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             let Ic = get(v, '_Ic', null) //bbb
             let qc = get(v, 'qc', null)
             let fs = get(v, 'fs', null)
-            if (isnum(Ic) && isnum(qc) && isnum(fs)) {
-                Ic = cdbl(Ic)
+            if (isenum(Ic) && isenum(qc) && isenum(fs)) {
+                Ic = Number(Ic)
                 if (Ic > sepIc) {
-                    qc = cdbl(qc)
-                    fs = cdbl(fs)
+                    qc = Number(qc)
+                    fs = Number(fs)
                     qc *= 1000 //MPa -> kPa
                     fs *= 1000 //MPa -> kPa
                     vs = 3.18 * (qc ** 0.549) * (fs ** 0.025)
@@ -172,10 +171,10 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Ic = get(v, 'Icn', null) //bbb
             let Ic = get(v, '_Ic', null) //bbb
             let qc = get(v, 'qc', null)
-            if (isnum(Ic) && isnum(qc)) {
-                Ic = cdbl(Ic)
+            if (isenum(Ic) && isenum(qc)) {
+                Ic = Number(Ic)
                 if (Ic > sepIc) {
-                    qc = cdbl(qc)
+                    qc = Number(qc)
                     qc *= 1000 //MPa -> kPa
                     vs = 1.75 * (qc ** 0.627)
                 }
@@ -185,10 +184,10 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let fs = get(v, 'fs', null)
-            if (isnum(Icn) && isnum(fs)) {
-                Icn = cdbl(Icn)
+            if (isenum(Icn) && isenum(fs)) {
+                Icn = Number(Icn)
                 if (Icn > sepIcn) {
-                    fs = cdbl(fs)
+                    fs = Number(fs)
                     fs *= 1000 //MPa -> kPa
                     vs = 118.8 * Math.log10(fs) + 18.5
                 }
@@ -199,12 +198,12 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let depth = get(v, 'depth', null)
-            if (isnum(Icn) && isnum(qt)) {
-                Icn = cdbl(Icn)
+            if (isenum(Icn) && isenum(qt)) {
+                Icn = Number(Icn)
                 if (Icn > sepIcn) {
-                    qt = cdbl(qt)
-                    Icn = cdbl(Icn)
-                    depth = cdbl(depth)
+                    qt = Number(qt)
+                    Icn = Number(Icn)
+                    depth = toFinNum(depth) ?? 0
                     qt *= 1000 //MPa -> kPa
                     let ASF = 1
                     vs = 2.27 * (qt ** 0.360) * (Icn ** 1.992) * (depth ** (-0.096)) * ASF
@@ -214,9 +213,9 @@ function calcCptVelocityShear(ltdt, opt = {}) {
         else if (method === 'Hegazy and Mayne(1995) for all') {
             let qc = get(v, 'qc', null)
             let fs = get(v, 'fs', null)
-            if (isnum(qc) && isnum(fs)) {
-                qc = cdbl(qc)
-                fs = cdbl(fs)
+            if (isenum(qc) && isenum(fs)) {
+                qc = Number(qc)
+                fs = Number(fs)
                 qc *= 1000 //MPa -> kPa
                 fs *= 1000 //MPa -> kPa
                 if (qc > 0) {
@@ -229,11 +228,11 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let depth = get(v, 'depth', null)
-            if (isnum(Icn) && isnum(qt)) {
-                Icn = cdbl(Icn)
-                qt = cdbl(qt)
-                Icn = cdbl(Icn)
-                depth = cdbl(depth)
+            if (isenum(Icn) && isenum(qt)) {
+                Icn = Number(Icn)
+                qt = Number(qt)
+                Icn = Number(Icn)
+                depth = toFinNum(depth) ?? 0
                 qt *= 1000 //MPa -> kPa
                 let ASF = 1
                 vs = 2.27 * (qt ** 0.412) * (Icn ** 0.989) * (depth ** 0.033) * ASF
@@ -244,10 +243,10 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let depth = get(v, 'depth', null)
-            if (isnum(Icn) && isnum(qt)) {
-                qt = cdbl(qt)
-                Icn = cdbl(Icn)
-                depth = cdbl(depth)
+            if (isenum(Icn) && isenum(qt)) {
+                qt = Number(qt)
+                Icn = Number(Icn)
+                depth = toFinNum(depth) ?? 0
                 qt *= 1000 //MPa -> kPa
                 let ASF = 1.115
                 vs = 2.62 * (qt ** 0.395) * (Icn ** 0.912) * (depth ** 0.124) * ASF

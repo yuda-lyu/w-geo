@@ -1,16 +1,17 @@
 import each from 'lodash-es/each.js'
-import isNumber from 'lodash-es/isNumber.js'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 function calcDepthMaxCeil(depth, interval) {
 
-    //interval
-    if (!isNumber(interval)) {
+    //interval, 須為有效數字(有限數或十進位字串, 轉number使用), 否則取0.1
+    if (isenum(interval)) {
+        interval = Number(interval)
+    }
+    else {
         interval = 0.1
     }
 
@@ -23,8 +24,11 @@ function calcDepthMaxCeil(depth, interval) {
 
 function calcDepthMinFloor(depth, interval) {
 
-    //interval
-    if (!isNumber(interval)) {
+    //interval, 須為有效數字(有限數或十進位字串, 轉number使用), 否則取0.1
+    if (isenum(interval)) {
+        interval = Number(interval)
+    }
+    else {
         interval = 0.1
     }
 
@@ -56,14 +60,14 @@ function calcDepthMax(ltdt, opt = {}) {
     //r
     let r = -1e20
     each(ltdt, (v) => {
-        if (isnum(v[keyDepthStart])) {
-            r = Math.max(r, cdbl(v[keyDepthStart]))
+        if (isenum(v[keyDepthStart])) {
+            r = Math.max(r, Number(v[keyDepthStart]))
         }
-        if (isnum(v[keyDepthEnd])) {
-            r = Math.max(r, cdbl(v[keyDepthEnd]))
+        if (isenum(v[keyDepthEnd])) {
+            r = Math.max(r, Number(v[keyDepthEnd]))
         }
-        if (isnum(v[keyDepth])) {
-            r = Math.max(r, cdbl(v[keyDepth]))
+        if (isenum(v[keyDepth])) {
+            r = Math.max(r, Number(v[keyDepth]))
         }
     })
 
@@ -100,14 +104,14 @@ function calcDepthMin(ltdt, opt = {}) {
     //r
     let r = 1e20
     each(ltdt, (v) => {
-        if (isnum(v[keyDepthStart])) {
-            r = Math.min(r, cdbl(v[keyDepthStart]))
+        if (isenum(v[keyDepthStart])) {
+            r = Math.min(r, Number(v[keyDepthStart]))
         }
-        if (isnum(v[keyDepthEnd])) {
-            r = Math.min(r, cdbl(v[keyDepthEnd]))
+        if (isenum(v[keyDepthEnd])) {
+            r = Math.min(r, Number(v[keyDepthEnd]))
         }
-        if (isnum(v[keyDepth])) {
-            r = Math.min(r, cdbl(v[keyDepth]))
+        if (isenum(v[keyDepth])) {
+            r = Math.min(r, Number(v[keyDepth]))
         }
     })
 

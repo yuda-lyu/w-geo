@@ -4,8 +4,8 @@ import filter from 'lodash-es/filter.js'
 import size from 'lodash-es/size.js'
 import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import buildInterpFun from './buildInterpFun.mjs'
 import dtRelaPlasticity from './dtRelaPlasticity.mjs'
@@ -28,7 +28,7 @@ function calcRelaPlasticity(ltdt, opt = {}) {
 
         //WCs
         let WCs = map(ltdt, keyWc)
-        WCs = filter(WCs, isnum)
+        WCs = filter(WCs, (v) => isenum(v))
 
         //若ltdt內有部份提供WC, 則以此內插LI, CI
         if (size(WCs) > 0) {
@@ -45,7 +45,7 @@ function calcRelaPlasticity(ltdt, opt = {}) {
 
         //WC, 含水量(%)
         let WC = get(dt, keyWc)
-        if (!isnum(WC)) {
+        if (!isenum(WC)) {
             WC = null
         }
 
@@ -56,10 +56,10 @@ function calcRelaPlasticity(ltdt, opt = {}) {
             let depth = get(dt, keyDepth)
 
             //check
-            if (isnum(depth)) {
+            if (isenum(depth)) {
 
-                //cdbl
-                depth = cdbl(depth)
+                //Number
+                depth = Number(depth)
 
                 //interpWc
                 WC = interpWc(depth)

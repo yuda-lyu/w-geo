@@ -1,25 +1,24 @@
-import cdbl from 'wsemi/src/cdbl.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 
 
 function checkVerticalStress(v, depth, unit, lable = '') {
 
     //check v
-    if (!isnum(v)) {
-        throw new Error(`v[${v}] is not a number`)
+    if (!isenum(v)) {
+        throw new Error(`invalid v: must be a valid number`)
     }
-    v = cdbl(v)
+    v = Number(v)
 
     //check depth
-    if (!isnum(depth)) {
-        throw new Error(`depth[${depth}] is not a number`)
+    if (!isenum(depth)) {
+        throw new Error(`invalid depth: must be a valid number`)
     }
-    depth = cdbl(depth)
+    depth = Number(depth)
 
     //check unit
     if (unit !== 'kPa' && unit !== 'MPa') {
-        throw new Error(`unit[${unit}] need kPa or MPa`)
+        throw new Error(`invalid unit: must be one of 'kPa', 'MPa'`)
     }
 
     //最大最小單位重
@@ -43,12 +42,10 @@ function checkVerticalStress(v, depth, unit, lable = '') {
 
     //check
     if (v < vmin) {
-        throw new Error(`${lable}[${v}](${unit}) < min[${vmin}](${unit}) in depth[${depth}](m)`)
-        // console.log(`${lable}[${v}](${unit}) < min[${vmin}](${unit}) in depth[${depth}](m)`)
+        throw new Error(`invalid ${lable}: must be >= the minimum vertical stress at the depth`)
     }
     if (v > vmax) {
-        throw new Error(`${lable}[${v}](${unit}) > max[${vmax}](${unit}) in depth[${depth}](m)`)
-        // console.log(`${lable}[${v}](${unit}) > max[${vmax}](${unit}) in depth[${depth}](m)`)
+        throw new Error(`invalid ${lable}: must be <= the maximum vertical stress at the depth`)
     }
 
 }

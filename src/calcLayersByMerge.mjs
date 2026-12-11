@@ -4,11 +4,10 @@ import map from 'lodash-es/map.js'
 import filter from 'lodash-es/filter.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isarr from 'wsemi/src/isarr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import cstr from 'wsemi/src/cstr.mjs'
 import judge from 'wsemi/src/judge.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
@@ -19,7 +18,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcLayersByMerge.test.js Github}
  * @memberOf w-geo
- * @param {Array} ltdt 輸入數據陣列，各數據為物件，至少需包含起始深度(keyDepthStart)與結束深度(keyDepthEnd)，深度單位為m
+ * @param {Array} ltdt 輸入數據陣列，各數據為物件，至少需包含起始深度(keyDepthStart)與結束深度(keyDepthEnd)，深度單位為m。深度值須為有效數字(有限數或十進位字串), '0x10'、'Infinity'、'1e400'、±Infinity、NaN等視同非數字
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepth='depth'] 輸入欲儲存之中點深度欄位鍵值字串，預設'depth'
  * @param {String} [opt.keyDepthStart='depthStart'] 輸入欲儲存之起始深度欄位鍵值字串，預設'depthStart'
@@ -79,7 +78,7 @@ function calcLayersByMerge(ltdt, opt = {}) {
     //saveFromInds
     if (saveFromInds) {
         rs = map(rs, (v, k) => {
-            if (!isnum(v[keyInd])) {
+            if (!isenum(v[keyInd])) {
                 v[keyInd] = k
             }
             return v
@@ -108,20 +107,20 @@ function calcLayersByMerge(ltdt, opt = {}) {
         let ds1 = get(v1, keyDepthStart, '')
 
         //check
-        if (!isnum(de0) || !isnum(ds1)) {
+        if (!isenum(de0) || !isenum(ds1)) {
             return true //跳出換下一個
         }
 
-        //cdbl
-        de0 = cdbl(de0)
-        ds1 = cdbl(ds1)
+        //Number
+        de0 = Number(de0)
+        ds1 = Number(ds1)
 
         //check
         let b1a = isestr(t0)
         let b1b = isestr(t1)
         let b1 = b1a && b1b
-        let b2a = isnum(t0)
-        let b2b = isnum(t1)
+        let b2a = isenum(t0)
+        let b2b = isenum(t1)
         let b2 = b2a && b2b
         let b = false
         if (b1 || b2) {

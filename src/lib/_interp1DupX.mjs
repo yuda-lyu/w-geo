@@ -4,7 +4,6 @@ import size from 'lodash-es/size.js'
 import isarr from 'wsemi/src/isarr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import interp1 from 'wsemi/src/interp1.mjs'
 
 
@@ -70,7 +69,7 @@ function interpDup(pts, x, mode, opt, name) {
     if (mode === 'stairs') {
         let xMin = get(opt, 'xMin')
         if (isenum(xMin)) {
-            xMin = cdbl(xMin)
+            xMin = Number(xMin)
             if (xMin > pts[0].x) {
                 return { err: 'invalid opt.xMin: must be <= the smallest x of ps' }
             }
@@ -80,7 +79,7 @@ function interpDup(pts, x, mode, opt, name) {
         }
         let xMax = get(opt, 'xMax')
         if (isenum(xMax)) {
-            xMax = cdbl(xMax)
+            xMax = Number(xMax)
             if (xMax < pts[pts.length - 1].x) {
                 return { err: 'invalid opt.xMax: must be >= the largest x of ps' }
             }

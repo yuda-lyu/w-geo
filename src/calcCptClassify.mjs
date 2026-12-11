@@ -1,6 +1,7 @@
 import each from 'lodash-es/each.js'
 import isNumber from 'lodash-es/isNumber.js'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import haskey from 'wsemi/src/haskey.mjs'
 import isint from 'wsemi/src/isint.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
@@ -3575,13 +3576,13 @@ function simplifyRobertson1986(iRobRfqt, iRobBqqt, opt = {}) {
     let returnZone = ro('returnZone', false, isbol)
 
     //cint
-    if (isnum(iRobRfqt)) {
+    if (isenum(iRobRfqt)) {
         iRobRfqt = cint(iRobRfqt)
     }
     else {
         iRobRfqt = null
     }
-    if (isnum(iRobBqqt)) {
+    if (isenum(iRobBqqt)) {
         iRobBqqt = cint(iRobBqqt)
     }
     else {
@@ -3788,13 +3789,13 @@ function simplifyRobertson1990And2009(iRobFrQt, iRobBqQt, opt = {}) {
     let returnZone = ro('returnZone', false, isbol)
 
     //cint
-    if (isnum(iRobFrQt)) {
+    if (isenum(iRobFrQt)) {
         iRobFrQt = cint(iRobFrQt)
     }
     else {
         iRobFrQt = null
     }
-    if (isnum(iRobBqQt)) {
+    if (isenum(iRobBqQt)) {
         iRobBqQt = cint(iRobBqQt)
     }
     else {
@@ -3953,13 +3954,13 @@ function simplifyRamsey(iRamFrQt, iRamBqQt, opt = {}) {
     let returnZone = ro('returnZone', false, isbol)
 
     //cint
-    if (isnum(iRamFrQt)) {
+    if (isenum(iRamFrQt)) {
         iRamFrQt = cint(iRamFrQt)
     }
     else {
         iRamFrQt = null
     }
-    if (isnum(iRamBqQt)) {
+    if (isenum(iRamBqQt)) {
         iRamBqQt = cint(iRamBqQt)
     }
     else {

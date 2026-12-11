@@ -1,8 +1,8 @@
 import join from 'lodash-es/join.js'
 import values from 'lodash-es/values.js'
 import isNumber from 'lodash-es/isNumber.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 
 
@@ -15,7 +15,7 @@ import iseobj from 'wsemi/src/iseobj.mjs'
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/relaPlasticity.test.js Github}
  * @memberOf w-geo
- * @param {Number} [LL=null] 輸入液限數字，單位%，<=0者自動清除(視為未給、不參與反算，並於err記'液限為數字但<=0，自動清除')，預設null
+ * @param {Number} [LL=null] 輸入液限數字(LL、PI、PL皆須為有限數或十進位字串，'0x10'、±Infinity等視同未給)，單位%，<=0者自動清除(視為未給、不參與反算，並於err記'液限為數字但<=0，自動清除')，預設null
  * @param {Number} [PI=null] 輸入塑性指數數字，單位%，<=0者自動清除(同LL，err記'塑性指數為數字但<=0，自動清除')，預設null
  * @param {Number} [PL=null] 輸入塑限數字，單位%，<=0者自動清除(同LL，err記'塑限為數字但<=0，自動清除')，預設null
  * @returns {Object} 回傳物件，含鍵值LL、PI、PL
@@ -122,8 +122,8 @@ function relaPlasticity(LL, PI, PL, WC = null) {
     let kpErr = {} //非中斷報錯訊息
 
     //LL, %, <=0者清除(視為未給, 不參與反算), 訊息不帶值
-    if (isnum(LL)) {
-        LL = cdbl(LL)
+    if (isenum(LL)) {
+        LL = Number(LL)
         if (LL <= 0) {
             kpErr['LL'] = `液限為數字但<=0，自動清除`
             LL = null
@@ -134,8 +134,8 @@ function relaPlasticity(LL, PI, PL, WC = null) {
     }
 
     //PL, %, <=0者清除(視為未給, 不參與反算), 訊息不帶值
-    if (isnum(PL)) {
-        PL = cdbl(PL)
+    if (isenum(PL)) {
+        PL = Number(PL)
         if (PL <= 0) {
             kpErr['PL'] = `塑限為數字但<=0，自動清除`
             PL = null
@@ -146,8 +146,8 @@ function relaPlasticity(LL, PI, PL, WC = null) {
     }
 
     //PI, %, <=0者清除(視為未給, 不參與反算), 訊息不帶值
-    if (isnum(PI)) {
-        PI = cdbl(PI)
+    if (isenum(PI)) {
+        PI = Number(PI)
         if (PI <= 0) {
             kpErr['PI'] = `塑性指數為數字但<=0，自動清除`
             PI = null
@@ -267,19 +267,15 @@ function relaPlasticity(LL, PI, PL, WC = null) {
     //CI與LI之和為1
     let LI = null //液性指數
     let CI = null //稠度指數
-    if (isnum(WC) && isnum(PL) && isnum(LL) && PI > 0) {
-        WC = cdbl(WC)
+    if (isenum(WC) && isnum(PL) && isnum(LL) && PI > 0) {
+        WC = Number(WC)
         LI = (WC - PL) / PI
         CI = (LL - WC) / PI
         if (!isnum(LI)) {
-            console.log('WC', WC)
-            console.log('PL', PL)
-            throw new Error(`內插LI[${LI}]時發生錯誤`)
+            throw new Error(`內插LI時發生錯誤`)
         }
         if (!isnum(CI)) {
-            console.log('WC', WC)
-            console.log('LL', LL)
-            throw new Error(`內插CI[${CI}]時發生錯誤`)
+            throw new Error(`內插CI時發生錯誤`)
         }
     }
 

@@ -2,9 +2,9 @@ import get from 'lodash-es/get.js'
 import map from 'lodash-es/map.js'
 import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import interp1 from 'wsemi/src/interp1.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { readWaterLevels } from './lib/_num.mjs'
@@ -37,7 +37,6 @@ function buildIntrpSvSvp(ed, depth) {
 
     //check
     if (get(_sv, 'err')) {
-        console.log(_sv.err, 'depth', depth, 'ed.svs', ed.svs)
         throw new Error('無法建構內插垂直總應力函數')
     }
 
@@ -46,7 +45,6 @@ function buildIntrpSvSvp(ed, depth) {
 
     //check
     if (get(_svp, 'err')) {
-        console.log(_svp.err, 'depth', depth, 'ed.svps', ed.svps)
         throw new Error('無法建構內插垂直有效應力函數')
     }
 
@@ -55,7 +53,6 @@ function buildIntrpSvSvp(ed, depth) {
 
     //check
     if (get(_rd, 'err')) {
-        console.log(_rd.err, 'depth', depth, 'ed.rds', ed.rds)
         throw new Error('無法建構內插乾單位重函數')
     }
 
@@ -64,7 +61,6 @@ function buildIntrpSvSvp(ed, depth) {
 
     //check
     if (get(_rsat, 'err')) {
-        console.log(_rsat.err, 'depth', depth, 'ed.rsats', ed.rsats)
         throw new Error('無法建構內插乾單位重函數')
     }
 
@@ -147,16 +143,16 @@ function calcEstmVerticalStress(ltdt, opt = {}) {
         let svp = get(dt, 'svp')
 
         //check
-        if ((!isnum(sv) || !isnum(svp)) && bIntrpSvSvp) {
+        if ((!isenum(sv) || !isenum(svp)) && bIntrpSvSvp) {
 
             //depth
             let depth = get(dt, keyDepth)
 
             //check
-            if (isnum(depth)) {
+            if (isenum(depth)) {
 
-                //cdbl
-                depth = cdbl(depth)
+                //Number
+                depth = Number(depth)
 
                 //intrp
                 let r = intrp(depth)

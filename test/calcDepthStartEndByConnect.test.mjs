@@ -44,7 +44,7 @@ describe(`calcDepthStartEndByConnect`, function() {
                 depthEnd: 15,
             },
         ]
-        let rowsNew = `Error: 第 0 樣本之結束深度depthEnd[5]大於第 1 樣本之起點深度depthStart[4]`
+        let rowsNew = `Error: invalid rows[1].depthStart: must be >= rows[0].depthEnd`
 
         it(`should return ${JSON.stringify(rowsNew)} when calcDepthStartEndByConnect(${JSON.stringify(rows)})`, function() {
             let r = null
@@ -97,7 +97,7 @@ describe(`calcDepthStartEndByConnect`, function() {
                 depthEnd: '10',
             },
         ]
-        let rowsNew = `Error: 第 0 樣本結束深度depthEnd[abc]非有效數字, 第 1 樣本起始深度depthStart[abc]非有效數字`
+        let rowsNew = `Error: invalid rows[0].depthEnd: must be a valid number, invalid rows[1].depthStart: must be a valid number`
 
         it(`should return ${JSON.stringify(rowsNew)} when calcDepthStartEndByConnect(${JSON.stringify(rows)})`, function() {
             let r = null
@@ -170,26 +170,15 @@ describe(`calcDepthStartEndByConnect`, function() {
     f6()
 
     let f7 = () => {
-        //spec: isnum放行之極端值('0x10', '1e400', ±Infinity)作為末樣本depthEnd時, 與depthEndMax之比較須如同函數內其餘站點先cdbl為有限數, 不得因wsemi judge改用isenum判定而throw
-        let cases = [
-            { de: '0x10', deNew: 20 }, //cdbl('0x10')=16<20, 故改為depthEndMax
-            { de: -Infinity, deNew: 20 }, //cdbl(-Infinity)為負最大有限數<20, 故改為depthEndMax
-            { de: Infinity, deNew: Infinity }, //cdbl(Infinity)為正最大有限數, 不小於20, 故保留原值
-            { de: '1e400', deNew: '1e400' }, //同上, 保留原值
-        ]
-        for (let c of cases) {
+        //spec: 深度資料須為有效數字(isenum), '0x10'、'1e400'、±Infinity皆非有效數字, 走「非有效數字」錯誤(R-JUDGE-FINITE-01)
+        let vs = ['0x10', -Infinity, Infinity, '1e400']
+        for (let v of vs) {
             let rows = [
                 { depthStart: 0, depthEnd: 5 },
-                { depthStart: 5, depthEnd: c.de },
+                { depthStart: 5, depthEnd: v },
             ]
-            let rowsNew = [
-                { depthStart: 0, depthEnd: 5 },
-                { depthStart: 5, depthEnd: c.deNew },
-            ]
-            it(`should return rowsNew with last depthEnd[${String(c.deNew)}] when calcDepthStartEndByConnect(rows with last depthEnd[${String(c.de)}], { depthEndMax: 20 })`, function() {
-                let r = calcDepthStartEndByConnect(rows, { depthEndMax: 20 })
-                let rr = rowsNew
-                assert.strict.deepStrictEqual(r, rr)
+            it(`should throw when calcDepthStartEndByConnect(rows with last depthEnd[${String(v)}], { depthEndMax: 20 })`, function() {
+                assert.throws(() => calcDepthStartEndByConnect(rows, { depthEndMax: 20 }), { message: `invalid rows[1].depthEnd: must be a valid number` })
             })
         }
     }

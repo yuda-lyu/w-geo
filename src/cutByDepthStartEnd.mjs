@@ -1,29 +1,29 @@
 import each from 'lodash-es/each.js'
 import min from 'lodash-es/min.js'
 import max from 'lodash-es/max.js'
-import cdbl from 'wsemi/src/cdbl.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
+import { toFinNum } from './lib/_num.mjs'
 
 
 function cutByDepthStartEnd(ltdt, depthStart, depthEnd, opt = {}) {
 
     //check depthStart
-    if (!isnum(depthStart)) {
-        throw new Error(`depthStart[${depthStart}] is not a number`)
+    if (!isenum(depthStart)) {
+        throw new Error(`invalid depthStart: must be a valid number`)
     }
-    depthStart = cdbl(depthStart)
+    depthStart = Number(depthStart)
 
     //check depthEnd
-    if (!isnum(depthEnd)) {
-        throw new Error(`depthEnd[${depthEnd}] is not a number`)
+    if (!isenum(depthEnd)) {
+        throw new Error(`invalid depthEnd: must be a valid number`)
     }
-    depthEnd = cdbl(depthEnd)
+    depthEnd = Number(depthEnd)
 
     //check depthStart<=depthEnd
     if (depthStart > depthEnd) {
-        throw new Error(`depthStart[${depthStart}] > depthEnd[${depthEnd}]`)
+        throw new Error(`invalid depthStart: must be <= depthEnd`)
     }
 
     //ro
@@ -43,14 +43,14 @@ function cutByDepthStartEnd(ltdt, depthStart, depthEnd, opt = {}) {
     each(ltdt, (v) => {
 
         //check
-        if (!isnum(v[keyDepth])) {
+        if (!isenum(v[keyDepth])) {
             return true //跳出找下一個
         }
 
-        //dc
-        let dc = cdbl(v[keyDepth])
-        let ds = cdbl(v[keyDepthStart])
-        let de = cdbl(v[keyDepthEnd])
+        //dc, ds與de非有效數字者(含未給)取0
+        let dc = Number(v[keyDepth])
+        let ds = toFinNum(v[keyDepthStart]) ?? 0
+        let de = toFinNum(v[keyDepthEnd]) ?? 0
 
         //dmin, dmax
         let dmin = min([dc, ds, de])
