@@ -1,10 +1,10 @@
-import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import isNumber from 'lodash-es/isNumber.js'
 import isnum from 'wsemi/src/isnum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 function calcDepthMaxCeil(depth, interval) {
@@ -38,29 +38,20 @@ function calcDepthMinFloor(depth, interval) {
 function calcDepthMax(ltdt, opt = {}) {
     //取數據列最大深度
 
+    //ro
+    let ro = getOptReader('w-geo calcDepthMax', opt)
+
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //approximate
-    let approximate = get(opt, 'approximate')
-    if (!isbol(approximate)) {
-        approximate = false
-    }
+    let approximate = ro('approximate', false, isbol)
 
     //r
     let r = -1e20
@@ -91,29 +82,20 @@ function calcDepthMax(ltdt, opt = {}) {
 function calcDepthMin(ltdt, opt = {}) {
     //取數據列最小深度
 
+    //ro
+    let ro = getOptReader('w-geo calcDepthMin', opt)
+
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //approximate
-    let approximate = get(opt, 'approximate')
-    if (!isbol(approximate)) {
-        approximate = false
-    }
+    let approximate = ro('approximate', false, isbol)
 
     //r
     let r = 1e20
@@ -143,29 +125,14 @@ function calcDepthMin(ltdt, opt = {}) {
 
 function calcDepthMaxMin(ltdt, opt = {}) {
 
-    //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    //ro
+    let ro = getOptReader('w-geo calcDepthMaxMin', opt)
 
-    //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
-
-    //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
-
-    //approximate
-    let approximate = get(opt, 'approximate')
-    if (!isbol(approximate)) {
-        approximate = false
-    }
+    //keyDepth, keyDepthStart, keyDepthEnd, approximate, 本層讀而未用(舊版同, 由下層各自取用), 僅供opt.debug提示
+    ro('keyDepth', 'depth', isestr)
+    ro('keyDepthStart', 'depthStart', isestr)
+    ro('keyDepthEnd', 'depthEnd', isestr)
+    ro('approximate', false, isbol)
 
     //calcDepthMax
     let depthMax = calcDepthMax(ltdt, opt)

@@ -50,3 +50,15 @@
 - **`smoothDepthByKey` 之窗形改動影響面大**:`calcCpt` 之 `average`／`averageIn95` 預設 `depthHalf=0.25` 自本輪起生效,5000 列樣本每列皆有差異、`iIcn` 約 4% 列改變;此類「修正使既有預設實際生效」之改動須量化並寫入 README〈Breaking changes〉.
 - **w-statistic `studentTInv` 以字串 reject(非 `Error`)**:呼叫端之錯誤處理不可倚賴 `e.message`;本套件改為事先檢查點數,不讓其拒絕值外洩.
 - **計數、索引類之整數選項用 wsemi `iseint(v, { use: 'count' })`,不用 `isp0int`**:`isp0int` 依數學定義,收 `Infinity`、`'0x10'`、`'0b1'` 及大於 4294967295 之整數;`smoothDepthByKey` 沿用既有之 `isp0int` 判 `countHalf`,至外審才發現 `Infinity` 會蓋過有效之 `depthHalf`.沿用既有判定函數時,同樣以 `Infinity`、16 進位字串、超大整數各試一次.變異工具只改呼叫之引數與條件,不會換成另一個判定函數,所以這類缺口靠變異抓不到.
+
+## 7. opt 讀取改 `getOptReader`(2026-12-11,排程第 1070 項第 b 輪批 1)
+
+- **`ro(key, def)` 不給 check 一律回 def**(`runCheck(undefined)` 為 false),不是「原樣回傳」.批次改寫(codemod)後第一版 `ro('method','')` 即永遠取預設;以 Grep 查「少於 3 個引數之 `ro(` 呼叫」須為 0.
+- **批次改寫之錯誤形狀**:①把非本批範圍之鍵一併改成數值判定(`calcLiquefactionSptForCriticalPga` 之 `Mw` 屬批 3,改回 `ro.read` 加原判定);②替換樣式以單引號寫、原碼是反引號樣板字串而 0 命中.改完以命中數與全套核對.
+- **不讀繼承鍵不只靠讀 opt 處**:讀 opt 後再組出之內部 cfg 以解構讀,缺鍵時仍走原型鏈(`calcCptUnitWeight` 之 `countMax` 由污染 `Object.prototype` 之案抓到);解構前以 `{ …預設, ...cfg }` 鋪底.
+- **以「污染 `Object.prototype`」驗不讀繼承鍵**:每個鍵給一個會改變結果之汙染值,比對無汙染時之結果;汙染與還原包在 `try/finally`.
+- **裁示使凍結輸出必然改變時,不重產凍結檔**:在凍結測試逐案列例外,期望值由凍結值(刪去已裁示刪除之 console 列)或由舊版 src 算「刪掉無效鍵之同一輸入」之雜湊導出,其餘案逐字不變.對拍(`liqDuel`)則以歸因腳本把每個差異歸到一項裁示,未解釋須為 0,並植入「改一個數字」「多一行 console」兩變異驗腳本抓得到.
+- **只測「無效值 ≡ 未給」抓不到檢測函式本身之錯**(檢測改成恆拒收仍全綠):另需「未給 ≡ 明給舊版預設值」「每個有效列舉值確實生效」「無效值發出帶函數標籤與鍵名之 `debug` 警告」三類案(本輪首批變異存活多屬此類).
+- **src 檔之換行**:以腳本整檔改寫時可能把 CRLF 寫成 LF(`git diff` 只出一行「LF will be replaced by CRLF」警告);改完逐檔核對換行形式.
+- **lodash `get(o, k, def)` 改寫成 `ro.read(k) ?? def` 不等價**:`get` 只在 `undefined` 時取 `def`,`null` 照傳;`??` 連 `null` 也換掉.不得改行為之鍵以 `=== undefined` 判定,並對每個鍵明給 `null` 做新舊對拍(全套、`liqDuel`、變異都不給 `null`,抓不到;本輪 `calcLiquefactionSpt` 之 `Mw` 即此形狀).
+- **README 之行為改變清單以 diff 逐鍵核對**:統一數值判定後,凡舊版把 `Infinity` 當「不限」之鍵(`searchLen`、`levels*`)皆屬可觀察改變,容易漏列.

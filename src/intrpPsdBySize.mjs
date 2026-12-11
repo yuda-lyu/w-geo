@@ -8,22 +8,20 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import interp1DupX from './lib/_interp1DupX.mjs'
 
 
 function intrpPsdBySize(pfss, psizes, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo intrpPsdBySize', opt)
+
     //keySize
-    let keySize = get(opt, 'keySize', '')
-    if (!isestr(keySize)) {
-        keySize = 'size'
-    }
+    let keySize = ro('keySize', 'size', isestr)
 
     //keyFraction
-    let keyFraction = get(opt, 'keyFraction', '')
-    if (!isestr(keyFraction)) {
-        keyFraction = 'fraction'
-    }
+    let keyFraction = ro('keyFraction', 'fraction', isestr)
 
     //check
     let pfs0 = get(pfss, 0)

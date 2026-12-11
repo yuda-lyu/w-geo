@@ -11,6 +11,7 @@ import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import cstr from 'wsemi/src/cstr.mjs'
 import judge from 'wsemi/src/judge.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 /**
@@ -48,47 +49,29 @@ import judge from 'wsemi/src/judge.mjs'
  */
 function calcLayersByMerge(ltdt, opt = {}) {
 
-    //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    //ro
+    let ro = getOptReader('w-geo calcLayersByMerge', opt)
+
+    //keyDepth, 讀而未用(舊版同), 僅供opt.debug提示
+    ro('keyDepth', 'depth', isestr)
 
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //keyType
-    let keyType = get(opt, 'keyType')
-    if (!isestr(keyType)) {
-        keyType = 'type'
-    }
+    let keyType = ro('keyType', 'type', isestr)
 
     //saveFromInds
-    let saveFromInds = get(opt, 'saveFromInds')
-    if (!isbol(saveFromInds)) {
-        saveFromInds = true
-    }
+    let saveFromInds = ro('saveFromInds', true, isbol)
 
     //keyInd
-    let keyInd = get(opt, 'keyInd')
-    if (!isestr(keyInd)) {
-        keyInd = 'ind'
-    }
+    let keyInd = ro('keyInd', 'ind', isestr)
 
     //keyFromInds
-    let keyFromInds = get(opt, 'keyFromInds')
-    if (!isestr(keyFromInds)) {
-        keyFromInds = 'fromInds'
-    }
+    let keyFromInds = ro('keyFromInds', 'fromInds', isestr)
 
     //cloneDeep
     let rs = cloneDeep(ltdt)

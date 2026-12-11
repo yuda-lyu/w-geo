@@ -12,6 +12,7 @@ import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import regLine from 'w-statistic/src/regLine.mjs'
 import studentTInv from 'w-statistic/src/studentTInv.mjs'
 
@@ -39,23 +40,17 @@ async function calcPropInterfaceFrictionAngle(ltdt, xMeanTarget, opt = {}) {
     }
     xMeanTarget = cdbl(xMeanTarget)
 
+    //ro
+    let ro = getOptReader('w-geo calcPropInterfaceFrictionAngle', opt)
+
     //keyX
-    let keyX = get(opt, 'keyX', '')
-    if (!isestr(keyX)) {
-        keyX = 'x'
-    }
+    let keyX = ro('keyX', 'x', isestr)
 
     //keyY
-    let keyY = get(opt, 'keyY', '')
-    if (!isestr(keyY)) {
-        keyY = 'y'
-    }
+    let keyY = ro('keyY', 'y', isestr)
 
     //useRegIntercept
-    let useRegIntercept = get(opt, 'useRegIntercept')
-    if (!isbol(useRegIntercept)) {
-        useRegIntercept = true
-    }
+    let useRegIntercept = ro('useRegIntercept', true, isbol)
 
     //ps
     let ps = []
@@ -76,8 +71,6 @@ async function calcPropInterfaceFrictionAngle(ltdt, xMeanTarget, opt = {}) {
 
     //check
     if (nps === 0) {
-        console.log('ltdt', ltdt)
-        console.log('keyX', keyX, 'keyY', keyY)
         throw new Error('no effective data')
     }
 

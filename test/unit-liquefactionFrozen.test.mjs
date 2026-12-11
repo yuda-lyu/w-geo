@@ -1,5 +1,6 @@
 import fs from 'fs'
 import assert from 'assert'
+import crypto from 'crypto'
 import calcLiquefactionSptForCriticalPga from '../src/calcLiquefactionSptForCriticalPga.mjs'
 import calcLiquefactionSpt from '../src/calcLiquefactionSpt.mjs'
 import calcLiquefaction from '../src/calcLiquefaction.mjs'
@@ -14,7 +15,27 @@ import * as G from './tools/liqGen.mjs'
 //  S2 公開函數不修改呼叫端之輸入; 唯calcLiquefactionSptForCriticalPga於1.2.49即會就地補齊各層之FC、rd、rsat、N60、soilClassification且回傳之ltdt即呼叫端之層物件, 此行為不變(與1.2.49之呼叫後狀態逐字相同)
 //期望值: test/unit-liquefactionFrozen.json, 以1.2.49之src對test/tools/liqGen.mjs之合成輸入(固定種子)計算後凍結(test/tools/liqFrozenMake.mjs), 非以改後之程式碼產製
 //比對: 序列化「呼叫後之輸入 + 輸出」(test/tools/liqSer.mjs之ser), 含物件同一性, 故輸出與輸入是否共用物件亦在比對內
-//注意: 浮點冪運算(**)之末位依JS引擎而定, 凍結值所用之Node版本記於JSON之node欄; 換引擎後若僅末位不同, 以1.2.49之src於新引擎重產(勿以改後之程式碼重產)
+//注意: 浮點冪運算(**)之末位依JS引擎而定, 凍結值所用之Node版本記於JSON之node欄; 換引擎後若僅末位不同, 以1.2.49之src於新引擎重產(勿以改後之程式碼重產; 下列pgaBad之雜湊亦同)
+//
+//例外(裁示之行為改變, 排程第1070項b輪批1; 期望值由凍結值或1.2.49之src導出, json不重產):
+//  E1(V20) getMw、getPGA於拋錯前不再console.log輸入值: 期望console=凍結值去掉此4種列
+//  E2(K3例外) unitSvSvp給了而無效即於入口拋錯: 下列unitBad之種子其輸入unitSvSvp='xx', 期望拋固定訊息、無console、不修改輸入
+//  E3(K3) pgaMax、pgaSlice非正數視同未給: 下列pgaBad之種子, 期望=1.2.49之src跑「刪除該鍵之同一輸入」所得(state與console之sha256, console再依E1去列)
+
+
+let rmV20 = (s) => s.split('\n').filter((l) => !/^log:('rows\[0\]\.PGA' |'opt\.PGA' |'rows\[0\]\.Mw' |'opt\.Mw' )/.test(l)).join('\n')
+
+let sha = (s) => crypto.createHash('sha256').update(s).digest('hex')
+
+let msgUnitSvSvp = `Error:invalid opt.unitSvSvp: must be one of 'kPa', 'MPa'`
+
+let unitBad = [1, 6, 11, 13, 18, 24]
+
+let pgaBad = {
+    4: { key: 'pgaSlice', state: '95347fc8949758a0559434696b2b91edef607d19ceb6b94b461460c31b21c24a', logs: 'ca808f3b3417dc4bd57762006843eb12447544954f75e82485cd6b5bfb2ee613' },
+    10: { key: 'pgaMax', state: '5d9bda433b93c21330f03267d243ec8ffb229f3c79dad97ca57ba05490d20766', logs: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+    12: { key: 'pgaSlice', state: '097b2a553663cd4b767c3edc0ad051841e01abccc9b7a6c72c86a80776163d31', logs: '8b0b9e884366681e0f45d882e9609eafedccb14e332b5c6c239fae2ab88943b8' },
+}
 
 
 let defs = {
@@ -41,7 +62,34 @@ describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
         let d = defs[c.fn]
         it(`${c.fn} seed=${c.seed} [${c.covers.join(' ')}]`, function() {
             let g = d.gen(c.seed)
+
+            //E2: unitSvSvp無效於入口拋固定訊息
+            if (c.fn === 'critical' && unitBad.includes(c.seed)) {
+                assert.ok(g.args[2].unitSvSvp === 'xx', `seed ${c.seed} 之輸入unitSvSvp不是'xx', unitBad清單失效`)
+                let r = runOne(d.f, d.call, g.args)
+                assert.ok(r.err === msgUnitSvSvp, `拋錯不符: ${r.err}`)
+                assert.ok(r.logs === '', `console應無輸出`)
+                assert.ok(r.modified === false, `拋錯前不應修改輸入`)
+                return
+            }
+
+            //E3: 非正之pgaMax、pgaSlice視同未給, 跑完才刪該鍵再序列化, 應與1.2.49跑刪鍵後之輸入逐字相同
+            if (c.fn === 'critical' && pgaBad[c.seed]) {
+                let e = pgaBad[c.seed]
+                assert.ok(!(Number(g.args[2][e.key]) > 0) && g.args[2][e.key] !== undefined, `seed ${c.seed} 之${e.key}不是非正值, pgaBad清單失效`)
+                let r = runOne(d.f, (f, a) => {
+                    let out = f(...a)
+                    delete a[2][e.key]
+                    return out
+                }, g.args)
+                assert.ok(r.err === null, `不應拋錯: ${r.err}`)
+                assert.ok(sha(r.state) === e.state, `輸出或呼叫後之輸入與1.2.49(刪鍵後)不同`)
+                assert.ok(sha(r.logs) === e.logs, `console輸出與1.2.49(刪鍵後)不同`)
+                return
+            }
+
             let r = runOne(d.f, d.call, g.args)
+            let logs = rmV20(c.logs)
 
             //S1: 輸出(與呼叫後之輸入)逐字相同
             assert.ok(r.state === c.state, `輸出或呼叫後之輸入與1.2.49不同 ${r.state === c.state ? '' : firstDiff(c.state, r.state)}`)
@@ -49,8 +97,8 @@ describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
             //S1: 拋錯之名稱與訊息相同
             assert.ok(r.err === c.err, `拋錯與1.2.49不同: 1.2.49[${c.err}] 現[${r.err}]`)
 
-            //S1: console輸出相同
-            assert.ok(r.logs === c.logs, `console輸出與1.2.49不同 ${r.logs === c.logs ? '' : firstDiff(c.logs, r.logs)}`)
+            //S1: console輸出相同(E1之4種列除外)
+            assert.ok(r.logs === logs, `console輸出與1.2.49不同 ${r.logs === logs ? '' : firstDiff(logs, r.logs)}`)
 
             //S2: 輸入是否被修改與1.2.49相同, 且除calcLiquefactionSptForCriticalPga外皆不修改輸入
             assert.ok(r.modified === c.modified, `輸入是否被修改與1.2.49不同: 1.2.49[${c.modified}] 現[${r.modified}]`)

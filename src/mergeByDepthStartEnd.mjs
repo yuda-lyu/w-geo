@@ -16,6 +16,7 @@ import iseobj from 'wsemi/src/iseobj.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import judge from 'wsemi/src/judge.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import checkDepthStartEnd from './checkDepthStartEnd.mjs'
 
 
@@ -32,9 +33,9 @@ import checkDepthStartEnd from './checkDepthStartEnd.mjs'
  * @param {Boolean} [opt.saveFromInds=false] 輸入是否儲存合併來源指標布林值，預設false
  * @param {String} [opt.keyInd='ind'] 輸入標記來源指標欄位字串，預設'ind'
  * @param {String} [opt.keyFromInds='fromInds'] 輸入儲存來源指標欄位字串，預設'fromInds'
- * @param {String} [opt.typeDetect='fromInds'] 輸入偵測合併機制字串，可選'sequence'、'iterate'，前者代表一次性偵測合併，後者代表迭代多次偵測合併，預設'sequence'
- * @param {Function} [opt.funMerge=null] 輸入字定義合併函數，輸入為v0與v1上下兩土層參數物件，回傳合併後參數物件，預設null
- * @param {String} [opt.typeMerge='down'] 輸入合併方向字串，可選'down'、'up'，前者代表以下層土層參數為主，後者以上層土層參數為主，預設'down'
+ * @param {String} [opt.typeDetect='sequence'] 輸入偵測合併機制字串，可選'sequence'、'iterate'，前者代表一次性偵測合併，後者代表迭代多次偵測合併，預設'sequence'；清單外之值視同未給
+ * @param {Function} [opt.funMerge=null] 輸入字定義合併函數，輸入為v0與v1上下兩土層參數物件，回傳合併後參數物件，預設null；非函數視同未給
+ * @param {String} [opt.typeMerge='down'] 輸入合併方向字串，可選'down'、'up'，前者代表以下層土層參數為主，後者以上層土層參數為主，預設'down'；清單外之值視同未給
  * @returns {Array} 回傳合併後的數據陣列
  * @example
  *
@@ -515,57 +516,36 @@ function mergeByDepthStartEnd(rows, opt = {}) {
     //     rows = r.rows
     // }
 
+    //ro
+    let ro = getOptReader('w-geo mergeByDepthStartEnd', opt)
+
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //keyValue
-    let keyValue = get(opt, 'keyValue')
-    if (!isestr(keyValue)) {
-        keyValue = 'value'
-    }
+    let keyValue = ro('keyValue', 'value', isestr)
 
     //saveFromInds
-    let saveFromInds = get(opt, 'saveFromInds')
-    if (!isbol(saveFromInds)) {
-        saveFromInds = false
-    }
+    let saveFromInds = ro('saveFromInds', false, isbol)
 
     //keyInd
-    let keyInd = get(opt, 'keyInd')
-    if (!isestr(keyInd)) {
-        keyInd = 'ind'
-    }
+    let keyInd = ro('keyInd', 'ind', isestr)
 
     //keyFromInds
-    let keyFromInds = get(opt, 'keyFromInds')
-    if (!isestr(keyFromInds)) {
-        keyFromInds = 'fromInds'
-    }
+    let keyFromInds = ro('keyFromInds', 'fromInds', isestr)
 
     //typeDetect
-    let typeDetect = get(opt, 'typeDetect')
-    if (typeDetect !== 'sequence' && typeDetect !== 'iterate') {
-        typeDetect = 'sequence'
-    }
+    let typeDetect = ro('typeDetect', 'sequence', (v) => v === 'sequence' || v === 'iterate')
 
     //funMerge
-    let funMerge = get(opt, 'funMerge')
+    let funMerge = ro('funMerge', undefined, isfun)
     let useFunMerge = isfun(funMerge)
 
     //typeMerge
-    let typeMerge = get(opt, 'typeMerge')
-    if (typeMerge !== 'up' && typeMerge !== 'down') {
-        typeMerge = 'down'
-    }
+    let typeMerge = ro('typeMerge', 'down', (v) => v === 'up' || v === 'down')
 
     //cloneDeep
     rows = cloneDeep(rows)

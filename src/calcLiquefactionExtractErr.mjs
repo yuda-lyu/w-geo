@@ -13,6 +13,7 @@ import cdbl from 'wsemi/src/cdbl.mjs'
 import sep from 'wsemi/src/sep.mjs'
 import dig from 'wsemi/src/dig.mjs'
 import strleft from 'wsemi/src/strleft.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 function calcLiquefactionExtractErr(ltdt, opt = {}) {
@@ -37,17 +38,14 @@ function calcLiquefactionExtractErr(ltdt, opt = {}) {
     //     preTag = 'depth'
     // }
 
+    //ro
+    let ro = getOptReader('w-geo calcLiquefactionExtractErr', opt)
+
     //mergeTo
-    let mergeTo = get(opt, 'mergeTo')
-    if (!isestr(mergeTo)) {
-        mergeTo = 'last'
-    }
+    let mergeTo = ro('mergeTo', 'last', isestr)
 
     //returnLastone
-    let returnLastone = get(opt, 'returnLastone')
-    if (!isbol(returnLastone)) {
-        returnLastone = true
-    }
+    let returnLastone = ro('returnLastone', true, isbol)
 
     //check
     if (size(ltdt) === 0) {

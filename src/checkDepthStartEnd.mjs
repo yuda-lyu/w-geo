@@ -6,6 +6,7 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import judge from 'wsemi/src/judge.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 /**
@@ -123,23 +124,17 @@ function checkDepthStartEnd(rows, opt = {}) {
         return errs
     }
 
+    //ro
+    let ro = getOptReader('w-geo checkDepthStartEnd', opt)
+
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //stateConn
-    let stateConn = get(opt, 'stateConn')
-    if (stateConn !== 'conn' && stateConn !== 'overlap') {
-        stateConn = 'conn'
-    }
+    let stateConn = ro('stateConn', 'conn', (v) => v === 'conn' || v === 'overlap')
 
     //判斷各樣本起訖深度需為有效數字
     each(rows, (v, k) => {

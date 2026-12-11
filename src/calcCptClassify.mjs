@@ -1,5 +1,4 @@
 import each from 'lodash-es/each.js'
-import get from 'lodash-es/get.js'
 import isNumber from 'lodash-es/isNumber.js'
 import isnum from 'wsemi/src/isnum.mjs'
 import haskey from 'wsemi/src/haskey.mjs'
@@ -8,6 +7,7 @@ import isbol from 'wsemi/src/isbol.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import cint from 'wsemi/src/cint.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { getIcInfor } from './_cpt.mjs'
 
 
@@ -3450,15 +3450,14 @@ function simplifyRobertson1986Core(ir, opt = {}) {
     // 12: 'Sand to clayer sand(overconsolidated or cemented)',
     // 13: '9,10,11,12',
 
-    //numOfType
-    let numOfType = get(opt, 'numOfType')
-    if (numOfType !== 3 && numOfType !== 4 && numOfType !== 5 && numOfType !== 6) {
-        console.log(`invalid numOfType[${numOfType}]`)
-        numOfType = 3
-    }
+    //ro
+    let ro = getOptReader('w-geo simplifyRobertson1986Core', opt)
+
+    //numOfType, 無效視為未給
+    let numOfType = ro.int('numOfType', 3, { min: 3, max: 6 })
 
     //funAdjust
-    let funAdjust = get(opt, 'funAdjust')
+    let funAdjust = ro('funAdjust', null, isfun)
 
     //check
     if (!isnum(ir)) {
@@ -3566,17 +3565,14 @@ function simplifyRobertson1986Core(ir, opt = {}) {
 
 function simplifyRobertson1986(iRobRfqt, iRobBqqt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo simplifyRobertson1986', opt)
+
     //fsFirst
-    let fsFirst = get(opt, 'fsFirst')
-    if (!isbol(fsFirst)) {
-        fsFirst = true
-    }
+    let fsFirst = ro('fsFirst', true, isbol)
 
     //returnZone
-    let returnZone = get(opt, 'returnZone')
-    if (!isbol(returnZone)) {
-        returnZone = false
-    }
+    let returnZone = ro('returnZone', false, isbol)
 
     //cint
     if (isnum(iRobRfqt)) {
@@ -3642,15 +3638,14 @@ function simplifyRobertson1990And2009Core(ir, opt = {}) {
     // 8: 'Very stiff sand to clayey sand(heavily overconsolidated or cemented)',
     // 9: 'Very stiff fine grained(heavily overconsolidated or cemented)',
 
-    //numOfType
-    let numOfType = get(opt, 'numOfType')
-    if (numOfType !== 3 && numOfType !== 4 && numOfType !== 5 && numOfType !== 6) {
-        console.log(`invalid numOfType[${numOfType}]`)
-        numOfType = 3
-    }
+    //ro
+    let ro = getOptReader('w-geo simplifyRobertson1990And2009Core', opt)
+
+    //numOfType, 無效視為未給
+    let numOfType = ro.int('numOfType', 3, { min: 3, max: 6 })
 
     //funAdjust
-    let funAdjust = get(opt, 'funAdjust')
+    let funAdjust = ro('funAdjust', null, isfun)
 
     //check
     if (!isnum(ir)) {
@@ -3783,17 +3778,14 @@ function simplifyRobertson1990And2009Core(ir, opt = {}) {
 function simplifyRobertson1990And2009(iRobFrQt, iRobBqQt, opt = {}) {
     //此函數為Robertson(1990)與Robertson(2009)共用核心, 故iRobFrQt與iRobBqQt亦代表iRobFrQtn與iRobBqQtn
 
+    //ro
+    let ro = getOptReader('w-geo simplifyRobertson1990And2009', opt)
+
     //fsFirst
-    let fsFirst = get(opt, 'fsFirst')
-    if (!isbol(fsFirst)) {
-        fsFirst = true
-    }
+    let fsFirst = ro('fsFirst', true, isbol)
 
     //returnZone
-    let returnZone = get(opt, 'returnZone')
-    if (!isbol(returnZone)) {
-        returnZone = false
-    }
+    let returnZone = ro('returnZone', false, isbol)
 
     //cint
     if (isnum(iRobFrQt)) {
@@ -3868,12 +3860,11 @@ function simplifyRamseyCore(ir, opt = {}) {
     // 8: 'Silty sand',
     // 9: 'Clean to slightly silty sand',
 
-    //numOfType
-    let numOfType = get(opt, 'numOfType')
-    if (numOfType !== 3 && numOfType !== 4 && numOfType !== 5 && numOfType !== 6) {
-        console.log(`invalid numOfType[${numOfType}]`)
-        numOfType = 3
-    }
+    //ro
+    let ro = getOptReader('w-geo simplifyRamseyCore', opt)
+
+    //numOfType, 無效視為未給
+    let numOfType = ro.int('numOfType', 3, { min: 3, max: 6 })
 
     //check
     if (!isnum(ir)) {
@@ -3952,17 +3943,14 @@ function simplifyRamseyCore(ir, opt = {}) {
 
 function simplifyRamsey(iRamFrQt, iRamBqQt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo simplifyRamsey', opt)
+
     //fsFirst
-    let fsFirst = get(opt, 'fsFirst')
-    if (!isbol(fsFirst)) {
-        fsFirst = true
-    }
+    let fsFirst = ro('fsFirst', true, isbol)
 
     //returnZone
-    let returnZone = get(opt, 'returnZone')
-    if (!isbol(returnZone)) {
-        returnZone = false
-    }
+    let returnZone = ro('returnZone', false, isbol)
 
     //cint
     if (isnum(iRamFrQt)) {

@@ -8,6 +8,7 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import judge from 'wsemi/src/judge.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 /**
@@ -96,11 +97,11 @@ function checkDepth(rows, opt = {}) {
         return errs
     }
 
+    //ro
+    let ro = getOptReader('w-geo checkDepth', opt)
+
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //cloneDeep
     rows = cloneDeep(rows)

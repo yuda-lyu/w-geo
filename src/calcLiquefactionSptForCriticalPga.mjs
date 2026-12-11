@@ -15,6 +15,9 @@ import isearr from 'wsemi/src/isearr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
+import { readUnitSvSvp } from './lib/_num.mjs'
 import calcLiquefactionSptAddPropsBasic from './calcLiquefactionSptAddPropsBasic.mjs'
 import { calcLiquefactionSptCore, calcLiquefactionSptByPrepared } from './calcLiquefactionSpt.mjs'
 import calcLiquefactionExtractErr from './calcLiquefactionExtractErr.mjs'
@@ -163,7 +166,7 @@ function ckH1PL(ltdt, keyH1PL) {
 }
 
 
-function calcCriticalPga(ltdt, PGA, methods, opt, cap) {
+function calcCriticalPga(ltdt, PGA, methods, cfg, cap) {
 
     //check
     if (!isnum(PGA)) {
@@ -176,59 +179,8 @@ function calcCriticalPga(ltdt, PGA, methods, opt, cap) {
         throw new Error(`methods[${methods}] is not an effective array`)
     }
 
-    //Mw, 不事先check, 因JRA非必要
-    let Mw = get(opt, 'Mw', '')
-
-    //waterLevelUsual
-    let waterLevelUsual = get(opt, 'waterLevelUsual', 0)
-    waterLevelUsual = cdbl(waterLevelUsual)
-
-    //waterLevelDesign
-    let waterLevelDesign = get(opt, 'waterLevelDesign', 0)
-    waterLevelDesign = cdbl(waterLevelDesign)
-
-    //unitSvSvp
-    let unitSvSvp = get(opt, 'unitSvSvp', '')
-    if (!isestr(unitSvSvp)) {
-        unitSvSvp = 'kPa'
-    }
-
-    //pgaMax
-    let pgaMax = get(opt, 'pgaMax', '')
-    if (!isnum(pgaMax)) {
-        pgaMax = 2 //PGA極限值給2g
-    }
-    pgaMax = cdbl(pgaMax)
-
-    //useFS
-    let useFS = get(opt, 'useFS', true)
-    if (!isbol(useFS)) {
-        useFS = true
-    }
-
-    //usePL
-    let usePL = get(opt, 'usePL', true)
-    if (!isbol(usePL)) {
-        usePL = true
-    }
-
-    //useStl
-    let useStl = get(opt, 'useStl', true)
-    if (!isbol(useStl)) {
-        useStl = true
-    }
-
-    //stlLims
-    let stlLims = get(opt, 'stlLims', [])
-    if (!isearr(stlLims)) {
-        stlLims = [0.3]
-    }
-
-    //useH1PL
-    let useH1PL = get(opt, 'useH1PL', true)
-    if (!isbol(useH1PL)) {
-        useH1PL = true
-    }
+    //cfg, 由calcLiquefactionSptForCriticalPga組裝, 各值已於該處判定
+    let { Mw, waterLevelUsual, waterLevelDesign, unitSvSvp, pgaMax, useFS, usePL, useStl, stlLims, useH1PL } = cfg
 
     //calcLiquefactionSpt, 各PGA之ltdt、methods與設定皆同而僅PGA不同: 首次照原流程計算並以cap擷取與PGA無關之中間結果, 其後只改寫PGA重算其餘步驟, 結果與逐次呼叫calcLiquefactionSpt相同(Gitea #232)
     let r
@@ -326,82 +278,51 @@ function calcLiquefactionSptForCriticalPga(ltdt, methods, opt = {}) {
         throw new Error(`methods[${methods}] is not an effective array`)
     }
 
+    //ro
+    let ro = getOptReader('w-geo calcLiquefactionSptForCriticalPga', opt)
+
     //Mw
-    let Mw = get(opt, 'Mw', '')
+    let Mw = ro.read('Mw')
     if (!isnum(Mw)) {
         Mw = 6.8
     }
     Mw = cdbl(Mw)
 
     //waterLevelUsual
-    let waterLevelUsual = get(opt, 'waterLevelUsual', 0)
-    waterLevelUsual = cdbl(waterLevelUsual)
+    let waterLevelUsual = cdbl(ro.read('waterLevelUsual') ?? 0)
 
     //waterLevelDesign
-    let waterLevelDesign = get(opt, 'waterLevelDesign', 0)
-    waterLevelDesign = cdbl(waterLevelDesign)
+    let waterLevelDesign = cdbl(ro.read('waterLevelDesign') ?? 0)
 
-    //unitSvSvp
-    let unitSvSvp = get(opt, 'unitSvSvp', '')
-    if (!isestr(unitSvSvp)) {
-        unitSvSvp = 'kPa'
-    }
+    //unitSvSvp, 未給取'kPa', 給了而無效拋錯
+    let unitSvSvp = readUnitSvSvp(ro, { required: false })
 
-    //pgaMax
-    let pgaMax = get(opt, 'pgaMax', '')
-    if (!isnum(pgaMax)) {
-        pgaMax = 2 //PGA極限值給2g
-    }
-    pgaMax = cdbl(pgaMax)
+    //pgaMax, PGA極限值給2g
+    let pgaMax = ro.num('pgaMax', 2, { use: 'positive' })
 
-    //pgaSlice
-    let pgaSlice = get(opt, 'pgaSlice', '')
-    if (!isnum(pgaSlice)) {
-        pgaSlice = 0.02 //切細至0.02g
-    }
-    pgaSlice = cdbl(pgaSlice)
+    //pgaSlice, 切細至0.02g
+    let pgaSlice = ro.num('pgaSlice', 0.02, { use: 'positive' })
 
     //useFS
-    let useFS = get(opt, 'useFS', true)
-    if (!isbol(useFS)) {
-        useFS = true
-    }
+    let useFS = ro('useFS', true, isbol)
 
     //usePL
-    let usePL = get(opt, 'usePL', true)
-    if (!isbol(usePL)) {
-        usePL = true
-    }
+    let usePL = ro('usePL', true, isbol)
 
     //useStl
-    let useStl = get(opt, 'useStl', true)
-    if (!isbol(useStl)) {
-        useStl = true
-    }
+    let useStl = ro('useStl', true, isbol)
 
-    //stlLims
-    let stlLims = get(opt, 'stlLims', [])
-    if (!isearr(stlLims)) {
-        stlLims = [0.3]
-    }
+    //stlLims, 各容許沉陷量須為正數, 任一不合即整鍵視為未給
+    let stlLims = ro('stlLims', [0.3], (v) => isearr(v) && v.every((x) => isenum(x, { use: 'positive' })))
 
     //useH1PL
-    let useH1PL = get(opt, 'useH1PL', true)
-    if (!isbol(useH1PL)) {
-        useH1PL = true
-    }
+    let useH1PL = ro('useH1PL', true, isbol)
 
-    //keysPick
-    let keysPick = get(opt, 'keysPick', [])
-    if (!isearr(keysPick)) {
-        keysPick = []
-    }
+    //keysPick, 各鍵名須為非空字串, 任一不合即整鍵視為未給; 空陣列即預設, 屬有效
+    let keysPick = ro('keysPick', [], (v) => Array.isArray(v) && v.every(isestr))
 
     //returnLtdtForEachPga
-    let returnLtdtForEachPga = get(opt, 'returnLtdtForEachPga', '')
-    if (!isbol(returnLtdtForEachPga)) {
-        returnLtdtForEachPga = false
-    }
+    let returnLtdtForEachPga = ro('returnLtdtForEachPga', false, isbol)
 
     //calcLiquefactionSptAddPropsBasic, 先擴充供液化分析之欄位, 即便液化分析會再重新偵測擴充, 主要是須更新原始數據之用
     ltdt = calcLiquefactionSptAddPropsBasic(ltdt)

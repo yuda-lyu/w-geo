@@ -12,6 +12,7 @@ import isearr from 'wsemi/src/isearr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import judge from 'wsemi/src/judge.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import checkDepth from './checkDepth.mjs'
 
 
@@ -272,23 +273,17 @@ function groupByDepthStartEnd(rows, depthStartAndEnds, opt = {}) {
         throw new Error('無有效起訖深度資料')
     }
 
+    //ro
+    let ro = getOptReader('w-geo groupByDepthStartEnd', opt)
+
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //cloneDeep
     rows = cloneDeep(rows)

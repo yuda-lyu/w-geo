@@ -10,6 +10,7 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import judge from 'wsemi/src/judge.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 /**
@@ -21,7 +22,7 @@ import judge from 'wsemi/src/judge.mjs'
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.keyDepthStart='depthStart'] 輸入欲儲存之起始深度欄位鍵值字串，預設'depthStart'
  * @param {String} [opt.keyDepthEnd='depthEnd'] 輸入欲儲存之結束深度欄位鍵值字串，預設'depthEnd'
- * @param {Number} [opt.depthEndMax=null] 輸入最大結束深度數字，若最深樣本的結束深度若小於depthEndMax，則自動給予depthEndMax，預設null
+ * @param {Number} [opt.depthEndMax=null] 輸入最大結束深度數字，若最深樣本的結束深度若小於depthEndMax，則自動給予depthEndMax，預設null；僅接受非負有限數(含十進位字串)，其餘(含'0x10'、Infinity、負值)視同未給
  * @returns {Array} 回傳群組化後添加起訖深度與所屬原數據的陣列
  * @example
  *
@@ -150,26 +151,17 @@ function calcDepthStartEndByConnect(rows, opt = {}) {
         throw new Error('無有效資料')
     }
 
+    //ro
+    let ro = getOptReader('w-geo calcDepthStartEndByConnect', opt)
+
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
-    //depthEndMax
-    let depthEndMax = get(opt, 'depthEndMax')
-    if (isnum(depthEndMax)) {
-        depthEndMax = cdbl(depthEndMax)
-    }
-    else {
-        depthEndMax = null
-    }
+    //depthEndMax, 無效視為未給
+    let depthEndMax = ro.num('depthEndMax', null, { use: 'nonnegative' })
 
     //cloneDeep
     rows = cloneDeep(rows)

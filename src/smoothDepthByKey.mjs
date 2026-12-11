@@ -10,6 +10,7 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import iseint from 'wsemi/src/iseint.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import arrAverage from 'w-statistic/src/arrAverage.mjs'
 import arrStd from 'w-statistic/src/arrStd.mjs'
 import arrCount from 'w-statistic/src/arrCount.mjs'
@@ -42,9 +43,13 @@ function smoothDepthByKey(rows, key, opt = {}) {
         return []
     }
 
+    //ro
+    let ro = getOptReader('w-geo smoothDepthByKey', opt)
+
     //countHalf, depthHalf, 窗形之優先序: countHalf給了而有效 > depthHalf給了而有效 > 預設點數窗countHalf=5
-    let countHalf = get(opt, 'ranger.countHalf')
-    let depthHalf = get(opt, 'ranger.depthHalf')
+    let rr = getOptReader('w-geo smoothDepthByKey', ro.read('ranger')) //ranger非一般物件者其子鍵視為未給
+    let countHalf = rr.read('countHalf')
+    let depthHalf = rr.read('depthHalf')
     if (iseint(countHalf, { use: 'count' })) { //非負之有效整數(0~4294967295), Infinity、'0x10'等無效
         countHalf = cint(countHalf)
         depthHalf = null
@@ -59,16 +64,10 @@ function smoothDepthByKey(rows, key, opt = {}) {
     }
 
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //methodSmooth
-    let methodSmooth = get(opt, 'methodSmooth')
-    if (methodSmooth !== 'average' && methodSmooth !== 'averageIn95' && methodSmooth !== 'maxCount') {
-        methodSmooth = 'average'
-    }
+    let methodSmooth = ro('methodSmooth', 'average', (v) => v === 'average' || v === 'averageIn95' || v === 'maxCount')
 
     //ltdtEff
     let ltdtEff = []

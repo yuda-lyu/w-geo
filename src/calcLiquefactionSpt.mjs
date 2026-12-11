@@ -1,10 +1,10 @@
-import get from 'lodash-es/get.js'
 import each from 'lodash-es/each.js'
 import size from 'lodash-es/size.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
 import isnum from 'wsemi/src/isnum.mjs'
-import isestr from 'wsemi/src/isestr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import { readUnitSvSvp } from './lib/_num.mjs'
 import { liquefactionCore } from './calcLiquefaction.mjs'
 import calcLiquefactionClearStress from './calcLiquefactionClearStress.mjs'
 import calcLiquefactionSptAddPropsBasic from './calcLiquefactionSptAddPropsBasic.mjs'
@@ -29,11 +29,20 @@ function calcLiquefactionSptCore(ltdt, methods, opt, cap) {
         throw new Error(`invalid methods`)
     }
 
-    //PGA
-    let PGA = get(opt, 'PGA', '')
+    //ro
+    let ro = getOptReader('w-geo calcLiquefactionSptCore', opt)
 
-    //Mw
-    let Mw = get(opt, 'Mw', '')
+    //unitSvSvp, 未給取'kPa', 給了而無效拋錯; 先於PGA與Mw之檢查
+    let unitSvSvp = readUnitSvSvp(ro, { required: false })
+
+    //PGA
+    let PGA = ro.read('PGA') ?? ''
+
+    //Mw, 僅未給(undefined)取'', 明給null者照原樣(僅JRA方法時Mw原樣帶入各列, 與舊版相同)
+    let Mw = ro.read('Mw')
+    if (Mw === undefined) {
+        Mw = ''
+    }
 
     //check
     let needPga = false
@@ -60,18 +69,10 @@ function calcLiquefactionSptCore(ltdt, methods, opt, cap) {
     }
 
     //waterLevelUsual
-    let waterLevelUsual = get(opt, 'waterLevelUsual', 0)
-    waterLevelUsual = cdbl(waterLevelUsual)
+    let waterLevelUsual = cdbl(ro.read('waterLevelUsual') ?? 0)
 
     //waterLevelDesign
-    let waterLevelDesign = get(opt, 'waterLevelDesign', 0)
-    waterLevelDesign = cdbl(waterLevelDesign)
-
-    //unitSvSvp
-    let unitSvSvp = get(opt, 'unitSvSvp', '')
-    if (!isestr(unitSvSvp)) {
-        unitSvSvp = 'kPa'
-    }
+    let waterLevelDesign = cdbl(ro.read('waterLevelDesign') ?? 0)
 
     //cloneDeep
     ltdt = cloneDeep(ltdt)

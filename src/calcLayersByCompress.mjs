@@ -9,67 +9,59 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
-import ispint from 'wsemi/src/ispint.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import cstr from 'wsemi/src/cstr.mjs'
 import arrSort from 'wsemi/src/arrSort.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import calcLayersByMerge from './calcLayersByMerge.mjs'
 
 
 function calcLayersByCompress(ltdt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo calcLayersByCompress', opt)
+
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //keyThickness
-    let keyThickness = get(opt, 'keyThickness')
-    if (!isestr(keyThickness)) {
-        keyThickness = 'thickness'
-    }
+    let keyThickness = ro('keyThickness', 'thickness', isestr)
 
     //keyType
-    let keyType = get(opt, 'keyType')
-    if (!isestr(keyType)) {
-        keyType = 'type'
-    }
+    let keyType = ro('keyType', 'type', isestr)
 
     //keyMgType
-    let keyMgType = get(opt, 'keyMgType', 'type')
+    let keyMgType = ro('keyMgType', 'type', isestr)
 
     //keyMgType2
-    let keyMgType2 = get(opt, 'keyMgType2', 'type2')
+    let keyMgType2 = ro('keyMgType2', 'type2', isestr)
 
     //keyMgType3
-    let keyMgType3 = get(opt, 'keyMgType3', 'type3')
+    let keyMgType3 = ro('keyMgType3', 'type3', isestr)
 
     //keyMgType4
-    let keyMgType4 = get(opt, 'keyMgType4', 'type4')
+    let keyMgType4 = ro('keyMgType4', 'type4', isestr)
 
     //keyMgTypeIcn
-    let keyMgTypeIcn = get(opt, 'keyMgTypeIcn', 'typeIcn')
+    let keyMgTypeIcn = ro('keyMgTypeIcn', 'typeIcn', isestr)
 
     //keyMgValueIcn
-    let keyMgValueIcn = get(opt, 'keyMgValueIcn', 'Icn')
+    let keyMgValueIcn = ro('keyMgValueIcn', 'Icn', isestr)
+
+    //isLevels, 各級門檻須為非空陣列且元素皆有效數字, 否則視為未給
+    let isLevels = (v) => isearr(v) && v.every((x) => isenum(x))
 
     //levelsForThicknessMax
-    let levelsForThicknessMax = get(opt, 'levelsForThicknessMax', [])
-    if (!isearr(levelsForThicknessMax)) {
+    let levelsForThicknessMax = ro('levelsForThicknessMax', null, isLevels)
+    if (levelsForThicknessMax === null) {
         levelsForThicknessMax = [
             0.0201,
             0.0401,
@@ -102,8 +94,8 @@ function calcLayersByCompress(ltdt, opt = {}) {
     }
 
     //levelsForMgValueIcnDiffMax
-    let levelsForMgValueIcnDiffMax = get(opt, 'levelsForMgValueIcnDiffMax', [])
-    if (!isearr(levelsForMgValueIcnDiffMax)) {
+    let levelsForMgValueIcnDiffMax = ro('levelsForMgValueIcnDiffMax', null, isLevels)
+    if (levelsForMgValueIcnDiffMax === null) {
         levelsForMgValueIcnDiffMax = [
             0.20,
             0.25,
@@ -115,34 +107,19 @@ function calcLayersByCompress(ltdt, opt = {}) {
     }
 
     //saveFromInds
-    let saveFromInds = get(opt, 'saveFromInds')
-    if (!isbol(saveFromInds)) {
-        saveFromInds = true
-    }
+    let saveFromInds = ro('saveFromInds', true, isbol)
 
     //keyInd
-    let keyInd = get(opt, 'keyInd')
-    if (!isestr(keyInd)) {
-        keyInd = 'ind'
-    }
+    let keyInd = ro('keyInd', 'ind', isestr)
 
     //keyFromInds
-    let keyFromInds = get(opt, 'keyFromInds')
-    if (!isestr(keyFromInds)) {
-        keyFromInds = 'fromInds'
-    }
+    let keyFromInds = ro('keyFromInds', 'fromInds', isestr)
 
-    //numMaxLayers
-    let numMaxLayers = get(opt, 'numMaxLayers')
-    if (!ispint(numMaxLayers)) {
-        numMaxLayers = 40
-    }
+    //numMaxLayers, 正整數, 無效視為未給
+    let numMaxLayers = ro.int('numMaxLayers', 40, { use: 'count', min: 1 })
 
     //baseOnOriginalLayers
-    let baseOnOriginalLayers = get(opt, 'baseOnOriginalLayers')
-    if (!isbol(baseOnOriginalLayers)) {
-        baseOnOriginalLayers = false
-    }
+    let baseOnOriginalLayers = ro('baseOnOriginalLayers', false, isbol)
 
     //rowsIn
     let rowsIn = cloneDeep(ltdt)
@@ -357,34 +334,20 @@ function calcLayersByCompress(ltdt, opt = {}) {
     }
 
     //mergeThinLayers
-    let mergeThinLayers = (rs, opt = {}) => {
+    let mergeThinLayers = (rs, cfg = {}) => {
 
-        //thicknessMax
-        let thicknessMax = get(opt, 'thicknessMax', 0.02)
-
-        //useMgType
-        let useMgType = get(opt, 'useMgType', false)
-
-        //useMgType2
-        let useMgType2 = get(opt, 'useMgType2', false)
-
-        //useMgType3
-        let useMgType3 = get(opt, 'useMgType3', false)
-
-        //useMgType4
-        let useMgType4 = get(opt, 'useMgType4', false)
-
-        //useMgTypeIcn
-        let useMgTypeIcn = get(opt, 'useMgTypeIcn', false)
-
-        //useMgValueIcn
-        let useMgValueIcn = get(opt, 'useMgValueIcn', false)
-
-        //mgValueIcnDiffMax
-        let mgValueIcnDiffMax = get(opt, 'mgValueIcnDiffMax', 0.2)
-
-        //useDelThickness
-        let useDelThickness = get(opt, 'useDelThickness', false)
+        //cfg, 由本函數組裝之內部設定
+        let {
+            thicknessMax = 0.02,
+            useMgType = false,
+            useMgType2 = false,
+            useMgType3 = false,
+            useMgType4 = false,
+            useMgTypeIcn = false,
+            useMgValueIcn = false,
+            mgValueIcnDiffMax = 0.2,
+            useDelThickness = false,
+        } = cfg
 
         //nrs
         let nrs = size(rs)

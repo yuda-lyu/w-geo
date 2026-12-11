@@ -5,8 +5,9 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isint from 'wsemi/src/isint.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
-import cint from 'wsemi/src/cint.mjs'
 import dig from 'wsemi/src/dig.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import { readUnitSvSvp } from './lib/_num.mjs'
 import cnst from './cnst.mjs'
 import { intrpDefPp } from './intrpDefParam.mjs'
 import calcVerticalStress from './calcVerticalStress.mjs'
@@ -56,19 +57,14 @@ let kpCPTClassForLunneBqFrQt = {
 
 function stress(ltdt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo stress', opt)
+
     //waterLevel
-    let waterLevel = get(opt, 'waterLevel')
-    if (!isnum(waterLevel)) {
-        waterLevel = 0 //地下水位以0m處估計
-    }
-    waterLevel = cdbl(waterLevel)
+    let waterLevel = ro.num('waterLevel', 0) //地下水位以0m處估計
 
     //rdiff
-    let rdiff = get(opt, 'rdiff')
-    if (!isnum(rdiff)) {
-        rdiff = 3 //預設rd小rsat為3(kN/m3)
-    }
-    rdiff = cdbl(rdiff)
+    let rdiff = ro.num('rdiff', 3) //預設rd小rsat為3(kN/m3)
 
     //waterLevelUsual, waterLevelDesign
     let waterLevelUsual = waterLevel
@@ -104,7 +100,7 @@ function stress(ltdt, opt = {}) {
     // console.log('ltdt[0](rsat,rd)', ltdt[0])
 
     //calcVerticalStress, 後續CPT分析(calcCptCore)採用MPa, 故須指定單位為MPa
-    ltdt = calcVerticalStress(ltdt, { ...opt, waterLevelUsual, waterLevelDesign, unitSvSvp: 'MPa' })
+    ltdt = calcVerticalStress(ltdt, { ...(ro.opt === 'object' ? opt : {}), waterLevelUsual, waterLevelDesign, unitSvSvp: 'MPa' })
     // console.log('ltdt[0](calcVerticalStress)', ltdt[0])
     // ltdt[0](calcVerticalStress) {
     //   depth: 0.005,
@@ -166,10 +162,13 @@ function stress(ltdt, opt = {}) {
 }
 
 
-function estUnitWeightCore(ltdt, opt = {}) {
+function estUnitWeightCore(ltdt, opt = {}, rsatIni) {
+
+    //ro
+    let ro = getOptReader('w-geo estUnitWeightCore', opt)
 
     //method
-    let method = get(opt, 'method', '')
+    let method = ro('method', '', isestr)
     if (
         method !== 'Robertson(1986)' &&
         method !== 'Lunne(1997)' &&
@@ -181,32 +180,11 @@ function estUnitWeightCore(ltdt, opt = {}) {
         method = 'Robertson(1986)'
     }
 
-    //rsatIni
-    let rsatIni = get(opt, 'rsatIni')
-    if (!isnum(rsatIni)) {
-        rsatIni = 19.5
-    }
-    rsatIni = cdbl(rsatIni)
-
     //rdiff
-    let rdiff = get(opt, 'rdiff')
-    if (!isnum(rdiff)) {
-        rdiff = 3 //預設初始rsat-rd=3(kN/m3)
-    }
-    rdiff = cdbl(rdiff)
+    let rdiff = ro.num('rdiff', 3) //預設初始rsat-rd=3(kN/m3)
 
-    //ratio
-    let ratio = get(opt, 'ratio')
-    if (!isnum(ratio)) {
-        ratio = 0.8
-    }
-    ratio = cdbl(ratio)
-    if (ratio <= 0) {
-        throw new Error(`ratio[${ratio}]<=0`)
-    }
-    else if (ratio > 1) {
-        throw new Error(`ratio[${ratio}]>1`)
-    }
+    //ratio, (0,1], 超出視為未給
+    let ratio = ro.num('ratio', 0.8, { gt: 0, max: 1 })
 
     //fv
     let fv = (v) => {
@@ -384,14 +362,13 @@ function estUnitWeightCore(ltdt, opt = {}) {
 }
 
 
-function estUnitWeight(ltdt, opt = {}) {
+function estUnitWeight(ltdt, opt = {}, rsatIni) {
 
-    //countMax
-    let countMax = get(opt, 'countMax')
-    if (!isint(countMax)) {
-        countMax = 100
-    }
-    countMax = cint(countMax)
+    //ro
+    let ro = getOptReader('w-geo estUnitWeight', opt)
+
+    //countMax, 正整數, 無效視為未給
+    let countMax = ro.int('countMax', 100, { use: 'count', min: 1 })
 
     //rs
     let i = -1
@@ -402,7 +379,7 @@ function estUnitWeight(ltdt, opt = {}) {
         // console.log(`迭代 ${i} 次`)
 
         //estUnitWeightCore
-        let r = estUnitWeightCore(rs, opt)
+        let r = estUnitWeightCore(rs, opt, rsatIni)
 
         //update
         bUpdate = r.bUpdate
@@ -421,39 +398,23 @@ function estUnitWeight(ltdt, opt = {}) {
 
 function calcCptUnitWeight(ltdt, opt = {}) {
 
-    //unitSvSvp
-    let unitSvSvp = get(opt, 'unitSvSvp')
-    if (unitSvSvp !== 'kPa' && unitSvSvp !== 'MPa') {
-        throw new Error(`opt.unitSvSvp[${unitSvSvp}] need kPa or MPa`)
-    }
+    //ro
+    let ro = getOptReader('w-geo calcCptUnitWeight', opt)
 
-    //rsatIni
-    let rsatIni = get(opt, 'rsatIni')
-    if (!isnum(rsatIni)) {
-        rsatIni = 19.5
-    }
-    rsatIni = cdbl(rsatIni)
-    if (rsatIni <= 0) {
-        throw new Error(`rsatIni[${rsatIni}]<=0`)
-    }
+    //unitSvSvp
+    let unitSvSvp = readUnitSvSvp(ro, { required: true })
+
+    //rsatIni, 正數, 僅於此讀一次後傳入下層
+    let rsatIni = ro.num('rsatIni', 19.5, { use: 'positive' })
 
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //cloneDeep
     ltdt = cloneDeep(ltdt)
@@ -520,7 +481,7 @@ function calcCptUnitWeight(ltdt, opt = {}) {
     // console.log('ltdt[0](u0)', ltdt[0])
 
     //estUnitWeight
-    ltdt = estUnitWeight(ltdt, opt)
+    ltdt = estUnitWeight(ltdt, opt, rsatIni)
     // console.log('ltdt[0](estUnitWeight)', ltdt[0])
 
     //unitSvSvp, 此處為MPa, 故指定為kPa才要轉

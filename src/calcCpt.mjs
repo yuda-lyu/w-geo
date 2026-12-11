@@ -12,6 +12,8 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isint from 'wsemi/src/isint.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import cint from 'wsemi/src/cint.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import { readUnitSvSvp } from './lib/_num.mjs'
 import binarySearch from 'w-optimization/src/binarySearch.mjs'
 import { pickData } from './_share.mjs'
 import cnst from './cnst.mjs'
@@ -70,19 +72,14 @@ function basic(ltdt, opt = {}) {
 
 function smooth(ltdt, opt = {}) {
 
-    //ranger
-    let ranger = get(opt, 'ranger')
-    if (!iseobj(ranger)) {
-        ranger = {
-            depthHalf: 0.25 //預設上下取0.25m共0.5m
-        }
-    }
+    //ro
+    let ro = getOptReader('w-geo smooth', opt)
+
+    //ranger, 預設上下取0.25m共0.5m
+    let ranger = ro('ranger', { depthHalf: 0.25 }, iseobj)
 
     //methodSmooth
-    let methodSmooth = get(opt, 'methodSmooth')
-    if (methodSmooth !== 'none' && methodSmooth !== 'average' && methodSmooth !== 'averageIn95') {
-        methodSmooth = 'none'
-    }
+    let methodSmooth = ro('methodSmooth', 'none', (v) => v === 'none' || v === 'average' || v === 'averageIn95')
 
     //smoothDepthByKey
     if (methodSmooth !== 'none') {
@@ -97,21 +94,18 @@ function smooth(ltdt, opt = {}) {
 
 function stress(ltdt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo stress', opt)
+
     //intrpSv
-    let intrpSv = get(opt, 'intrpSv')
-    if (!isfun(intrpSv)) {
-        intrpSv = (depth) => {
-            return intrpDefSvSvp(depth, 'MPa')
-        }
-    }
+    let intrpSv = ro('intrpSv', (depth) => {
+        return intrpDefSvSvp(depth, 'MPa')
+    }, isfun)
 
     //intrpU0
-    let intrpU0 = get(opt, 'intrpU0')
-    if (!isfun(intrpU0)) {
-        intrpU0 = (depth) => {
-            return intrpDefPp(depth, 'MPa')
-        }
-    }
+    let intrpU0 = ro('intrpU0', (depth) => {
+        return intrpDefPp(depth, 'MPa')
+    }, isfun)
 
     //rs
     let rs = []
@@ -168,21 +162,22 @@ function stress(ltdt, opt = {}) {
 }
 
 
-function calcRobQtnAndIcn(svp, qnet, Qt, Fr, Ic, opt = {}) {
+function calcRobQtnAndIcn(svp, qnet, Qt, Fr, Ic, cfg = {}) {
     let err = null
     let n = null
     let Cn = null
     let Qtn = null
     let Icn = null
 
+    //cfg, 由calcCptCore組裝之內部設定; 先鋪預設值再展開, 使解構只讀自有屬性
+    let { methodIterate, useCnLeq, countMax } = { methodIterate: 'basic', useCnLeq: false, countMax: 1000, ...cfg }
+
     //methodIterate
-    let methodIterate = get(opt, 'methodIterate', '')
     if (methodIterate !== 'basic' && methodIterate !== 'binarySearch') {
         methodIterate = 'basic'
     }
 
     //useCnLeq
-    let useCnLeq = get(opt, 'useCnLeq', false)
     if (!isbol(useCnLeq)) {
         useCnLeq = false
     }
@@ -229,7 +224,6 @@ function calcRobQtnAndIcn(svp, qnet, Qt, Fr, Ic, opt = {}) {
     }
 
     //countMax, 主要給methodIterate=basic使用, 因可能n來回跳(0.3<>0.6)無法收斂
-    let countMax = get(opt, 'countMax')
     if (!isint(countMax)) {
         countMax = 1000
     }
@@ -374,11 +368,11 @@ function calcRobQtnAndIcn(svp, qnet, Qt, Fr, Ic, opt = {}) {
 
 function calcCptCore(dt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo calcCptCore', opt)
+
     //unitSvSvp
-    let unitSvSvp = get(opt, 'unitSvSvp')
-    if (unitSvSvp !== 'kPa' && unitSvSvp !== 'MPa') {
-        throw new Error(`opt.unitSvSvp[${unitSvSvp}] need kPa or MPa`)
-    }
+    let unitSvSvp = readUnitSvSvp(ro, { required: true })
 
     //gv
     let gv = (o, key) => {
@@ -482,10 +476,7 @@ function calcCptCore(dt, opt = {}) {
     }
 
     //useCnLeq
-    let useCnLeq = get(opt, 'useCnLeq')
-    if (!isbol(useCnLeq)) {
-        useCnLeq = false
-    }
+    let useCnLeq = ro('useCnLeq', false, isbol)
 
     //qt(MPa), 校正面積差異的錐尖阻抗, 軟弱之黏性土壤本身qc很低，而產生之超額孔隙水壓又很高，因之錐頭阻力之修正便非常重要，相反砂性土壤其qc較高，而超額孔隙水壓常與靜水壓相近，此時qc與qt之間便相差極小
     let qt = null
@@ -628,11 +619,11 @@ function calcCptCore(dt, opt = {}) {
 
 function calcCpt(ltdt, opt = {}) {
 
-    //unitSvSvp
-    let unitSvSvp = get(opt, 'unitSvSvp')
-    if (unitSvSvp !== 'kPa' && unitSvSvp !== 'MPa') {
-        throw new Error(`opt.unitSvSvp[${unitSvSvp}] need kPa or MPa`)
-    }
+    //ro
+    let ro = getOptReader('w-geo calcCpt', opt)
+
+    //unitSvSvp, 於任何計算前即拒絕無效值
+    readUnitSvSvp(ro, { required: true })
 
     //cloneDeep
     ltdt = cloneDeep(ltdt)

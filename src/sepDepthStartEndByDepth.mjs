@@ -12,6 +12,7 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import arrInsert from 'wsemi/src/arrInsert.mjs'
 import judge from 'wsemi/src/judge.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import checkDepthStartEnd from './checkDepthStartEnd.mjs'
 import checkDepth from './checkDepth.mjs'
 
@@ -168,23 +169,17 @@ function sepDepthStartEndByDepth(rows, points, opt = {}) {
         return rows
     }
 
+    //ro
+    let ro = getOptReader('w-geo sepDepthStartEndByDepth', opt)
+
     //keyDepthStart, 為rows內各元素必須有的鍵
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd, 為rows內各元素必須有的鍵
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //keyDepth, 為points內各元素必須有的鍵
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //cloneDeep
     rows = cloneDeep(rows)

@@ -30,7 +30,7 @@ A tool for geotech analysis.
 | calcDepthStartEndByDepth | rows, [opt], [opt.keyDepth], [opt.keyDepthStart], [opt.keyDepthEnd], [opt.depthEndMax] | 由樣本中點深度反算各樣本起訖深度，注意樣本添加起訖深度可能因最淺樣本起始深度最大為0，以及最深樣本可被修改為depthEndMax，故各樣本中點深度不一定是起訖深度之平均值 |
 | calcDepthStartEndByGroup | rows, [opt], [opt.keyDepth], [opt.keyGroup], [opt.keyDepthStart], [opt.keyDepthEnd], [opt.depthEndMax] | 由樣本指定鍵值作為群組代號，並依照樣本中點深度提取各群組之起訖深度 |
 | calcPropInterfaceFrictionAngle | ltdt, xMeanTarget, [opt], [opt.keyX], [opt.keyY], [opt.useRegIntercept] | 以線性迴歸計算界面摩擦角之最佳估計(BE)與95%信賴上下界(UE、LE) |
-| calcVerticalStress | ltdt, [opt], [opt.unitSvSvp], [opt.keyDepth], [opt.keyDepthStart], [opt.keyDepthEnd], [opt.waterLevelUsual], [opt.waterLevelDesign] | 計算樣本數據垂直總應力與有效應力 |
+| calcVerticalStress | ltdt, [opt], opt.unitSvSvp, [opt.keyDepth], [opt.keyDepthStart], [opt.keyDepthEnd], [opt.waterLevelUsual], [opt.waterLevelDesign] | 計算樣本數據垂直總應力與有效應力 |
 | checkDepth | rows, [opt], [opt.keyDepth] | 檢核樣本數據內深度是否有效與連續 |
 | checkDepthStartEnd | rows, [opt], [opt.keyDepthStart], [opt.keyDepthEnd] | 檢核樣本數據內起訖深度是否有效與連續 |
 | complementDepthData | rows, keyDepth, keyValue, keysValueCmp, [opt], [opt.searchLen], [opt.beforeSearchMode], [opt.afterSearchMode], [opt.cmpMode] | 數據急墜段偵測與處理 |
@@ -73,6 +73,19 @@ console.log(wg.relaPorous(null, null, 2.7, 0.86))
 ```
 
 ## Breaking changes
+
+### opt 讀取統一、無效值與繼承鍵之處置(排程第 1070 項)
+
+- **讀取方式**：除 `calcLiquefaction` 外，各函數之 `opt` 改以 wsemi `getOptReader` 讀取：只讀一般物件之自有屬性，不讀原型鏈之繼承鍵，每個讀取器每鍵只讀一次(`calcCptUnitWeight` 之迭代、`calcCpt` 之逐列處理仍各自重讀，同舊版)；`opt` 非一般物件(陣列、字串、類別實例、`Map` 等)時一般之鍵一律視同未給(舊版以 lodash `get` 讀得到繼承鍵與類別實例之屬性；`smoothDepthByKey` 之 `ranger` 亦同)。無效值取預設時，若 `opt.debug` 為 `true` 會發出警告(`console.warn`，或給定之 `opt.funLog`)。
+- **`opt.unitSvSvp`**(`calcVerticalStress`、`calcCpt`、`calcCptUnitWeight`、`calcCptVelocityShear`、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga`)：給了而非 `'kPa'`、`'MPa'` 即拋 `invalid opt.unitSvSvp: must be one of 'kPa', 'MPa'`；`opt` 非一般物件拋 `invalid opt: must be a readable object`。未給時，前四者拋同一 `invalid opt.unitSvSvp` 訊息(舊版為 `opt.unitSvSvp[undefined] need kPa or MPa`)，SPT 液化兩者仍取 `'kPa'`。SPT 液化給 `'xx'` 時舊版不拋錯、各列無安全係數而於 `err` 記錄，現於入口拋錯。
+- **數值鍵**只接受有限數或十進位字串，`'0x10'`、`'Infinity'`、`±Infinity` 視同未給(舊版 `'0x10'` 以 16 計)：`depthStartMin`、`depthEndMax`(另須非負)、`waterLevel`(`calcCptUnitWeight`)、`waterLevelUsual`、`waterLevelDesign`(垂直應力與其建構函數)、`rdiff`、`sepIc`、`sepIcn`、`searchLen`(`complementDepthData`；舊版給 `Infinity` 即不限範圍、`'0x10'` 以 16 計，現取 0.5)。液化函數之 `PGA`、`Mw`、`waterLevel*` 之判定本次不變。
+- **`calcCptUnitWeight`**：`ratio` 不在 (0, 1] 或非數字取 0.8，`rsatIni` 非有限正數取 19.5(舊版拋錯 `ratio[..]>1`、`rsatIni[..]<=0` 等)；`countMax` 非正整數或大於 4294967295 取 100(舊版 `0`、`-1` 只迭代 1 次)。
+- **`calcLayersByCompress`**：`numMaxLayers` 非正整數或大於 4294967295 取 40；`levels*` 任一元素非有限數(含 `Infinity`)、`keyMg*` 非非空字串時取預設(舊版照用)。
+- **`calcLiquefactionSptForCriticalPga`**：`pgaMax`、`pgaSlice` 須為有限正數，否則取 2、0.02(舊版 `0`、負值使結果筆數為 0 或異常)；`stlLims` 須為正數陣列、`keysPick` 須為非空字串之陣列，任一元素不合整鍵取預設 `[0.3]`、`[]`(舊版照用，產生 `stlTS-1-*` 等欄名)。
+- **CPT 分類**(`simplifyRobertson1986`、`1990`、`2009`、`simplifyRamsey`)：`numOfType` 接受 `'4'` 等整數字串(舊版取 3)；無效值取 3，不再 `console.log`。
+- **`getCptDepthHcOpt`**：布林鍵給了非布林取預設(舊版依真假值)；`yLabelCht`、`yLabelEng`、`yUnit` 非字串取預設；數值鍵接受十進位字串(舊版軸界限與小數位數之字串被忽略，`margin*` 之字串原樣沿用)，`null` 視同未給(如 `yLimMin: null` 取 0)，`'0x10'` 等取預設；`displayDataMode` 非支援之模式取 `'line'`(舊版拋 `invalid displayDataMode`)。
+- **`dtIntrpPsdContentIso`、`dtIntrpPsdContentUscs`**：`opt.keySize`、`opt.keyFraction` 現生效(舊版固定讀 `size`、`fraction`)。
+- **不回顯輸入**：`calcPropInterfaceFrictionAngle` 無有效點時、`calcLiquefaction`(含 SPT 液化)之 `PGA`、`Mw` 檢查拋錯前，不再 `console.log` 輸入值；拋錯訊息不變(其中仍含該值，`calcLiquefactionSpt` 接住錯誤後印出錯誤物件亦同舊版)。
 
 ### 給了 opt 卻不生效之修正、參數檢測與自動清除(排程第 1070 項)
 

@@ -8,6 +8,7 @@ import cdbl from 'wsemi/src/cdbl.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 function gv(rows, key, k) {
@@ -43,26 +44,27 @@ function findJump(rows, keyDepth, keyValue) {
 }
 
 
-function getSuitableBefore(rows, keyDepth, keyValue, indJump, searchLen, closedValue, opt = {}) {
-    return getSuitable(rows, keyDepth, keyValue, indJump, searchLen, closedValue, { dir: 'before', ...opt })
+function getSuitableBefore(rows, keyDepth, keyValue, indJump, searchLen, closedValue, cfg = {}) {
+    return getSuitable(rows, keyDepth, keyValue, indJump, searchLen, closedValue, { dir: 'before', ...cfg })
 }
 
 
-function getSuitableAfter(rows, keyDepth, keyValue, indJump, searchLen, closedValue, opt = {}) {
-    return getSuitable(rows, keyDepth, keyValue, indJump, searchLen, closedValue, { dir: 'after', ...opt })
+function getSuitableAfter(rows, keyDepth, keyValue, indJump, searchLen, closedValue, cfg = {}) {
+    return getSuitable(rows, keyDepth, keyValue, indJump, searchLen, closedValue, { dir: 'after', ...cfg })
 }
 
 
-function getSuitable(rows, keyDepth, keyValue, indJump, searchLen, closedValue, opt = {}) {
+function getSuitable(rows, keyDepth, keyValue, indJump, searchLen, closedValue, cfg = {}) {
+
+    //cfg, 由本模組組裝之內部設定
+    let { dir, searchMode } = cfg
 
     //dir
-    let dir = get(opt, 'dir')
     if (dir !== 'before' && dir !== 'after') {
         dir = 'after'
     }
 
     //searchMode
-    let searchMode = get(opt, 'searchMode')
     if (searchMode !== 'all' && searchMode !== 'no' && searchMode !== 'peak' && searchMode !== 'half-closed-value' && searchMode !== 'double-closed-value' && searchMode !== 'closed-value') {
         searchMode = 'all'
     }
@@ -332,10 +334,10 @@ function cmpCut(rows, keys, k0, k1) {
  * @param {String} keyValue 輸入偵測數值欄位字串
  * @param {Array} keysValueCmp 輸入偵測數值與連帶處理欄位陣列
  * @param {Object} [opt={}] 輸入設定物件，預設{}
- * @param {Number} [opt.searchLen=0.5] 輸入偵測有效深度範圍數字，單位m，預設0.5
- * @param {String} [opt.beforeSearchMode='no'] 輸入偵測急墜段時之往上提取起始點方式字串，可選'all'、'no'、'peak'、'half-closed-value'、'double-closed-value'、'closed-value'，預設'no'
- * @param {String} [opt.afterSearchMode='all'] 輸入偵測急墜段時之往下提取結束點方式字串，可選'all'、'no'、'peak'、'half-closed-value'、'double-closed-value'、'closed-value'，預設'all'
- * @param {String} [opt.cmpMode='linear-fill'] 輸入偵測急墜段並標註起訖點時之處理方式字串，可選'linear-fill'、'cut'，預設'linear-fill'
+ * @param {Number} [opt.searchLen=0.5] 輸入偵測有效深度範圍數字，單位m，預設0.5；非有限數(含'0x10'、Infinity)視同未給
+ * @param {String} [opt.beforeSearchMode='no'] 輸入偵測急墜段時之往上提取起始點方式字串，可選'all'、'no'、'peak'、'half-closed-value'、'double-closed-value'、'closed-value'，預設'no'；清單外之值視同未給
+ * @param {String} [opt.afterSearchMode='all'] 輸入偵測急墜段時之往下提取結束點方式字串，可選'all'、'no'、'peak'、'half-closed-value'、'double-closed-value'、'closed-value'，預設'all'；清單外之值視同未給
+ * @param {String} [opt.cmpMode='linear-fill'] 輸入偵測急墜段並標註起訖點時之處理方式字串，可選'linear-fill'、'cut'，預設'linear-fill'；清單外之值視同未給
  * @returns {Array} 回傳計算後數據陣列
  * @example
  *
@@ -379,29 +381,23 @@ function complementDepthData(rows, keyDepth, keyValue, keysValueCmp, opt = {}) {
     //cloneDeep
     rows = cloneDeep(rows)
 
+    //ro
+    let ro = getOptReader('w-geo complementDepthData', opt)
+
     //searchLen
-    let searchLen = get(opt, 'searchLen')
-    if (!isnum(searchLen)) {
-        searchLen = 0.5
-    }
+    let searchLen = ro.num('searchLen', 0.5)
+
+    //isSearchMode
+    let isSearchMode = (v) => ['all', 'no', 'peak', 'half-closed-value', 'double-closed-value', 'closed-value'].includes(v)
 
     //beforeSearchMode
-    let beforeSearchMode = get(opt, 'beforeSearchMode')
-    if (beforeSearchMode !== 'all' && beforeSearchMode !== 'no' && beforeSearchMode !== 'peak' && beforeSearchMode !== 'half-closed-value' && beforeSearchMode !== 'double-closed-value' && beforeSearchMode !== 'closed-value') {
-        beforeSearchMode = 'no'
-    }
+    let beforeSearchMode = ro('beforeSearchMode', 'no', isSearchMode)
 
     //afterSearchMode
-    let afterSearchMode = get(opt, 'afterSearchMode')
-    if (afterSearchMode !== 'all' && afterSearchMode !== 'no' && afterSearchMode !== 'peak' && afterSearchMode !== 'half-closed-value' && afterSearchMode !== 'double-closed-value' && afterSearchMode !== 'closed-value') {
-        afterSearchMode = 'all'
-    }
+    let afterSearchMode = ro('afterSearchMode', 'all', isSearchMode)
 
     //cmpMode
-    let cmpMode = get(opt, 'cmpMode')
-    if (cmpMode !== 'linear-fill' && cmpMode !== 'cut') {
-        cmpMode = 'linear-fill'
-    }
+    let cmpMode = ro('cmpMode', 'linear-fill', (v) => v === 'linear-fill' || v === 'cut')
 
     //findJump
     let jps = findJump(rows, keyDepth, keyValue)

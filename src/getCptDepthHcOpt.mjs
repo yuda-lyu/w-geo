@@ -14,6 +14,10 @@ import isnum from 'wsemi/src/isnum.mjs'
 import cint from 'wsemi/src/cint.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import pmSeries from 'wsemi/src/pmSeries.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import isbol from 'wsemi/src/isbol.mjs'
+import isarr from 'wsemi/src/isarr.mjs'
+import isstr from 'wsemi/src/isstr.mjs'
 import genSerie from 'w-highcharts/src/genSerie.mjs'
 import renderNoDataByChart from 'w-highcharts/src/renderNoDataByChart.mjs'
 import getMarker from 'w-highcharts/src/getMarker.mjs'
@@ -25,49 +29,55 @@ import { extractLtdtDepthAndData } from './_share.mjs'
 
 function getOption(optParam = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo getCptDepthHcOpt', optParam)
+
+    //isDisplayDataMode
+    let isDisplayDataMode = (v) => ['line', 'line(grey)', 'marker', 'markers', 'dot point', 'small point', 'marker point'].includes(v)
+
     //dataPoints
-    let dataPoints = get(optParam, 'dataPoints', [])
-    let dataPointsColor = get(optParam, 'dataPointsColor', undefined)
-    let dataPointsMarkerSize = get(optParam, 'dataPointsMarkerSize', undefined)
-    let dataPointsMultiSeries = get(optParam, 'dataPointsMultiSeries', undefined) //若為多數據時, 各數據格式為{name:名稱,data:陣列數據}
+    let dataPoints = ro('dataPoints', [], isarr)
+    let dataPointsColor = ro('dataPointsColor', undefined, isestr)
+    let dataPointsMarkerSize = ro.num('dataPointsMarkerSize', undefined)
+    let dataPointsMultiSeries = ro('dataPointsMultiSeries', false, isbol) //若為多數據時, 各數據格式為{name:名稱,data:陣列數據}
 
     //margin
-    let marginTop = get(optParam, 'marginTop', 70) //影響legend position
-    let marginBottom = get(optParam, 'marginBottom', 10) //影響legend position
-    let marginLeft = get(optParam, 'marginLeft', 90) //影響legend position
-    let marginRight = get(optParam, 'marginRight', 1) //影響legend position, 1px時可能會出現右邊框消失問題
+    let marginTop = ro.num('marginTop', 70) //影響legend position
+    let marginBottom = ro.num('marginBottom', 10) //影響legend position
+    let marginLeft = ro.num('marginLeft', 90) //影響legend position
+    let marginRight = ro.num('marginRight', 1) //影響legend position, 1px時可能會出現右邊框消失問題
 
-    let yLabel = get(optParam, 'xLabel', '')
-    let yLabelFontSize = get(optParam, 'xLabelFontSize', 12)
-    let yTickLabelFontSize = get(optParam, 'xTickLabelFontSize', 12)
+    let yLabel = ro('xLabel', '', isstr)
+    let yLabelFontSize = ro.num('xLabelFontSize', 12)
+    let yTickLabelFontSize = ro.num('xTickLabelFontSize', 12)
     // let yUnit = get(optParam, 'xUnit', '') //於調用處已併入label故不使用
-    let yDig = get(optParam, 'xDig', undefined)
-    let yLimMin = get(optParam, 'xLimMin', undefined)
-    let yLimMax = get(optParam, 'xLimMax', undefined)
-    let ySoftMin = get(optParam, 'xSoftMin', undefined)
-    let ySoftMax = get(optParam, 'xSoftMax', undefined)
-    let useAutoYSoftMax = get(optParam, 'useAutoXSoftMax', true)
-    let ratioAutoYSoftMax = get(optParam, 'ratioAutoXSoftMax', 1.5)
-    let yTickInterval = get(optParam, 'xTickInterval', undefined)
-    let xLabel = get(optParam, 'yLabel', '')
-    let xLabelFontSize = get(optParam, 'yLabelFontSize', 12)
-    let xTickLabelFontSize = get(optParam, 'yTickLabelFontSize', 12)
+    let yDig = ro.num('xDig', undefined)
+    let yLimMin = ro.num('xLimMin', undefined)
+    let yLimMax = ro.num('xLimMax', undefined)
+    let ySoftMin = ro.num('xSoftMin', undefined)
+    let ySoftMax = ro.num('xSoftMax', undefined)
+    let useAutoYSoftMax = ro('useAutoXSoftMax', true, isbol)
+    let ratioAutoYSoftMax = ro.num('ratioAutoXSoftMax', 1.5)
+    let yTickInterval = ro.num('xTickInterval', undefined)
+    let xLabel = ro('yLabel', '', isstr)
+    let xLabelFontSize = ro.num('yLabelFontSize', 12)
+    let xTickLabelFontSize = ro.num('yTickLabelFontSize', 12)
     // let xUnit = get(optParam, 'yUnit', '') //於調用處已併入label故不使用
-    let xDig = get(optParam, 'yDig', undefined)
-    let xLimMin = get(optParam, 'yLimMin', 0) //深度最小預設為0
-    let xLimMax = get(optParam, 'yLimMax', undefined)
-    let xSoftMin = get(optParam, 'ySoftMin', undefined)
-    let xSoftMax = get(optParam, 'ySoftMax', undefined)
-    let useAutoXSoftMax = get(optParam, 'useAutoYSoftMax', true)
-    let ratioAutoXSoftMax = get(optParam, 'ratioAutoYSoftMax', 1.1)
+    let xDig = ro.num('yDig', undefined)
+    let xLimMin = ro.num('yLimMin', 0) //深度最小預設為0
+    let xLimMax = ro.num('yLimMax', undefined)
+    let xSoftMin = ro.num('ySoftMin', undefined)
+    let xSoftMax = ro.num('ySoftMax', undefined)
+    let useAutoXSoftMax = ro('useAutoYSoftMax', true, isbol)
+    let ratioAutoXSoftMax = ro.num('ratioAutoYSoftMax', 1.1)
 
-    let condenseXLabel = get(optParam, 'condenseYLabel', false) //外部y代表深度
-    let displayDataMode = get(optParam, 'displayDataMode', 'line')
-    let useLegend = get(optParam, 'useLegend', false)
-    let useTooltip = get(optParam, 'useTooltip', true)
-    let addStaticPP = get(optParam, 'addStaticPP', false)
-    let addFS1 = get(optParam, 'addFS1', false)
-    let addIcRanges = get(optParam, 'addIcRanges', false)
+    let condenseXLabel = ro('condenseYLabel', false, isbol) //外部y代表深度
+    let displayDataMode = ro('displayDataMode', 'line', isDisplayDataMode)
+    let useLegend = ro('useLegend', false, isbol)
+    let useTooltip = ro('useTooltip', true, isbol)
+    let addStaticPP = ro('addStaticPP', false, isbol)
+    let addFS1 = ro('addFS1', false, isbol)
+    let addIcRanges = ro('addIcRanges', false, isbol)
 
     //margin
     let margin = {
@@ -560,27 +570,33 @@ function getOption(optParam = {}) {
 
 async function getCptDepthHcOpt(dataCPT, retKind = '', optParam = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo getCptDepthHcOpt', optParam)
+
+    //optBase, optParam非一般物件時不得因展開而使其鍵生效
+    let optBase = ro.opt === 'object' ? optParam : {}
+
     //optParam
     // let groupNameCht = get(optParam, 'groupNameCht', '')
     // let groupNameEng = get(optParam, 'groupNameEng', undefined)
-    let xLabelPre = get(optParam, 'xLabelPre', '')
-    let useXLabelChtAndEng = get(optParam, 'useXLabelChtAndEng', true)
+    let xLabelPre = ro('xLabelPre', '', isstr)
+    let useXLabelChtAndEng = ro('useXLabelChtAndEng', true, isbol)
     // let xLabelCht = get(optParam, 'xLabelCht', '')
     // let xLabelEng = get(optParam, 'xLabelEng', undefined)
     // let xUnit = get(optParam, 'xUnit', undefined)
     // let xDig = get(optParam, 'xDig', undefined)
     // let xLimMin = get(optParam, 'xLimMin', undefined)
     // let xLimMax = get(optParam, 'xLimMax', undefined)
-    let useXYLabelEng = get(optParam, 'useXYLabelEng', true)
-    let useYLabel = get(optParam, 'useYLabel', true)
-    let yLabelCht = get(optParam, 'yLabelCht', '深度') //海床下深度
-    let yLabelEng = get(optParam, 'yLabelEng', 'Depth') //Depth below seabed
-    let yLabelTextSizeCht = get(optParam, 'yLabelTextSizeCht', 12)
-    let yLabelTextSizeEng = get(optParam, 'yLabelTextSizeEng', 10)
-    let yUnit = get(optParam, 'yUnit', 'm')
-    let yDig = get(optParam, 'yDig', undefined)
-    let yLimMin = get(optParam, 'yLimMin', undefined)
-    let yLimMax = get(optParam, 'yLimMax', undefined)
+    let useXYLabelEng = ro('useXYLabelEng', true, isbol)
+    let useYLabel = ro('useYLabel', true, isbol)
+    let yLabelCht = ro('yLabelCht', '深度', isstr) //海床下深度, 空字串即不顯示
+    let yLabelEng = ro('yLabelEng', 'Depth', isstr) //Depth below seabed, 空字串即不顯示
+    let yLabelTextSizeCht = ro.num('yLabelTextSizeCht', 12)
+    let yLabelTextSizeEng = ro.num('yLabelTextSizeEng', 10)
+    let yUnit = ro('yUnit', 'm', isstr)
+    let yDig = ro.num('yDig', undefined)
+    let yLimMin = ro.num('yLimMin', undefined)
+    let yLimMax = ro.num('yLimMax', undefined)
 
     //groupName
     // let groupName = fmtText(groupNameCht)
@@ -612,14 +628,17 @@ async function getCptDepthHcOpt(dataCPT, retKind = '', optParam = {}) {
 
     async function core(ltdt, key, optExt = {}) {
 
-        //optExt
-        let xLabelPre = get(optExt, 'xLabelPre', '')
-        let xLabelCht = get(optExt, 'xLabelCht', '')
-        let xLabelEng = get(optExt, 'xLabelEng', undefined)
-        let xLabelTextSizePre = get(optExt, 'xLabelTextSizePre', 14)
-        let xLabelTextSizeCht = get(optExt, 'xLabelTextSizeCht', 12)
-        let xLabelTextSizeEng = get(optExt, 'xLabelTextSizeEng', 10)
-        let xUnit = get(optExt, 'xUnit', undefined)
+        //optExt, 由本函數組裝之內部設定; 先鋪預設值再展開, 使解構只讀自有屬性
+        let { xLabelPre, xLabelCht, xLabelEng, xLabelTextSizePre, xLabelTextSizeCht, xLabelTextSizeEng, xUnit } = {
+            xLabelPre: '',
+            xLabelCht: '',
+            xLabelEng: undefined,
+            xLabelTextSizePre: 14,
+            xLabelTextSizeCht: 12,
+            xLabelTextSizeEng: 10,
+            xUnit: undefined,
+            ...optExt,
+        }
 
         //useXLabelChtAndEng
         if (!useXLabelChtAndEng) {
@@ -655,7 +674,7 @@ async function getCptDepthHcOpt(dataCPT, retKind = '', optParam = {}) {
         }]
 
         //getOption
-        let opt = getOption({ ...optParam, ...optExt, dataPoints, xLabel, yUnit, yDig, yLimMin, yLimMax })
+        let opt = getOption({ ...optBase, ...optExt, dataPoints, xLabel, yUnit, yDig, yLimMin, yLimMax })
 
         return opt
     }

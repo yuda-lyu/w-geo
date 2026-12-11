@@ -5,6 +5,8 @@ import size from 'lodash-es/size.js'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import { readWaterLevels } from './lib/_num.mjs'
 import cnst from './cnst.mjs'
 import calcDepthStartEndByDepth from './calcDepthStartEndByDepth.mjs'
 import calcVerticalStress from './calcVerticalStress.mjs'
@@ -12,49 +14,26 @@ import calcVerticalStress from './calcVerticalStress.mjs'
 
 function buildSvsAndSvps(ltdt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo buildSvsAndSvps', opt)
+
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //keyRd
-    let keyRd = get(opt, 'keyRd')
-    if (!isestr(keyRd)) {
-        keyRd = 'rd'
-    }
+    let keyRd = ro('keyRd', 'rd', isestr)
 
     //keyRsat
-    let keyRsat = get(opt, 'keyRsat')
-    if (!isestr(keyRsat)) {
-        keyRsat = 'rsat'
-    }
+    let keyRsat = ro('keyRsat', 'rsat', isestr)
 
-    //waterLevelUsual
-    let waterLevelUsual = get(opt, 'waterLevelUsual')
-    if (!isnum(waterLevelUsual)) {
-        waterLevelUsual = 0
-    }
-    waterLevelUsual = cdbl(waterLevelUsual)
-
-    //waterLevelDesign
-    let waterLevelDesign = get(opt, 'waterLevelDesign')
-    if (!isnum(waterLevelDesign)) {
-        waterLevelDesign = 0
-    }
-    waterLevelDesign = cdbl(waterLevelDesign)
+    //waterLevelUsual, waterLevelDesign
+    let { waterLevelUsual, waterLevelDesign } = readWaterLevels(ro)
 
     //取可計算垂直與有效垂直應力參數
     let rs = []

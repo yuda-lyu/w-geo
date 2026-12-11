@@ -4,6 +4,8 @@ import cloneDeep from 'lodash-es/cloneDeep.js'
 import isnum from 'wsemi/src/isnum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import { readUnitSvSvp } from './lib/_num.mjs'
 import cnst from './cnst.mjs'
 
 
@@ -13,8 +15,11 @@ let Pa = cnst.Pa
 
 function calcCptVelocityShear(ltdt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo calcCptVelocityShear', opt)
+
     //method
-    let method = get(opt, 'method', '')
+    let method = ro('method', '', isestr)
     if (
 
         method !== 'Baldi(1989) for sand' &&
@@ -37,43 +42,19 @@ function calcCptVelocityShear(ltdt, opt = {}) {
         method = 'Hegazy and Mayne(1995) for all'
     }
 
-    //unitSvSvp
-    let unitSvSvp = get(opt, 'unitSvSvp')
-    if (unitSvSvp !== 'kPa' && unitSvSvp !== 'MPa') {
-        throw new Error(`opt.unitSvSvp[${unitSvSvp}] need kPa or MPa`)
-    }
+    //unitSvSvp, 僅檢核, 本函數不依單位換算
+    readUnitSvSvp(ro, { required: true })
 
-    //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
-
-    //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
-
-    //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    //keyDepth, keyDepthStart, keyDepthEnd, 讀而未用(舊版同), 僅供opt.debug提示
+    ro('keyDepth', 'depth', isestr)
+    ro('keyDepthStart', 'depthStart', isestr)
+    ro('keyDepthEnd', 'depthEnd', isestr)
 
     //sepIc
-    let sepIc = get(opt, 'sepIc')
-    if (!isnum(sepIc)) {
-        sepIc = 2.6
-    }
-    sepIc = cdbl(sepIc)
+    let sepIc = ro.num('sepIc', 2.6)
 
     //sepIcn
-    let sepIcn = get(opt, 'sepIcn')
-    if (!isnum(sepIcn)) {
-        sepIcn = 2.6
-    }
-    sepIcn = cdbl(sepIcn)
+    let sepIcn = ro.num('sepIcn', 2.6)
 
     //cloneDeep
     ltdt = cloneDeep(ltdt)

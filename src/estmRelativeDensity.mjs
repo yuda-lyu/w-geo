@@ -1,17 +1,17 @@
-import get from 'lodash-es/get.js'
 import isnum from 'wsemi/src/isnum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 
 function estmRelativeDensity(rd, rdMin, rdMax, opt = {}) {
     //rd, 乾單位重(kN/m3)
 
+    //ro
+    let ro = getOptReader('w-geo estmRelativeDensity', opt)
+
     //checkLimit
-    let checkLimit = get(opt, 'checkLimit')
-    if (!isbol(checkLimit)) {
-        checkLimit = true
-    }
+    let checkLimit = ro('checkLimit', true, isbol)
 
     //check rd
     if (!isnum(rd)) {

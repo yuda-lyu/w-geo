@@ -10,6 +10,7 @@
 | R-LIQ-CLONE-01 | 液化分析內部函數之複製與共用計算:公開入口複製一次、內部不重複複製、較快之複製須與 `cloneDeep` 同結果、與 PGA 無關之前段於多 PGA 間只算一次;輸出須與 1.2.49 逐字相同(2026-11-28,Gitea #232) | 本檔 |
 | R-INTERP1-DUPX-01 | 交給 wsemi `interp1` 之資料不得含相鄰重複 x;重複 x 沿用舊版之取值(2026-12-08,排程第 1009 項之下游) | 本檔 |
 | R-OPT-KEY-01 | 給了 opt 之鍵名或選項即須生效:讀欄位用鍵名變數、往深度工具函數轉傳鍵名、傳給被呼叫函數之選項名須存在(2026-12-11,排程第 1070 項) | 本檔 |
+| R-OPT-READ-01 | 使用者之 opt 一律以 wsemi `getOptReader` 讀取:只讀自有屬性、每鍵一次、無效取預設(K3),決定資料口徑之鍵無效即拋(2026-12-11,排程第 1070 項 b 輪批 1) | 本檔 |
 | R-SMOOTH-WIN-01 | `smoothDepthByKey` 窗形之優先序(點數窗 > 深度窗 > 預設點數窗 5)與不改呼叫端物件(2026-12-11,排程第 1070 項) | 本檔 |
 | R-INPUT-CLEAR-01 | 參數檢測與自動清除:必要參數無效即拒絕且訊息固定不含值、標記先去頭尾空白再比對、訊息寫「自動清除」者確實清為 `null`(2026-12-11,排程第 1070 項) | 本檔 |
 
@@ -98,6 +99,7 @@
 - 凍結值測試:`test/unit-liquefactionFrozen.test.mjs`(期望值 `test/unit-liquefactionFrozen.json`,以 1.2.49 之 `src` 對 `test/tools/liqGen.mjs` 之合成輸入計算後凍結,比對「呼叫後之輸入＋輸出」之型別化序列化、拋錯與 console 輸出).執行:`npx mocha --no-parallel test/unit-liquefactionFrozen.test.mjs --timeout 180000`(以 `quiet-run --lock` 包).改 `liqGen.mjs` 之產生邏輯即須以 1.2.49 之 `src` 重產(`node test/tools/liqFrozenMake.mjs <1.2.49之根>`),不可以改後之程式碼重產.
 - 新舊對拍:`git archive <基準commit> src | tar -x -C ./tmp/ref`,再 `node test/tools/liqDuel.mjs ./tmp/ref . critical,spt,calcSpt,calcCpt,extractErr,vstress 500`,末行須為 `DUEL PASS`.
 - 使用端之實際呼叫參數夾具(Gitea #232,含使用端之鑽孔試驗數據)由主控保管,不入本庫.
+- 裁示之行為改變(第 b 輪批 1,R-OPT-READ-01)使部分案與 1.2.49 不同:拋錯前不再印 `PGA`、`Mw` 輸入值;`unitSvSvp` 無效於入口拋錯;`pgaMax`、`pgaSlice` 非正取預設.凍結 json 不重產,`unit-liquefactionFrozen.test.mjs` 逐案列明例外(E1～E3)與其期望.以 `a7ee66d` 為對拍基準時,`critical`、`spt` 兩組因此不同;批 1 提交後以其 commit 為基準.
 
 ## R-INTERP1-DUPX-01 交給 wsemi `interp1` 之資料不得含相鄰重複 x,重複 x 沿用舊版之取值
 
@@ -137,7 +139,7 @@
 
 1. 讀資料列之欄位一律用 opt 解析後之鍵名變數(`v[keyDepth]`、`get(dt, keyGSP)`),不寫死預設欄名.
 2. 呼叫本套件之深度工具函數(`calcDepthStartEndByDepth`、`calcDepthMax`、`calcDepthMin`、`calcDepthMaxMin`)時,轉傳 `keyDepth`、`keyDepthStart`、`keyDepthEnd`(或整個 `opt`).
-3. 傳給被呼叫函數之選項名須存在於被呼叫函數(以 Grep 被呼叫函數之 `get(opt, '<名>')` 核對);不存在之選項名會被靜默忽略.
+3. 傳給被呼叫函數之選項名須存在於被呼叫函數(以 Grep 被呼叫函數之 `ro('<名>'`、`ro.num('<名>'`、`ro.int('<名>'` 核對);不存在之選項名會被靜默忽略.
 4. 測試以「給自訂鍵名之結果與預設鍵名相同」為 oracle,另以同列放置預設欄名之誘餌值(與自訂欄不同),證明讀的是自訂欄.
 
 ### 盤點指令與站點全集(2026-12-11)
@@ -152,11 +154,41 @@
 | `calcDepthStartEndByGroup.mjs` `calcDepthStartEndByDepth` | 已轉傳(三鍵名與 `depthEndMax`) |
 | `calcDepthMaxMin.mjs` `calcDepthMax`、`calcDepthMin` | 已轉傳(整個 `opt`) |
 | `dtIntrpPsdBySize.mjs` 讀 `GSP` | **本輪補套**(`get(dt, keyGSP, '')`) |
-| `dtIntrpPsdContentIso.mjs:77-80`、`dtIntrpPsdContentUscs.mjs:110-114` `find(psds, { size: … })` | **已知缺口**(本輪範圍外,未修):寫死 `size`,給 `opt.keySize` 時找不到粒徑;已記 `sgud/state/state.md` |
+| `dtIntrpPsdContentIso.mjs`、`dtIntrpPsdContentUscs.mjs` `find(psds, …)` 與取 fraction | 已套(第 b 輪批 1):以 `[keySize]`、`[keyFraction]` 讀 |
 
 ### 測試對應
 
 `test/unit-optApplied.test.mjs` 之 `D-GE02`(7 案)、`D-GE03`(4 案)、`D-GE04`(5 案)、`D-GE17`(3 案,經具名匯出 `buildIntrpSvSvp`).單跑:`npx mocha --no-parallel test/unit-optApplied.test.mjs --timeout 180000`(以 `quiet-run --lock` 包).
+
+## R-OPT-READ-01 使用者之 opt 之讀取與無效值處置
+
+**背景**:舊碼以 lodash `get` 讀 opt,會讀到原型鏈之繼承鍵;數值鍵以 `isnum` 把關,收 `'0x10'`、`'Infinity'`;`unitSvSvp` 給 `'xx'` 時 SPT 液化不拋錯而各列無安全係數.主控裁示(第 b 輪):訊息只改非液化函數(B 乙);`unitSvSvp` 各函數族保留「未給」語意、給了而無效一律拋(D 乙);`ratio`、`rsatIni` 無效取預設(裁 6 甲).
+
+### 規則
+
+1. 使用者傳入之 opt 一律以 `getOptReader`(變數名 `ro`)讀取,不用 lodash `get`、解構或點號.
+2. `ro(key, def, check, desc)` **必帶 check**(不給 check 一律回 def,等於該鍵永遠失效).數值鍵 `ro.num`(`isenum`,`'0x10'`、`Infinity` 無效),整數鍵 `ro.int`(`iseint`);字串、函數、布林、列舉、陣列各給對應之 check(陣列連元素一起判).
+3. 決定資料口徑之鍵(`unitSvSvp`)經 `src/lib/_num.mjs` 之 `readUnitSvSvp(ro, { required })`(`ro.strict`);CPT 與垂直應力 `required: true`,SPT 液化 `required: false`(取 `'kPa'`).
+4. 同一讀取器同一鍵只讀一次;無效時另取預設之鍵須沿用同一取值者(如 `rsatIni`)於入口讀一次再傳入,不在下層重讀.迭代(`calcCptUnitWeight`)與逐列(`calcCpt`)之處各自建讀取器重讀,同舊版.
+5. 向下展開整份 opt 時,只在 `ro.opt === 'object'` 時展開(`{ ...(ro.opt === 'object' ? opt : {}), … }`),否則非一般物件之鍵經展開復活.
+6. 套件內部建構之 cfg 若以解構讀且鍵可能缺,先鋪預設(`{ …預設, ...cfg }`),使解構只讀自有屬性.
+
+### 盤點指令與站點全集(2026-12-11)
+
+- `Grep "get\((opt|optParam|optExt|cfg)\b" src`:扣除 `//` 註解行,只剩 `calcLiquefaction.mjs`(批 3)與 `lib/_interp1DupX.mjs`(刻意不套).
+- `Grep "\bro\(\s*'\w+'\s*(,\s*[^,]+)?\)\s*(//.*)?$" src`:0 命中(規則 2).
+
+| 站點 | 判準 |
+| --- | --- |
+| `src` 內讀使用者 opt 之公開函數(除下列各列) | 已套(接線案見測試對應) |
+| `calcLiquefaction.mjs` 之 opt 讀取(`unitSvSvp`、`methods`、`waterLevel*`、`Mw`、`PGA`、`vibrationType`、`coe_a`) | 刻意不套(熱路徑,批 3:須效能量測與對拍) |
+| `calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga` 之 `PGA`、`Mw`、`waterLevel*` 值之判定 | 刻意不套(以 `ro.read` 取原值、判定式不變,批 3) |
+| `lib/_interp1DupX.mjs` 之 `get(opt, …)` | 刻意不套(R-INTERP1-DUPX-01;opt 由套件內部建構) |
+| `complementDepthData` 之 `getSuitable*`、`calcLayersByCompress` 之 `mergeThinLayers`、`calcCpt` 之 `calcRobQtnAndIcn` 之 `cfg` | 刻意不套(內部 cfg,非使用者 opt;缺鍵者已鋪預設,規則 6) |
+
+### 測試對應
+
+`test/unit-optReader.test.mjs`(646 案:各函數接線案,以污染 `Object.prototype` 之繼承鍵驗不讀原型鏈;無效值取預設;「未給」等於明給預設;`unitSvSvp` 嚴格且先於 `PGA`/`Mw` 檢查;不回顯;警告標籤與邊界;`keySize`/`keyFraction`).單跑:`npx mocha --no-parallel test/unit-optReader.test.mjs --timeout 180000`(以 `quiet-run --lock` 包).
 
 ## R-SMOOTH-WIN-01 `smoothDepthByKey` 窗形之優先序與不改呼叫端物件
 

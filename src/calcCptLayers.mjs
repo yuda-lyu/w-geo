@@ -11,6 +11,7 @@ import isearr from 'wsemi/src/isearr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import cint from 'wsemi/src/cint.mjs'
 import haskey from 'wsemi/src/haskey.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { getIcInfor } from './_cpt.mjs'
 import { getSoilGroupByKV, getSoilGroupsIc, getSoilGroupsIcn, getSoilGroupsT4, getSoilGroupsT6, getSoilGroupsT9 } from './_soilGroup.mjs'
 import { simplifyRobertson1986, simplifyRobertson1990, simplifyRobertson2009, simplifyRamsey } from './calcCptClassify.mjs'
@@ -38,50 +39,32 @@ function genLayer(ltdt, opt = {}) {
         return []
     }
 
+    //ro
+    let ro = getOptReader('w-geo genLayer', opt)
+
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
-    //depthStartMin
-    let depthStartMin = get(opt, 'depthStartMin')
-    if (isnum(depthStartMin)) {
-        depthStartMin = cdbl(depthStartMin)
-    }
+    //depthStartMin, 無效視為未給
+    let depthStartMin = ro.num('depthStartMin', null)
 
-    //depthEndMax
-    let depthEndMax = get(opt, 'depthEndMax')
-    if (isnum(depthEndMax)) {
-        depthEndMax = cdbl(depthEndMax)
-    }
+    //depthEndMax, 無效視為未給
+    let depthEndMax = ro.num('depthEndMax', null, { use: 'nonnegative' })
 
     //keyType
-    let keyType = get(opt, 'keyType')
-    if (!isestr(keyType)) {
-        keyType = 'type'
-    }
+    let keyType = ro('keyType', 'type', isestr)
 
     //getType
-    let getType = get(opt, 'getType', null)
+    let getType = ro('getType', null, isfun)
 
     //keyInd
-    let keyInd = get(opt, 'keyInd')
-    if (!isestr(keyInd)) {
-        keyInd = 'ind'
-    }
+    let keyInd = ro('keyInd', 'ind', isestr)
 
     //calcDepthStartEndByDepth
     ltdt = calcDepthStartEndByDepth(ltdt, opt)
@@ -152,6 +135,10 @@ function genLayer(ltdt, opt = {}) {
 
 function calcCptLayer(ltdt, method, opt = {}) {
 
+    //ro, opt非一般物件時不得因展開而使其鍵生效
+    let ro = getOptReader('w-geo calcCptLayer', opt)
+    let optBase = ro.opt === 'object' ? opt : {}
+
     //gfIc
     let gfIc = (key) => {
 
@@ -165,7 +152,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //optGenLayer
         let optGenLayer = {
-            ...opt,
+            ...optBase,
             getType: (dt, kdt) => {
                 let Ic = get(dt, key, '')
                 let type = ''
@@ -208,7 +195,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //optGenLayer
         let optGenLayer = {
-            ...opt,
+            ...optBase,
             getType: (dt, kdt) => {
                 // console.log(dt, kdt)
 
@@ -264,7 +251,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //optGenLayer
         let optGenLayer = {
-            ...opt,
+            ...optBase,
             getType: (dt, kdt) => {
                 // console.log(dt, kdt)
 
@@ -320,7 +307,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //optGenLayer
         let optGenLayer = {
-            ...opt,
+            ...optBase,
             getType: (dt, kdt) => {
                 // console.log(dt, kdt)
 
@@ -376,7 +363,7 @@ function calcCptLayer(ltdt, method, opt = {}) {
 
         //optGenLayer
         let optGenLayer = {
-            ...opt,
+            ...optBase,
             getType: (dt, kdt) => {
                 // console.log(dt, kdt)
 

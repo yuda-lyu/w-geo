@@ -7,47 +7,33 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import buildInterpFun from './buildInterpFun.mjs'
 import dtEstmRelativeDensity from './dtEstmRelativeDensity.mjs'
 
 
 function calcEstmRelativeDensity(ltdt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo calcEstmRelativeDensity', opt)
+
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //keyRd
-    let keyRd = get(opt, 'keyRd')
-    if (!isestr(keyRd)) {
-        keyRd = 'rd'
-    }
+    let keyRd = ro('keyRd', 'rd', isestr)
 
     //keyRdMin
-    let keyRdMin = get(opt, 'keyRdMin')
-    if (!isestr(keyRdMin)) {
-        keyRdMin = 'rdMin'
-    }
+    let keyRdMin = ro('keyRdMin', 'rdMin', isestr)
 
     //keyRdMax
-    let keyRdMax = get(opt, 'keyRdMax')
-    if (!isestr(keyRdMax)) {
-        keyRdMax = 'rdMax'
-    }
+    let keyRdMax = ro('keyRdMax', 'rdMax', isestr)
 
     //keyDr
-    let keyDr = get(opt, 'keyDr')
-    if (!isestr(keyDr)) {
-        keyDr = 'Dr'
-    }
+    let keyDr = ro('keyDr', 'Dr', isestr)
 
-    //checkLimit
-    let checkLimit = get(opt, 'checkLimit')
-    if (!isbol(checkLimit)) {
-        checkLimit = true
-    }
+    //checkLimit, 讀而未用(舊版同), 僅供opt.debug提示
+    ro('checkLimit', true, isbol)
 
     //interpRd
     let interpRd = null

@@ -6,23 +6,21 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import buildInterpFun from './buildInterpFun.mjs'
 import dtRelaPlasticity from './dtRelaPlasticity.mjs'
 
 
 function calcRelaPlasticity(ltdt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo calcRelaPlasticity', opt)
+
     //keyDepth
-    let keyDepth = get(opt, 'keyDepth')
-    if (!isestr(keyDepth)) {
-        keyDepth = 'depth'
-    }
+    let keyDepth = ro('keyDepth', 'depth', isestr)
 
     //keyWc
-    let keyWc = get(opt, 'keyWc')
-    if (!isestr(keyWc)) {
-        keyWc = 'WC'
-    }
+    let keyWc = ro('keyWc', 'WC', isestr)
 
     //interpWc, 有些阿太堡沒給含水量, 用內插補可再多計算LI,CI
     let interpWc = null

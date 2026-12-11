@@ -6,40 +6,29 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import dtIntrpPsdBySize from './dtIntrpPsdBySize.mjs'
 
 
 function dtIntrpPsdContentUscs(dt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo dtIntrpPsdContentUscs', opt)
+
     //keyGSD
-    let keyGSD = get(opt, 'keyGSD', '')
-    if (!isestr(keyGSD)) {
-        keyGSD = 'GSD'
-    }
+    let keyGSD = ro('keyGSD', 'GSD', isestr)
 
     //keyGSP
-    let keyGSP = get(opt, 'keyGSP', '')
-    if (!isestr(keyGSP)) {
-        keyGSP = 'GSP'
-    }
+    let keyGSP = ro('keyGSP', 'GSP', isestr)
 
     //keySize
-    let keySize = get(opt, 'keySize', '')
-    if (!isestr(keySize)) {
-        keySize = 'size'
-    }
+    let keySize = ro('keySize', 'size', isestr)
 
     //keyFraction
-    let keyFraction = get(opt, 'keyFraction', '')
-    if (!isestr(keyFraction)) {
-        keyFraction = 'fraction'
-    }
+    let keyFraction = ro('keyFraction', 'fraction', isestr)
 
     //useShowLog
-    let useShowLog = get(opt, 'useShowLog')
-    if (!isbol(useShowLog)) {
-        useShowLog = true
-    }
+    let useShowLog = ro('useShowLog', true, isbol)
 
     //dtIntrpPsdBySize
     let psizes = [
@@ -107,17 +96,17 @@ function dtIntrpPsdContentUscs(dt, opt = {}) {
     //   [ '0分', 0, 0 ],        [ '0分', 0, 0 ]
     // ]
 
-    let p4_75 = find(psds, { size: 4.75 }) //#4
+    let p4_75 = find(psds, { [keySize]: 4.75 }) //#4
     // let p2 = find(psds, { size: 2 }) //#10
     // let p0_425 = find(psds, { size: 0.425 }) //#40
-    let p0_075 = find(psds, { size: 0.075 }) //#200
-    let p0_005 = find(psds, { size: 0.005 }) //比重計分析的0.005(mm)通過百分比
+    let p0_075 = find(psds, { [keySize]: 0.075 }) //#200
+    let p0_005 = find(psds, { [keySize]: 0.005 }) //比重計分析的0.005(mm)通過百分比
 
-    let f4_75 = get(p4_75, 'fraction')
+    let f4_75 = get(p4_75, [keyFraction])
     // let f2 = get(p2, 'fraction')
     // let f0_425 = get(p0_425, 'fraction')
-    let f0_075 = get(p0_075, 'fraction')
-    let f0_005 = get(p0_005, 'fraction')
+    let f0_075 = get(p0_075, [keyFraction])
+    let f0_005 = get(p0_005, [keyFraction])
 
     //check
     if (!isnum(f4_75)) {

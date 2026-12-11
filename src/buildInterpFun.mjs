@@ -5,6 +5,7 @@ import sortBy from 'lodash-es/sortBy.js'
 import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { calcDepthMax } from './calcDepthMaxMin.mjs'
 import interp1DupX from './lib/_interp1DupX.mjs'
 
@@ -21,23 +22,17 @@ function buildInterpFun(ltdt, keyDepth, keyTarget, opt = {}) {
         throw new Error('invalid keyTarget')
     }
 
+    //ro
+    let ro = getOptReader('w-geo buildInterpFun', opt)
+
     //keyDepthStart
-    let keyDepthStart = get(opt, 'keyDepthStart')
-    if (!isestr(keyDepthStart)) {
-        keyDepthStart = 'depthStart'
-    }
+    let keyDepthStart = ro('keyDepthStart', 'depthStart', isestr)
 
     //keyDepthEnd
-    let keyDepthEnd = get(opt, 'keyDepthEnd')
-    if (!isestr(keyDepthEnd)) {
-        keyDepthEnd = 'depthEnd'
-    }
+    let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
     //mode
-    let mode = get(opt, 'mode')
-    if (!isestr(mode)) {
-        mode = 'stairs' //每點為bar中心點向上下擴散
-    }
+    let mode = ro('mode', 'stairs', isestr) //每點為bar中心點向上下擴散
 
     //ps, 提取數據
     let ps = []

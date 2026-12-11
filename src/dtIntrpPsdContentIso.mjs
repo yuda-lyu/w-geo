@@ -6,40 +6,29 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import dtIntrpPsdBySize from './dtIntrpPsdBySize.mjs'
 
 
 function dtIntrpPsdContentIso(dt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo dtIntrpPsdContentIso', opt)
+
     //keyGSD
-    let keyGSD = get(opt, 'keyGSD', '')
-    if (!isestr(keyGSD)) {
-        keyGSD = 'GSD'
-    }
+    let keyGSD = ro('keyGSD', 'GSD', isestr)
 
     //keyGSP
-    let keyGSP = get(opt, 'keyGSP', '')
-    if (!isestr(keyGSP)) {
-        keyGSP = 'GSP'
-    }
+    let keyGSP = ro('keyGSP', 'GSP', isestr)
 
     //keySize
-    let keySize = get(opt, 'keySize', '')
-    if (!isestr(keySize)) {
-        keySize = 'size'
-    }
+    let keySize = ro('keySize', 'size', isestr)
 
     //keyFraction
-    let keyFraction = get(opt, 'keyFraction', '')
-    if (!isestr(keyFraction)) {
-        keyFraction = 'fraction'
-    }
+    let keyFraction = ro('keyFraction', 'fraction', isestr)
 
     //useShowLog
-    let useShowLog = get(opt, 'useShowLog')
-    if (!isbol(useShowLog)) {
-        useShowLog = true
-    }
+    let useShowLog = ro('useShowLog', true, isbol)
 
     //dtIntrpPsdBySize
     let psizes = [
@@ -74,14 +63,14 @@ function dtIntrpPsdContentIso(dt, opt = {}) {
     //2->0.063: 砂
     //0.063->0.02: 粉土
     //0.02->0: 黏土
-    let p2 = find(psds, { size: 2 })
-    let p0063 = find(psds, { size: 0.063 })
+    let p2 = find(psds, { [keySize]: 2 })
+    let p0063 = find(psds, { [keySize]: 0.063 })
     // let p0005 = find(psds, { size: 0.005 })
-    let p0002 = find(psds, { size: 0.002 })
-    let f2 = get(p2, 'fraction')
-    let f0063 = get(p0063, 'fraction')
+    let p0002 = find(psds, { [keySize]: 0.002 })
+    let f2 = get(p2, [keyFraction])
+    let f0063 = get(p0063, [keyFraction])
     // let f0005 = get(p0005, 'fraction')
-    let f0002 = get(p0002, 'fraction')
+    let f0002 = get(p0002, [keyFraction])
     // console.log('p2', p2, 'p0063', p0063, 'p0002', p0002)
     // console.log('f2', f2, 'f0063', f0063, 'f0002', f0002)
 

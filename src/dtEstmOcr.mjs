@@ -2,16 +2,17 @@ import get from 'lodash-es/get.js'
 import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import estmOcr from './estmOcr.mjs'
 
 
 function dtEstmOcr(dt, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo dtEstmOcr', opt)
+
     //keyCompressiveStrength
-    let keyCompressiveStrength = get(opt, 'keyCompressiveStrength')
-    if (!isestr(keyCompressiveStrength)) {
-        keyCompressiveStrength = 'compressiveStrength'
-    }
+    let keyCompressiveStrength = ro('keyCompressiveStrength', 'compressiveStrength', isestr)
 
     // //keySvp, svp的key不提供修改
     // let keySvp = get(opt, 'keySvp')
@@ -20,16 +21,10 @@ function dtEstmOcr(dt, opt = {}) {
     // }
 
     //keyOcr
-    let keyOcr = get(opt, 'keyOcr')
-    if (!isestr(keyOcr)) {
-        keyOcr = 'ocr'
-    }
+    let keyOcr = ro('keyOcr', 'ocr', isestr)
 
     //useShowLog
-    let useShowLog = get(opt, 'useShowLog')
-    if (!isbol(useShowLog)) {
-        useShowLog = true
-    }
+    let useShowLog = ro('useShowLog', true, isbol)
 
     //compressiveStrength, svp
     let compressiveStrength = get(dt, keyCompressiveStrength, null)

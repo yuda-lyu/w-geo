@@ -7,6 +7,7 @@ import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import intrpPsdBySize from './intrpPsdBySize.mjs'
 
 
@@ -24,35 +25,23 @@ let partseStrArray = (c) => {
 
 function dtIntrpPsdBySize(dt, psizes, opt = {}) {
 
+    //ro
+    let ro = getOptReader('w-geo dtIntrpPsdBySize', opt)
+
     //keyGSD
-    let keyGSD = get(opt, 'keyGSD', '')
-    if (!isestr(keyGSD)) {
-        keyGSD = 'GSD'
-    }
+    let keyGSD = ro('keyGSD', 'GSD', isestr)
 
     //keyGSP
-    let keyGSP = get(opt, 'keyGSP', '')
-    if (!isestr(keyGSP)) {
-        keyGSP = 'GSP'
-    }
+    let keyGSP = ro('keyGSP', 'GSP', isestr)
 
     //keySize
-    let keySize = get(opt, 'keySize', '')
-    if (!isestr(keySize)) {
-        keySize = 'size'
-    }
+    let keySize = ro('keySize', 'size', isestr)
 
     //keyFraction
-    let keyFraction = get(opt, 'keyFraction', '')
-    if (!isestr(keyFraction)) {
-        keyFraction = 'fraction'
-    }
+    let keyFraction = ro('keyFraction', 'fraction', isestr)
 
     //useShowLog
-    let useShowLog = get(opt, 'useShowLog')
-    if (!isbol(useShowLog)) {
-        useShowLog = true
-    }
+    let useShowLog = ro('useShowLog', true, isbol)
 
     //GSD
     let GSD = get(dt, keyGSD, '')

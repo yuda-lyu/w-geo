@@ -7721,17 +7721,13 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         let r = null
 
         //使用最上層數據
-        let r_row0 = null
         if (!isnum(r)) {
             r = get(rows, '0.Mw', '')
-            r_row0 = r
         }
 
         //使用opt數據
-        let r_opt = null
         if (!isnum(r)) {
             r = get(opt, 'Mw', '')
-            r_opt = r
         }
 
         //cdbl
@@ -7746,8 +7742,6 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
         //check
         if (r <= 0) {
-            console.log(`rows[0].Mw`, r_row0)
-            console.log(`opt.Mw`, r_opt)
             throw new Error(`Mw[${r}]<=0`)
         }
 
@@ -7759,17 +7753,13 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         let r = null
 
         //使用最上層數據
-        let r_row0 = null
         if (!isnum(r)) {
             r = get(rows, '0.PGA', '')
-            r_row0 = r
         }
 
         //使用opt數據
-        let r_opt = null
         if (!isnum(r)) {
             r = get(opt, 'PGA', '')
-            r_opt = r
         }
 
         //cdbl
@@ -7784,8 +7774,6 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
         //check
         if (r < 0) {
-            console.log(`rows[0].PGA`, r_row0)
-            console.log(`opt.PGA`, r_opt)
             throw new Error(`PGA[${r}]<0`)
         }
 

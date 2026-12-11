@@ -1,4 +1,3 @@
-import get from 'lodash-es/get.js'
 import join from 'lodash-es/join.js'
 import values from 'lodash-es/values.js'
 import isNumber from 'lodash-es/isNumber.js'
@@ -6,6 +5,7 @@ import isnum from 'wsemi/src/isnum.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import cnst from './cnst.mjs'
 
 
@@ -262,11 +262,11 @@ function get_GS_from_rsat_e(rsat, e) {
 function relaPorous(rd, rsat, GS, e, opt = {}) {
     let kpErr = {} //非中斷報錯訊息
 
+    //ro
+    let ro = getOptReader('w-geo relaPorous', opt)
+
     //returnFuncs
-    let returnFuncs = get(opt, 'returnFuncs')
-    if (!isbol(returnFuncs)) {
-        returnFuncs = false
-    }
+    let returnFuncs = ro('returnFuncs', false, isbol)
 
     //rd, 乾單位重(kN/m3), <=0者清除(視為未給, 不參與反算), 訊息不帶值; 介於0與水單位重之間者保留並提示
     if (isnum(rd)) {
