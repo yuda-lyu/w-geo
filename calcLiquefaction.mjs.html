@@ -72,6 +72,8 @@ import isfun from 'wsemi/src/isfun.mjs'
 import interp1 from 'wsemi/src/interp1.mjs'
 import interp1DupX from './lib/_interp1DupX.mjs'
 import dtmapping from 'wsemi/src/dtmapping.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import { isFinNum, toFinNum } from './lib/_num.mjs'
 import cnst from './cnst.mjs'
 import { intrpDefPp } from './intrpDefParam.mjs'
 import checkDepthStartEnd from './checkDepthStartEnd.mjs'
@@ -1009,14 +1011,14 @@ function sptSeed({ noLiqueMode = 'new', waterLevelDesign, soilClassification, de
     while (true) {
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -1035,14 +1037,14 @@ function sptSeed({ noLiqueMode = 'new', waterLevelDesign, soilClassification, de
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -1081,14 +1083,14 @@ function sptSeed({ noLiqueMode = 'new', waterLevelDesign, soilClassification, de
         }
 
         //check N60
-        if (!isnum(N60)) {
+        if (!isFinNum(N60)) {
             err.push(`N60${brk(N60)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            N60 = cdbl(N60)
+            N60 = Number(N60)
 
             //check
             if (N60 &lt; 0) {
@@ -1106,14 +1108,14 @@ function sptSeed({ noLiqueMode = 'new', waterLevelDesign, soilClassification, de
         }
 
         //check FC
-        if (!isnum(FC)) {
+        if (!isFinNum(FC)) {
             err.push(`FC${brk(FC)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            FC = cdbl(FC)
+            FC = Number(FC)
 
             //check
             if (FC &lt; 0) {
@@ -1124,14 +1126,14 @@ function sptSeed({ noLiqueMode = 'new', waterLevelDesign, soilClassification, de
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -1142,14 +1144,14 @@ function sptSeed({ noLiqueMode = 'new', waterLevelDesign, soilClassification, de
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -1160,14 +1162,14 @@ function sptSeed({ noLiqueMode = 'new', waterLevelDesign, soilClassification, de
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -1178,14 +1180,14 @@ function sptSeed({ noLiqueMode = 'new', waterLevelDesign, soilClassification, de
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -1196,14 +1198,14 @@ function sptSeed({ noLiqueMode = 'new', waterLevelDesign, soilClassification, de
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -1577,14 +1579,14 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         }
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -1603,14 +1605,14 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -1649,14 +1651,14 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         }
 
         //check N60
-        if (!isnum(N60)) {
+        if (!isFinNum(N60)) {
             err.push(`N60${brk(N60)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            N60 = cdbl(N60)
+            N60 = Number(N60)
 
             //check
             if (N60 &lt; 0) {
@@ -1679,11 +1681,11 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         }
 
         //非液化: 新規範「第十一章_耐震設計規範之土壤液化修訂條文」中訂立PI值>7為非液化 2021/02/04
-        if (!isnum(PI)) {
+        if (!isFinNum(PI)) {
             err.push(`PI${brk(PI)}非數字與非NP，強制略過部份非液化條件檢核`) //經與所方的討論，傾向不管排除條件，能算的都算還是照算，不然孔數會不符合密度需求 2021/05/21
         }
         else {
-            if (cdbl(PI) > 7) { //PI單位(%)
+            if (Number(PI) > 7) { //PI單位(%)
                 stateFS.push(`PI${brk(PI)}>7`)
                 noLique = true
                 FS = mergeFS(FS, limFSNoliqForSpec)
@@ -1691,14 +1693,14 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         }
 
         //check FC
-        if (!isnum(FC)) {
+        if (!isFinNum(FC)) {
             err.push(`FC${brk(FC)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            FC = cdbl(FC)
+            FC = Number(FC)
 
             //check
             if (FC &lt; 0) {
@@ -1709,14 +1711,14 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -1727,14 +1729,14 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -1745,14 +1747,14 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -1763,14 +1765,14 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -1781,14 +1783,14 @@ function sptHBF({ ver = '2012', noLiqueMode = 'new', waterLevelDesign, soilClass
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -1985,14 +1987,14 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
     while (true) {
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -2011,14 +2013,14 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -2057,14 +2059,14 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
         }
 
         //check N60
-        if (!isnum(N60)) {
+        if (!isFinNum(N60)) {
             err.push(`N60${brk(N60)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            N60 = cdbl(N60)
+            N60 = Number(N60)
 
             //check
             if (N60 &lt; 0) {
@@ -2082,14 +2084,14 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
         }
 
         //check FC
-        if (!isnum(FC)) {
+        if (!isFinNum(FC)) {
             err.push(`FC${brk(FC)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            FC = cdbl(FC)
+            FC = Number(FC)
 
             //check
             if (FC &lt; 0) {
@@ -2100,14 +2102,14 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -2118,14 +2120,14 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -2136,14 +2138,14 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -2154,14 +2156,14 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -2172,14 +2174,14 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -2394,14 +2396,14 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         }
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -2420,14 +2422,14 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -2485,14 +2487,14 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         }
 
         //check N60
-        if (!isnum(N60)) {
+        if (!isFinNum(N60)) {
             err.push(`N60${brk(N60)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            N60 = cdbl(N60)
+            N60 = Number(N60)
 
             //check
             if (N60 &lt; 0) {
@@ -2510,14 +2512,14 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         }
 
         //check FC
-        if (!isnum(FC)) {
+        if (!isFinNum(FC)) {
             err.push(`FC${brk(FC)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            FC = cdbl(FC)
+            FC = Number(FC)
 
             //check
             if (FC &lt; 0) {
@@ -2535,13 +2537,13 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
                 }
 
                 //check PI
-                if (!isnum(PI)) {
+                if (!isFinNum(PI)) {
                     err.push(`PI${brk(PI)}非數字與非NP，強制略過部份非液化條件檢核`) //經與所方的討論，傾向不管排除條件，能算的都算還是照算，不然孔數會不符合密度需求 2021/05/21
                 }
                 else {
 
                     //cdbl
-                    PI = cdbl(PI) //PI單位(%)
+                    PI = Number(PI) //PI單位(%)
 
                     //check
                     if (PI &lt; 15) {
@@ -2560,21 +2562,21 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         }
 
         //check D50
-        if (!isnum(D50)) {
+        if (!isFinNum(D50)) {
             err.push(`D50${brk(D50)}非數字，強制略過部份非液化條件檢核`) //經與所方的討論，傾向不管排除條件，能算的都算還是照算，不然孔數會不符合密度需求 2021/05/21
         }
 
         //check D10
-        if (!isnum(D10)) {
+        if (!isFinNum(D10)) {
             err.push(`D10${brk(D10)}非數字，強制略過部份非液化條件檢核`) //經與所方的討論，傾向不管排除條件，能算的都算還是照算，不然孔數會不符合密度需求 2021/05/21
         }
 
         //非液化: 地下水位以上, 地下水低於地表下10m以下, 細料含量>35%且PI值>=15, D50>10mm或D10>1mm
-        if (isnum(D50) &amp;&amp; isnum(D10)) {
+        if (isFinNum(D50) &amp;&amp; isFinNum(D10)) {
 
             //cdbl
-            D50 = cdbl(D50) //D50單位(mm)
-            D10 = cdbl(D10) //D10單位(mm)
+            D50 = Number(D50) //D50單位(mm)
+            D10 = Number(D10) //D10單位(mm)
 
             //check
             if (D50 > 10) {
@@ -2593,7 +2595,7 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         }
 
         //check vibrationType
-        if (!isnum(vibrationType)) {
+        if (!isFinNum(vibrationType)) {
             err.push(`vibrationType${brk(vibrationType)}非數字，更改為預設值1`)
             vibrationType = 1
         }
@@ -2611,14 +2613,14 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -2629,14 +2631,14 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -2647,14 +2649,14 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -2665,14 +2667,14 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -2755,8 +2757,8 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         let cty = ''
 
         //cty
-        if (isnum(D50)) {
-            if (cdbl(D50) &lt; 2) { //D50單位(mm)
+        if (isFinNum(D50)) {
+            if (Number(D50) &lt; 2) { //D50單位(mm)
                 cty = 'sand'
             }
             else {
@@ -2792,12 +2794,12 @@ function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClas
         else if (cty === 'gravel') {
 
             //check
-            if (!isnum(D50)) {
+            if (!isFinNum(D50)) {
                 err.push(`因D50${brk(D50)}未給予或非數字，故改使用土壤分類來區分砂或礫質土，卻又被分為礫質土仍需要用D50，故強制設定D50為10(mm)`)
                 D50 = 10
             }
 
-            D50 = cdbl(D50)
+            D50 = Number(D50)
             _Na = (1 - 0.361 * Math.log10(D50 / 2)) * N172 //D50單位(mm)
 
         }
@@ -2968,14 +2970,14 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
     while (true) {
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -2994,14 +2996,14 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -3040,14 +3042,14 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
         }
 
         //check N60
-        if (!isnum(N60)) {
+        if (!isFinNum(N60)) {
             err.push(`N60${brk(N60)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            N60 = cdbl(N60)
+            N60 = Number(N60)
 
             //check
             if (N60 &lt; 0) {
@@ -3065,14 +3067,14 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
         }
 
         //check FC
-        if (!isnum(FC)) {
+        if (!isFinNum(FC)) {
             err.push(`FC${brk(FC)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            FC = cdbl(FC)
+            FC = Number(FC)
 
             //check
             if (FC &lt; 0) {
@@ -3083,14 +3085,14 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -3101,14 +3103,14 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -3119,14 +3121,14 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -3137,14 +3139,14 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -3155,14 +3157,14 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -3192,28 +3194,28 @@ function sptTY({ noLiqueMode = 'new', waterLevelDesign, soilClassification, dept
     }
 
     //a
-    if (!isnum(a)) {
+    if (!isFinNum(a)) {
         a = 0.45
     }
-    a = cdbl(a)
+    a = Number(a)
 
     //n
-    if (!isnum(n)) {
+    if (!isFinNum(n)) {
         n = 14
     }
-    n = cdbl(n)
+    n = Number(n)
 
     //Cr
-    if (!isnum(Cr)) {
+    if (!isFinNum(Cr)) {
         Cr = 0.57
     }
-    Cr = cdbl(Cr)
+    Cr = Number(Cr)
 
     //Cs
-    if (!isnum(Cs)) {
+    if (!isFinNum(Cs)) {
         Cs = 85
     }
-    Cs = cdbl(Cs)
+    Cs = Number(Cs)
 
     //rrd, 應力折減係數
     rrd = 1 - 0.015 * depth
@@ -3466,26 +3468,26 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check coe_a
-        if (!isnum(coe_a)) {
+        if (!isFinNum(coe_a)) {
             err.push(`coe_a${brk(coe_a)}非數字，強制預設為0.8`)
             coe_a = 0.8
         }
         else {
 
             //cdbl
-            coe_a = cdbl(coe_a)
+            coe_a = Number(coe_a)
 
         }
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -3498,14 +3500,14 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -3530,14 +3532,14 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check qc
-        if (!isnum(qc)) {
+        if (!isFinNum(qc)) {
             err.push(`qc${brk(qc)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            qc = cdbl(qc)
+            qc = Number(qc)
 
             //check
             if (qc &lt; 0) {
@@ -3548,14 +3550,14 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check fs
-        if (!isnum(fs)) {
+        if (!isFinNum(fs)) {
             err.push(`fs${brk(fs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            fs = cdbl(fs)
+            fs = Number(fs)
 
             //check
             if (fs &lt; 0) {
@@ -3566,14 +3568,14 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check u2
-        if (!isnum(u2)) {
+        if (!isFinNum(u2)) {
             err.push(`u2${brk(u2)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            u2 = cdbl(u2)
+            u2 = Number(u2)
 
             // //check, 須允許水壓負值
             // if (u2 &lt; 0) {
@@ -3584,10 +3586,10 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check svp, 若有svp則直接複寫svpUsual與svpDesign
-        if (isnum(svp)) {
+        if (isFinNum(svp)) {
 
             //cdbl
-            svp = cdbl(svp)
+            svp = Number(svp)
 
             //save
             svpUsual = svp
@@ -3596,14 +3598,14 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -3614,14 +3616,14 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -3632,14 +3634,14 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -3650,14 +3652,14 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -3668,14 +3670,14 @@ function cptHBF({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u2, svp,
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -3913,26 +3915,26 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check coe_a
-        if (!isnum(coe_a)) {
+        if (!isFinNum(coe_a)) {
             err.push(`coe_a${brk(coe_a)}非數字，強制預設為0.8`)
             coe_a = 0.8
         }
         else {
 
             //cdbl
-            coe_a = cdbl(coe_a)
+            coe_a = Number(coe_a)
 
         }
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -3945,14 +3947,14 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -3977,14 +3979,14 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check qc
-        if (!isnum(qc)) {
+        if (!isFinNum(qc)) {
             err.push(`qc${brk(qc)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            qc = cdbl(qc)
+            qc = Number(qc)
 
             //check
             if (qc &lt; 0) {
@@ -3995,14 +3997,14 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check fs
-        if (!isnum(fs)) {
+        if (!isFinNum(fs)) {
             err.push(`fs${brk(fs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            fs = cdbl(fs)
+            fs = Number(fs)
 
             //check
             if (fs &lt; 0) {
@@ -4013,14 +4015,14 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check u2
-        if (!isnum(u2)) {
+        if (!isFinNum(u2)) {
             err.push(`u2${brk(u2)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            u2 = cdbl(u2)
+            u2 = Number(u2)
 
             // //check, 須允許水壓負值
             // if (u2 &lt; 0) {
@@ -4031,10 +4033,10 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check svp, 若有svp則直接複寫svpUsual與svpDesign
-        if (isnum(svp)) {
+        if (isFinNum(svp)) {
 
             //cdbl
-            svp = cdbl(svp)
+            svp = Number(svp)
 
             //save
             svpUsual = svp
@@ -4043,14 +4045,14 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -4061,14 +4063,14 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -4079,14 +4081,14 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -4097,14 +4099,14 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -4115,14 +4117,14 @@ function cptNCEER({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -4369,26 +4371,26 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check coe_a
-        if (!isnum(coe_a)) {
+        if (!isFinNum(coe_a)) {
             err.push(`coe_a${brk(coe_a)}非數字，強制預設為0.8`)
             coe_a = 0.8
         }
         else {
 
             //cdbl
-            coe_a = cdbl(coe_a)
+            coe_a = Number(coe_a)
 
         }
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -4401,14 +4403,14 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -4433,14 +4435,14 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check qc
-        if (!isnum(qc)) {
+        if (!isFinNum(qc)) {
             err.push(`qc${brk(qc)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            qc = cdbl(qc)
+            qc = Number(qc)
 
             //check
             if (qc &lt; 0) {
@@ -4451,14 +4453,14 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check fs
-        if (!isnum(fs)) {
+        if (!isFinNum(fs)) {
             err.push(`fs${brk(fs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            fs = cdbl(fs)
+            fs = Number(fs)
 
             //check
             if (fs &lt; 0) {
@@ -4469,14 +4471,14 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check u2
-        if (!isnum(u2)) {
+        if (!isFinNum(u2)) {
             err.push(`u2${brk(u2)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            u2 = cdbl(u2)
+            u2 = Number(u2)
 
             // //check, 須允許水壓負值
             // if (u2 &lt; 0) {
@@ -4487,10 +4489,10 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check svp, 若有svp則直接複寫svpUsual與svpDesign
-        if (isnum(svp)) {
+        if (isFinNum(svp)) {
 
             //cdbl
-            svp = cdbl(svp)
+            svp = Number(svp)
 
             //save
             svpUsual = svp
@@ -4499,14 +4501,14 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -4517,14 +4519,14 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -4535,14 +4537,14 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -4553,14 +4555,14 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -4571,14 +4573,14 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -4727,13 +4729,13 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         Kalpha = null
 
         //check tou_s
-        if (!isnum(tou_s)) {
+        if (!isFinNum(tou_s)) {
             err.push(`tou_s${brk(tou_s)}非數字，強制使用Kalpha=1`)
             Kalpha = 1 //因Ic>=2.7黏土本身較難液化, 考慮Ku and Juang(2021)視為OCR較大
         }
 
         //check su
-        if (!isnum(su)) {
+        if (!isFinNum(su)) {
             err.push(`su${brk(su)}非數字，強制使用Kalpha=1`)
             Kalpha = 1
         }
@@ -4742,7 +4744,7 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
         if (Kalpha === null) {
 
             //cdbl
-            tou_s = cdbl(tou_s)
+            tou_s = Number(tou_s)
 
             //check
             if (tou_s &lt; 0) {
@@ -4751,7 +4753,7 @@ function cptRobertson({ ver = '2009', waterLevelDesign, depth, coe_a, qc, fs, u2
             }
 
             //cdbl
-            su = cdbl(su)
+            su = Number(su)
 
             //check
             if (su &lt;= 0) {
@@ -4884,26 +4886,26 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check coe_a
-        if (!isnum(coe_a)) {
+        if (!isFinNum(coe_a)) {
             err.push(`coe_a${brk(coe_a)}非數字，強制預設為0.8`)
             coe_a = 0.8
         }
         else {
 
             //cdbl
-            coe_a = cdbl(coe_a)
+            coe_a = Number(coe_a)
 
         }
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -4916,14 +4918,14 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -4948,14 +4950,14 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check qc
-        if (!isnum(qc)) {
+        if (!isFinNum(qc)) {
             err.push(`qc${brk(qc)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            qc = cdbl(qc)
+            qc = Number(qc)
 
             //check
             if (qc &lt; 0) {
@@ -4966,14 +4968,14 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check fs
-        if (!isnum(fs)) {
+        if (!isFinNum(fs)) {
             err.push(`fs${brk(fs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            fs = cdbl(fs)
+            fs = Number(fs)
 
             //check
             if (fs &lt; 0) {
@@ -4984,14 +4986,14 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check u2
-        if (!isnum(u2)) {
+        if (!isFinNum(u2)) {
             err.push(`u2${brk(u2)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            u2 = cdbl(u2)
+            u2 = Number(u2)
 
             // //check, 須允許水壓負值
             // if (u2 &lt; 0) {
@@ -5002,10 +5004,10 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check svp, 若有svp則直接複寫svpUsual與svpDesign
-        if (isnum(svp)) {
+        if (isFinNum(svp)) {
 
             //cdbl
-            svp = cdbl(svp)
+            svp = Number(svp)
 
             //save
             svpUsual = svp
@@ -5014,14 +5016,14 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -5032,14 +5034,14 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -5050,14 +5052,14 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -5068,14 +5070,14 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -5086,14 +5088,14 @@ function cptJuang({ ver = '2002', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -5297,26 +5299,26 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check coe_a
-        if (!isnum(coe_a)) {
+        if (!isFinNum(coe_a)) {
             err.push(`coe_a${brk(coe_a)}非數字，強制預設為0.8`)
             coe_a = 0.8
         }
         else {
 
             //cdbl
-            coe_a = cdbl(coe_a)
+            coe_a = Number(coe_a)
 
         }
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -5329,14 +5331,14 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -5361,14 +5363,14 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check qc
-        if (!isnum(qc)) {
+        if (!isFinNum(qc)) {
             err.push(`qc${brk(qc)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            qc = cdbl(qc)
+            qc = Number(qc)
 
             //check
             if (qc &lt; 0) {
@@ -5379,14 +5381,14 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check fs
-        if (!isnum(fs)) {
+        if (!isFinNum(fs)) {
             err.push(`fs${brk(fs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            fs = cdbl(fs)
+            fs = Number(fs)
 
             //check
             if (fs &lt; 0) {
@@ -5397,14 +5399,14 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check u2
-        if (!isnum(u2)) {
+        if (!isFinNum(u2)) {
             err.push(`u2${brk(u2)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            u2 = cdbl(u2)
+            u2 = Number(u2)
 
             // //check, 須允許水壓負值
             // if (u2 &lt; 0) {
@@ -5415,10 +5417,10 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check svp, 若有svp則直接複寫svpUsual與svpDesign
-        if (isnum(svp)) {
+        if (isFinNum(svp)) {
 
             //cdbl
-            svp = cdbl(svp)
+            svp = Number(svp)
 
             //save
             svpUsual = svp
@@ -5427,14 +5429,14 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -5445,14 +5447,14 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -5463,14 +5465,14 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -5481,14 +5483,14 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -5499,14 +5501,14 @@ function cptKuAndJuang({ ver = '2012', waterLevelDesign, depth, coe_a, qc, fs, u
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -5758,26 +5760,26 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check coe_a
-        if (!isnum(coe_a)) {
+        if (!isFinNum(coe_a)) {
             err.push(`coe_a${brk(coe_a)}非數字，強制預設為0.8`)
             coe_a = 0.8
         }
         else {
 
             //cdbl
-            coe_a = cdbl(coe_a)
+            coe_a = Number(coe_a)
 
         }
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -5790,14 +5792,14 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -5822,14 +5824,14 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check qc
-        if (!isnum(qc)) {
+        if (!isFinNum(qc)) {
             err.push(`qc${brk(qc)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            qc = cdbl(qc)
+            qc = Number(qc)
 
             //check
             if (qc &lt; 0) {
@@ -5840,14 +5842,14 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check fs
-        if (!isnum(fs)) {
+        if (!isFinNum(fs)) {
             err.push(`fs${brk(fs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            fs = cdbl(fs)
+            fs = Number(fs)
 
             //check
             if (fs &lt; 0) {
@@ -5858,14 +5860,14 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check u2
-        if (!isnum(u2)) {
+        if (!isFinNum(u2)) {
             err.push(`u2${brk(u2)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            u2 = cdbl(u2)
+            u2 = Number(u2)
 
             // //check, 須允許水壓負值
             // if (u2 &lt; 0) {
@@ -5876,10 +5878,10 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check svp, 若有svp則直接複寫svpUsual與svpDesign
-        if (isnum(svp)) {
+        if (isFinNum(svp)) {
 
             //cdbl
-            svp = cdbl(svp)
+            svp = Number(svp)
 
             //save
             svpUsual = svp
@@ -5888,14 +5890,14 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -5906,14 +5908,14 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -5924,14 +5926,14 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -5942,14 +5944,14 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -5960,14 +5962,14 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -6146,26 +6148,26 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check coe_a
-        if (!isnum(coe_a)) {
+        if (!isFinNum(coe_a)) {
             err.push(`coe_a${brk(coe_a)}非數字，強制預設為0.8`)
             coe_a = 0.8
         }
         else {
 
             //cdbl
-            coe_a = cdbl(coe_a)
+            coe_a = Number(coe_a)
 
         }
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -6178,14 +6180,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -6210,14 +6212,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check qc
-        if (!isnum(qc)) {
+        if (!isFinNum(qc)) {
             err.push(`qc${brk(qc)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            qc = cdbl(qc)
+            qc = Number(qc)
 
             //check
             if (qc &lt; 0) {
@@ -6228,14 +6230,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check fs
-        if (!isnum(fs)) {
+        if (!isFinNum(fs)) {
             err.push(`fs${brk(fs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            fs = cdbl(fs)
+            fs = Number(fs)
 
             //check
             if (fs &lt; 0) {
@@ -6246,14 +6248,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check u2
-        if (!isnum(u2)) {
+        if (!isFinNum(u2)) {
             err.push(`u2${brk(u2)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            u2 = cdbl(u2)
+            u2 = Number(u2)
 
             // //check, 須允許水壓負值
             // if (u2 &lt; 0) {
@@ -6264,14 +6266,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check D50
-        if (!isnum(D50)) {
+        if (!isFinNum(D50)) {
             err.push(`D50${brk(D50)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            D50 = cdbl(D50)
+            D50 = Number(D50)
 
             //check
             if (D50 &lt; 0) {
@@ -6282,10 +6284,10 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check svp, 若有svp則直接複寫svpUsual與svpDesign
-        if (isnum(svp)) {
+        if (isFinNum(svp)) {
 
             //cdbl
-            svp = cdbl(svp)
+            svp = Number(svp)
 
             //save
             svpUsual = svp
@@ -6294,14 +6296,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check svpUsual
-        if (!isnum(svpUsual)) {
+        if (!isFinNum(svpUsual)) {
             err.push(`svpUsual${brk(svpUsual)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpUsual = cdbl(svpUsual)
+            svpUsual = Number(svpUsual)
 
             //check
             if (svpUsual &lt; 0) {
@@ -6312,14 +6314,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -6330,14 +6332,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -6348,14 +6350,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -6366,14 +6368,14 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -6532,14 +6534,14 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
     while (true) {
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -6552,14 +6554,14 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -6584,14 +6586,14 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check Vs
-        if (!isnum(Vs)) {
+        if (!isFinNum(Vs)) {
             err.push(`Vs${brk(Vs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            Vs = cdbl(Vs)
+            Vs = Number(Vs)
 
             //check
             if (Vs &lt; 0) {
@@ -6602,14 +6604,14 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check FC
-        if (!isnum(FC)) {
+        if (!isFinNum(FC)) {
             err.push(`FC${brk(FC)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            FC = cdbl(FC)
+            FC = Number(FC)
 
             //check
             if (FC &lt; 0) {
@@ -6638,14 +6640,14 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         // }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -6656,14 +6658,14 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -6674,14 +6676,14 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -6692,14 +6694,14 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -6837,14 +6839,14 @@ function vsAndrus({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
     while (true) {
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -6857,14 +6859,14 @@ function vsAndrus({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -6889,14 +6891,14 @@ function vsAndrus({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check Vs
-        if (!isnum(Vs)) {
+        if (!isFinNum(Vs)) {
             err.push(`Vs${brk(Vs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            Vs = cdbl(Vs)
+            Vs = Number(Vs)
 
             //check
             if (Vs &lt; 0) {
@@ -6907,14 +6909,14 @@ function vsAndrus({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check FC
-        if (!isnum(FC)) {
+        if (!isFinNum(FC)) {
             err.push(`FC${brk(FC)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            FC = cdbl(FC)
+            FC = Number(FC)
 
             //check
             if (FC &lt; 0) {
@@ -6943,14 +6945,14 @@ function vsAndrus({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         // }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -6961,14 +6963,14 @@ function vsAndrus({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -6979,14 +6981,14 @@ function vsAndrus({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -6997,14 +6999,14 @@ function vsAndrus({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -7139,14 +7141,14 @@ function vsNCEER({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
     while (true) {
 
         //check depth
-        if (!isnum(depth)) {
+        if (!isFinNum(depth)) {
             err.push(`depth${brk(depth)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            depth = cdbl(depth)
+            depth = Number(depth)
 
             //check
             if (depth &lt; 0) {
@@ -7159,14 +7161,14 @@ function vsNCEER({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         //check waterLevelUsual, 不使用故不需檢查
 
         //check waterLevelDesign
-        if (!isnum(waterLevelDesign)) {
+        if (!isFinNum(waterLevelDesign)) {
             err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
             waterLevelDesign = 0
         }
         else {
 
             //cdbl
-            waterLevelDesign = cdbl(waterLevelDesign)
+            waterLevelDesign = Number(waterLevelDesign)
 
             //check
             if (waterLevelDesign &lt; 0) {
@@ -7191,14 +7193,14 @@ function vsNCEER({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check Vs
-        if (!isnum(Vs)) {
+        if (!isFinNum(Vs)) {
             err.push(`Vs${brk(Vs)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            Vs = cdbl(Vs)
+            Vs = Number(Vs)
 
             //check
             if (Vs &lt; 0) {
@@ -7209,14 +7211,14 @@ function vsNCEER({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check FC
-        if (!isnum(FC)) {
+        if (!isFinNum(FC)) {
             err.push(`FC${brk(FC)}非數字`)
             delayErr = true
         }
         else {
 
             //cdbl
-            FC = cdbl(FC)
+            FC = Number(FC)
 
             //check
             if (FC &lt; 0) {
@@ -7245,14 +7247,14 @@ function vsNCEER({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         // }
 
         //check svpDesign
-        if (!isnum(svpDesign)) {
+        if (!isFinNum(svpDesign)) {
             err.push(`svpDesign${brk(svpDesign)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            svpDesign = cdbl(svpDesign)
+            svpDesign = Number(svpDesign)
 
             //check
             if (svpDesign &lt; 0) {
@@ -7263,14 +7265,14 @@ function vsNCEER({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check sv
-        if (!isnum(sv)) {
+        if (!isFinNum(sv)) {
             err.push(`sv${brk(sv)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            sv = cdbl(sv)
+            sv = Number(sv)
 
             //check
             if (sv &lt; 0) {
@@ -7281,14 +7283,14 @@ function vsNCEER({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check PGA
-        if (!isnum(PGA)) {
+        if (!isFinNum(PGA)) {
             err.push(`PGA${brk(PGA)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            PGA = cdbl(PGA)
+            PGA = Number(PGA)
 
             //check
             if (PGA &lt; 0) {
@@ -7299,14 +7301,14 @@ function vsNCEER({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         }
 
         //check Mw
-        if (!isnum(Mw)) {
+        if (!isFinNum(Mw)) {
             err.push(`Mw${brk(Mw)}非數字`)
             return ret() //重大錯誤直接報錯結束
         }
         else {
 
             //cdbl
-            Mw = cdbl(Mw)
+            Mw = Number(Mw)
 
             //check
             if (Mw &lt; 0) {
@@ -7543,14 +7545,17 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         throw new Error(`kind(分析種類)${brk(kind)}非有效值: SPT, CPT, VS`)
     }
 
-    //unitSvSvp
-    let unitSvSvp = get(opt, 'unitSvSvp')
+    //ro, opt以wsemi之getOptReader讀取: 只讀一般物件之自有屬性、每鍵只取一次(帳本R-OPT-READ-01)
+    let ro = getOptReader('w-geo calcLiquefaction', opt)
+
+    //unitSvSvp, 決定資料口徑, 未給或無效即拋錯(訊息字面本輪不改, 見帳本R-LIQ-CLONE-01之批3註記)
+    let unitSvSvp = ro.read('unitSvSvp')
     if (unitSvSvp !== 'kPa' &amp;&amp; unitSvSvp !== 'MPa') {
         throw new Error(`opt.unitSvSvp[${unitSvSvp}] need kPa or MPa`)
     }
 
-    //methdos
-    let methods = get(opt, 'methods', [])
+    //methdos, 未給(undefined、null)為[]; 下游僅以size判斷是否指定, null與[]同為0
+    let methods = ro.read('methods') ?? []
 
     //keyDepth, 計算核心複雜不提供更換鍵名
     // let keyDepth = get(opt, 'keyDepth')
@@ -7619,9 +7624,9 @@ function liquefactionCore(kind, rows, opt, ctrl) {
     //addDepthAndPorousParams
     let addDepthAndPorousParams = (rows, waterLevelUsual, waterLevelDesign) => {
 
-        //waterLevelUsual, waterLevelDesign
-        waterLevelUsual = cdbl(waterLevelUsual)
-        waterLevelDesign = cdbl(waterLevelDesign)
+        //waterLevelUsual, waterLevelDesign, 已由getWaterLevelUsual、getWaterLevelDesign判定並轉為有限數, 此處僅為轉值(Number與cdbl於有限數同值)
+        waterLevelUsual = Number(waterLevelUsual)
+        waterLevelDesign = Number(waterLevelDesign)
 
         //map
         rows = map(rows, (v, k) => {
@@ -7636,10 +7641,10 @@ function liquefactionCore(kind, rows, opt, ctrl) {
             //depth
             let ds = get(v, keyDepthStart, null)
             let de = get(v, keyDepthEnd, null)
-            let bDepth = isnum(ds) &amp;&amp; isnum(de)
+            let bDepth = isFinNum(ds) &amp;&amp; isFinNum(de) //取自輸入, 以有效數字判定(帳本R-NUM-JUDGE-01)
             if (bDepth) {
-                ds = cdbl(ds)
-                de = cdbl(de)
+                ds = Number(ds)
+                de = Number(de)
 
                 //depth
                 let depth = (ds + de) / 2
@@ -7709,27 +7714,36 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         return rows
     }
 
+    //三段取值(最上層數據 -> opt -> 預設或拋錯)之各段皆取自輸入, 一律以有效數字判定並以轉換值回傳(帳本R-NUM-JUDGE-01; dspec N1、K3、K4):
+    //  最上層數據非有效數字(含'0x10'、'Infinity'、'1e400'、±Infinity)即改取opt, 同舊版對非數字之處置
+    //  opt之鍵只讀一次(ro), 給了而無效: 有預設之鍵取預設且opt.debug時警告(K3); 無預設之Mw、PGA即拋錯(主控裁示E甲, 訊息字面本輪不改)
+
+    //readOptNum, 讀opt之數值鍵: 有效數字回number(Number轉值, 保留-0, 與舊版cdbl同值), 未給(undefined、null)或無效回null, 給了而無效時opt.debug為true則警告
+    let readOptNum = (key, defDesc) => {
+        let v = ro.read(key)
+        if (v === undefined || v === null) {
+            return null
+        }
+        let r = toFinNum(v)
+        if (r === null) {
+            ro.warn(key, 'a valid number', defDesc)
+        }
+        return r
+    }
+
     //getWaterLevelUsual, 常時地下水位(m)
     let getWaterLevelUsual = (rows) => {
-        let r = null
 
         //使用最上層數據
-        if (!isnum(r)) {
-            r = get(rows, '0.waterLevelUsual', '')
-        }
+        let r = toFinNum(get(rows, '0.waterLevelUsual', ''))
 
         //使用opt數據
-        if (!isnum(r)) {
-            r = get(opt, 'waterLevelUsual', '')
-        }
-
-        //cdbl
-        if (isnum(r)) {
-            r = cdbl(r)
+        if (r === null) {
+            r = readOptNum('waterLevelUsual', '0')
         }
 
         //預設值
-        if (!isnum(r)) {
+        if (r === null) {
             r = 0
         }
 
@@ -7738,25 +7752,17 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
     //getWaterLevelDesign, 設計地下水位(m)
     let getWaterLevelDesign = (rows) => {
-        let r = null
 
         //使用最上層數據
-        if (!isnum(r)) {
-            r = get(rows, '0.waterLevelDesign', '')
-        }
+        let r = toFinNum(get(rows, '0.waterLevelDesign', ''))
 
         //使用opt數據
-        if (!isnum(r)) {
-            r = get(opt, 'waterLevelDesign', '')
-        }
-
-        //cdbl
-        if (isnum(r)) {
-            r = cdbl(r)
+        if (r === null) {
+            r = readOptNum('waterLevelDesign', '0')
         }
 
         //預設值
-        if (!isnum(r)) {
+        if (r === null) {
             r = 0
         }
 
@@ -7765,25 +7771,17 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
     //getMw, 地震矩規模
     let getMw = (rows) => {
-        let r = null
 
         //使用最上層數據
-        if (!isnum(r)) {
-            r = get(rows, '0.Mw', '')
-        }
+        let r = toFinNum(get(rows, '0.Mw', ''))
 
-        //使用opt數據
-        if (!isnum(r)) {
-            r = get(opt, 'Mw', '')
-        }
-
-        //cdbl
-        if (isnum(r)) {
-            r = cdbl(r)
+        //使用opt數據, 無預設: 未給或給了而無效皆於下方拋錯
+        if (r === null) {
+            r = toFinNum(ro.read('Mw'))
         }
 
         //check
-        if (!isnum(r)) {
+        if (r === null) {
             throw new Error(`rows[0].Mw or opt.Mw is not a number`)
         }
 
@@ -7797,25 +7795,17 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
     //getPGA, 最大地表加速度(g)
     let getPGA = (rows) => {
-        let r = null
 
         //使用最上層數據
-        if (!isnum(r)) {
-            r = get(rows, '0.PGA', '')
-        }
+        let r = toFinNum(get(rows, '0.PGA', ''))
 
-        //使用opt數據
-        if (!isnum(r)) {
-            r = get(opt, 'PGA', '')
-        }
-
-        //cdbl
-        if (isnum(r)) {
-            r = cdbl(r)
+        //使用opt數據, 無預設: 未給或給了而無效皆於下方拋錯
+        if (r === null) {
+            r = toFinNum(ro.read('PGA'))
         }
 
         //check
-        if (!isnum(r)) {
+        if (r === null) {
             throw new Error(`rows[0].PGA or opt.PGA is not a number`)
         }
 
@@ -7829,21 +7819,13 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
     //getVibrationType, 振動形式, 1為第一型震動[板塊邊界地震(遠震)]，2為第二型震動[內陸直下型地震(近震)]
     let getVibrationType = (rows) => {
-        let r = null
 
         //使用最上層數據
-        if (!isnum(r)) {
-            r = get(rows, '0.vibrationType', '')
-        }
+        let r = toFinNum(get(rows, '0.vibrationType', ''))
 
         //使用opt數據
-        if (!isnum(r)) {
-            r = get(opt, 'vibrationType', '')
-        }
-
-        //cdbl
-        if (isnum(r)) {
-            r = cdbl(r)
+        if (r === null) {
+            r = readOptNum('vibrationType', '1')
         }
 
         //預設值
@@ -7856,25 +7838,17 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
     //getCoe_a
     let getCoe_a = (rows) => {
-        let r = null
 
         //使用最上層數據
-        if (!isnum(r)) {
-            r = get(rows, '0.coe_a', '')
-        }
+        let r = toFinNum(get(rows, '0.coe_a', ''))
 
         //使用opt數據
-        if (!isnum(r)) {
-            r = get(opt, 'coe_a', '')
-        }
-
-        //cdbl
-        if (isnum(r)) {
-            r = cdbl(r)
+        if (r === null) {
+            r = readOptNum('coe_a', '0.8')
         }
 
         //預設值
-        if (!isnum(r)) {
+        if (r === null) {
             r = 0.8
         }
 
@@ -7899,9 +7873,10 @@ function liquefactionCore(kind, rows, opt, ctrl) {
             //hasVerticalStress, check sv,svp
             let hasVerticalStress = true
             each(rows, (v) => {
-                let b1 = isnum(v.sv)
-                let b2a = isnum(v.svp)
-                let b2b = isnum(v.svpUsual) &amp;&amp; isnum(v.svpDesign)
+                //取自輸入, 以有效數字判定(帳本R-NUM-JUDGE-01); 須sv有效且(svp有效或svpUsual與svpDesign皆有效), 任一層未通過(含'0x10'、'Infinity')即全部改由calcVerticalStress計算sv、svpUsual、svpDesign
+                let b1 = isFinNum(v.sv)
+                let b2a = isFinNum(v.svp)
+                let b2b = isFinNum(v.svpUsual) &amp;&amp; isFinNum(v.svpDesign)
                 let b2 = b2a || b2b
                 let b = b1 &amp;&amp; b2
                 if (!b) {
@@ -7969,15 +7944,15 @@ function liquefactionCore(kind, rows, opt, ctrl) {
                     let ds = get(v, keyDepthStart, null)
                     let de = get(v, keyDepthEnd, null)
 
-                    //check
-                    if (!isnum(ds)) {
+                    //check, 取自輸入, 以有效數字判定(帳本R-NUM-JUDGE-01; 入口checkDepthStartEnd已判定, 此處不可達而保留); 訊息字面本輪不改
+                    if (!isFinNum(ds)) {
                         throw new Error(`第 ${k} 樣本起始深度(depthStart)非數值: ${ds}`)
                     }
-                    if (!isnum(de)) {
+                    if (!isFinNum(de)) {
                         throw new Error(`第 ${k} 樣本結束深度(depthEnd)非數值: ${de}`)
                     }
-                    ds = cdbl(ds)
-                    de = cdbl(de)
+                    ds = Number(ds)
+                    de = Number(de)
 
                     //depth, 土層中點深度(m)
                     v[keyDepth] = (de + ds) / 2
@@ -8063,7 +8038,7 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
             //check
             if (!isfun(func)) {
-                console.log('kind', kind, 'method', m, 'keys(methodLiques[kind])', keys(methodLiques[kind]))
+                //拋錯前不回顯輸入之方法名(V20, 排程第1070項b輪批3); 訊息字面本輪不改
                 throw new Error(`func is not a function`)
             }
 
@@ -8137,13 +8112,14 @@ function liquefactionCore(kind, rows, opt, ctrl) {
                 // console.log('isnum(v[keyDepthEnd])', isnum(v[keyDepthEnd]), v[keyDepthEnd])
                 // console.log('isnum(v[keyDepth])', isnum(v[keyDepth]), v[keyDepth])
                 // console.log('isnum(v[key])', isnum(v[key]), v[key])
-                if (isnum(v[keyDepthStart]) &amp;&amp;
-                        isnum(v[keyDepthEnd]) &amp;&amp;
+                //起訖深度取自輸入(入口checkDepthStartEnd已以有效數字判定)以isFinNum判定; 中點深度與FS為計算所得, 維持isnum(帳本R-NUM-JUDGE-01刻意不套)
+                if (isFinNum(v[keyDepthStart]) &amp;&amp;
+                        isFinNum(v[keyDepthEnd]) &amp;&amp;
                         isnum(v[keyDepth]) &amp;&amp;
                         isnum(v[key])
                 ) {
-                    let zs = cdbl(v[keyDepthStart])
-                    let ze = cdbl(v[keyDepthEnd])
+                    let zs = Number(v[keyDepthStart])
+                    let ze = Number(v[keyDepthEnd])
                     let z = cdbl(v[keyDepth])
                     let FL = cdbl(v[key])
                     let F = 1 - Math.min(Math.max(FL, 0), 1)
@@ -8197,13 +8173,14 @@ function liquefactionCore(kind, rows, opt, ctrl) {
             rows = map(rows, (v, k) => {
 
                 //液化方法的H1
-                if (isnum(v[keyDepthStart]) &amp;&amp;
-                    isnum(v[keyDepthEnd]) &amp;&amp;
+                //起訖深度取自輸入(同liqPL), FS為計算所得維持isnum
+                if (isFinNum(v[keyDepthStart]) &amp;&amp;
+                    isFinNum(v[keyDepthEnd]) &amp;&amp;
                     // isnum(v[keyDepth]) &amp;&amp;
                     isnum(v[key])
                 ) {
-                    let zs = cdbl(v[keyDepthStart])
-                    let ze = cdbl(v[keyDepthEnd])
+                    let zs = Number(v[keyDepthStart])
+                    let ze = Number(v[keyDepthEnd])
                     // let z = cdbl(v[keyDepth])
                     let FS = cdbl(v[key])
                     let noLiq = FS >= 1
@@ -8344,12 +8321,13 @@ function liquefactionCore(kind, rows, opt, ctrl) {
                     // console.log('isnum(v[keyDepthStart])', isnum(v[keyDepthStart]), v[keyDepthStart])
                     // console.log('isnum(v[keyDepthEnd])', isnum(v[keyDepthEnd]), v[keyDepthEnd])
                     // console.log('isnum(v[key])', isnum(v[key]), v[key])
-                    if (isnum(v[keyDepthStart]) &amp;&amp;
-                        isnum(v[keyDepthEnd]) &amp;&amp;
+                    //起訖深度取自輸入(同liqPL), 體積應變為計算所得維持isnum
+                    if (isFinNum(v[keyDepthStart]) &amp;&amp;
+                        isFinNum(v[keyDepthEnd]) &amp;&amp;
                         isnum(v[key])
                     ) {
-                        let zs = cdbl(v[keyDepthStart])
-                        let ze = cdbl(v[keyDepthEnd])
+                        let zs = Number(v[keyDepthStart])
+                        let ze = Number(v[keyDepthEnd])
 
                         let vstr = cdbl(v[key]) / 100 //由百分比(%)還原成比例
                         sumStl += vstr * (ze - zs)
@@ -8397,7 +8375,7 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
         //sortBy
         rows = sortBy(rows, (v) => {
-            return cdbl(v[keyDepthStart])
+            return Number(v[keyDepthStart]) //已由checkDepthStartEnd判定為有效數字, Number與cdbl同值
         })
 
         //liqParams, 自動計算參數
@@ -8525,6 +8503,12 @@ function liquefaction(kind, rows, opt = {}) {
 /**
  * 液化分析
  *
+ * calc(kind, rows, opt): kind為'SPT'、'CPT'或'VS'; 各層之數值欄位與opt之數值鍵只認有效數字(有限數或去頭尾空白後為十進位之字串, 見wsemi之isenum), '0x10'、'Infinity'、'1e400'、±Infinity與非數字同
+ * opt以wsemi之getOptReader讀取(只讀一般物件之自有屬性); opt.unitSvSvp必給('kPa'或'MPa'), opt.methods為方法名陣列
+ * waterLevelUsual、waterLevelDesign、Mw、PGA、vibrationType、coe_a依rows[0] -> opt -> 預設取值: opt之waterLevelUsual、waterLevelDesign、vibrationType、coe_a給了而無效取預設0、0、1、0.8(opt.debug為true時警告); opt.Mw、opt.PGA無預設, 皆無有效值即拋錯
+ * 給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算
+ * mLiques[kind][method](row): 各方法可直接呼叫, 數值參數非有效數字時於err記錄「&lt;鍵>[&lt;值>]非數字」
+ *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefaction.test.js Github}
  * @memberOf w-geo
  * @example
@@ -8568,7 +8552,7 @@ export default calcLiquefaction
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sat Dec 12 2026 06:24:12 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sat Dec 12 2026 08:41:17 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
