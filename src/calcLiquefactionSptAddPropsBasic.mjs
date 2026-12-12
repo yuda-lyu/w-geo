@@ -1,55 +1,54 @@
 import get from 'lodash-es/get.js'
 import map from 'lodash-es/map.js'
-import isnum from 'wsemi/src/isnum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
+import { isFinNum } from './lib/_num.mjs'
 
 
 function calcLiquefactionSptAddPropsBasic(ltdt) {
 
-    //add
+    //add, 各欄皆取自輸入, 以有效數字判定並以Number轉值(帳本R-NUM-JUDGE-01; Number與cdbl於有效數字同值), 非有效數字(含'0x10'、'Infinity'、'1e400')即改取次一來源欄, 皆無則為null
     ltdt = map(ltdt, (v) => {
 
         //FC
         let FC = null
-        if (isnum(get(v, 'FC'))) {
-            FC = cdbl(v.FC)
+        if (isFinNum(get(v, 'FC'))) {
+            FC = Number(v.FC)
         }
-        else if (isnum(get(v, 'ctFine'))) {
-            FC = cdbl(v.ctFine)
+        else if (isFinNum(get(v, 'ctFine'))) {
+            FC = Number(v.ctFine)
         }
-        else if (isnum(get(v, 'ctSilt')) && isnum(get(v, 'ctClay'))) {
-            FC = cdbl(v.ctSilt) + cdbl(v.ctClay)
+        else if (isFinNum(get(v, 'ctSilt')) && isFinNum(get(v, 'ctClay'))) {
+            FC = Number(v.ctSilt) + Number(v.ctClay)
         }
         v.FC = FC
 
         //rd, 乾單位重rd(kN/m3)
         let rd = null
-        if (isnum(get(v, 'rd'))) {
-            rd = cdbl(v.rd)
+        if (isFinNum(get(v, 'rd'))) {
+            rd = Number(v.rd)
         }
-        else if (isnum(get(v, 'Gt_dry'))) {
-            rd = cdbl(v.Gt_dry)
+        else if (isFinNum(get(v, 'Gt_dry'))) {
+            rd = Number(v.Gt_dry)
         }
         v.rd = rd
 
         //rsat, 飽和單位重rsat(kN/m3)
         let rsat = null
-        if (isnum(get(v, 'rsat'))) {
-            rsat = cdbl(v.rsat)
+        if (isFinNum(get(v, 'rsat'))) {
+            rsat = Number(v.rsat)
         }
-        else if (isnum(get(v, 'Gt_sat'))) {
-            rsat = cdbl(v.Gt_sat)
+        else if (isFinNum(get(v, 'Gt_sat'))) {
+            rsat = Number(v.Gt_sat)
         }
         v.rsat = rsat
 
         //N60
         let N60 = null
-        if (isnum(get(v, 'N60'))) {
-            N60 = cdbl(v.N60)
+        if (isFinNum(get(v, 'N60'))) {
+            N60 = Number(v.N60)
         }
-        else if (isnum(get(v, 'SPTN'))) {
-            N60 = cdbl(v.SPTN)
+        else if (isFinNum(get(v, 'SPTN'))) {
+            N60 = Number(v.SPTN)
         }
         v.N60 = N60
 

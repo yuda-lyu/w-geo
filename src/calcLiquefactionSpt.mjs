@@ -1,10 +1,9 @@
 import each from 'lodash-es/each.js'
 import size from 'lodash-es/size.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
-import isnum from 'wsemi/src/isnum.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import { readUnitSvSvp } from './lib/_num.mjs'
+import { isFinNum, readUnitSvSvp, readWaterLevels } from './lib/_num.mjs'
 import { liquefactionCore } from './calcLiquefaction.mjs'
 import calcLiquefactionClearStress from './calcLiquefactionClearStress.mjs'
 import calcLiquefactionSptAddPropsBasic from './calcLiquefactionSptAddPropsBasic.mjs'
@@ -61,18 +60,16 @@ function calcLiquefactionSptCore(ltdt, methods, opt, cap) {
         needPga = true //各方法皆需要pga
         cneedPga = m
     })
-    if (needPga && !isnum(PGA)) {
+    //PGA、Mw以有效數字判定, 給了而無效(含'0x10'、'Infinity')即拋錯(主控裁示E甲; 訊息字面本輪不改); 通過者原值寫入各列, 液化分析之getPGA、getMw再轉為數值(與舊版相同, 有效之字串輸入其各列輸出不變)
+    if (needPga && !isFinNum(PGA)) {
         throw new Error(`use method[${cneedPga}] but PGA is not a number`)
     }
-    if (needMw && !isnum(Mw)) {
+    if (needMw && !isFinNum(Mw)) {
         throw new Error(`use method[${cneedMw}] but Mw is not a number`)
     }
 
-    //waterLevelUsual
-    let waterLevelUsual = cdbl(ro.read('waterLevelUsual') ?? 0)
-
-    //waterLevelDesign
-    let waterLevelDesign = cdbl(ro.read('waterLevelDesign') ?? 0)
+    //waterLevelUsual, waterLevelDesign, 未給或非有效數字取0(K3, opt.debug時警告)
+    let { waterLevelUsual, waterLevelDesign } = readWaterLevels(ro)
 
     //cloneDeep
     ltdt = cloneDeep(ltdt)
@@ -141,7 +138,7 @@ function calcLiquefactionSptCore(ltdt, methods, opt, cap) {
 //前提: cap.prepared存在, PGA為有效數字且不小於0(呼叫端須先確認, 否則改呼叫calcLiquefactionSptCore)
 function calcLiquefactionSptByPrepared(cap, PGA) {
 
-    //PGA, calcLiquefactionSptAddPropsAdv寫入各列之值為PGA, liqParams之getPGA再寫入cdbl(PGA)
+    //PGA, calcLiquefactionSptAddPropsAdv寫入各列之值為PGA, liqParams之getPGA再寫入cdbl(PGA); PGA為呼叫端之計算所得(pgaSlice之倍數), 判定與轉值不改(帳本R-NUM-JUDGE-01刻意不套)
     let PGAliq = cdbl(PGA)
 
     //改寫PGA, 液化分析之liqFS會逐列先複製才寫入, 故cap.prepared其餘欄位不被修改
@@ -182,6 +179,8 @@ function calcLiquefactionSptByPrepared(cap, PGA) {
 }
 
 
+//calcLiquefactionSpt, SPT液化分析; 各列之N60(SPTN)、FC(ctFine、ctSilt+ctClay)、rd(Gt_dry)、rsat(Gt_sat)與opt之數值鍵只認有效數字(有限數或去頭尾空白後為十進位之字串, 見wsemi之isenum), '0x10'、'Infinity'、'1e400'、±Infinity與非數字同
+//opt.PGA(各方法皆需)、opt.Mw(所選方法含非JRA者時需)必給, 未給或非有效數字即拋錯; 各列之PGA、Mw一律以opt之值覆寫(列內之值不採用); opt.waterLevelUsual、opt.waterLevelDesign: 未給或非有效數字取0(opt.debug為true時警告)
 function calcLiquefactionSpt(ltdt, methods, opt = {}) {
     return calcLiquefactionSptCore(ltdt, methods, opt, null)
 }

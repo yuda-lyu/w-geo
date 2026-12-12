@@ -7,12 +7,12 @@
 | 條目 | 內容 | 位置 |
 | --- | --- | --- |
 | R-JUDGE-FINITE-01 | 送入 wsemi `judge` 之運算元須為有限數:取自資料之值先以有效數字判定,非有效數字走非數字分支(2026-10-31,wsemi 1.9.35～1.9.36 `judge` 改以 `isenum` 判定且容差改 12 位有效數字;2026-12-12 規則 1 由「先 `cdbl`」改) | 本檔 |
-| R-NUM-JUDGE-01 | 位置參數與資料欄以有效數字(`isenum`)判定,非液化函數;計算所得值刻意不套(2026-12-12,排程第 1070 項 b 輪批 2a) | 本檔 |
+| R-NUM-JUDGE-01 | 位置參數與資料欄以有效數字(`isenum`)判定;計算所得值刻意不套(2026-12-12,排程第 1070 項 b 輪批 2a 非液化函數;同日批 3 擴及液化:方法參數、`calc` 之三段取值與應力閘門、SPT 液化之資料欄與 `PGA`/`Mw`/水位、`calcVerticalStress` 之 `rd`/`rsat`,熱路徑以 `isFinNum`) | 本檔 |
 | R-MSG-V19-01 | 非液化函數之錯誤訊息固定句型 `invalid <名>: must be <條件>` 且不帶輸入值、拋錯前不回顯輸入;計算所得值之診斷訊息刻意不改;液化輸出內之傳遞文字以 `mapE4` 導出期望(2026-12-12,排程第 1070 項 b 輪批 2b) | 本檔 |
 | R-LIQ-CLONE-01 | 液化分析內部函數之複製與共用計算:公開入口複製一次、內部不重複複製、較快之複製須與 `cloneDeep` 同結果、與 PGA 無關之前段於多 PGA 間只算一次;輸出須與 1.2.49 逐字相同(2026-11-28,Gitea #232) | 本檔 |
 | R-INTERP1-DUPX-01 | 交給 wsemi `interp1` 之資料不得含相鄰重複 x;重複 x 沿用舊版之取值(2026-12-08,排程第 1009 項之下游) | 本檔 |
 | R-OPT-KEY-01 | 給了 opt 之鍵名或選項即須生效:讀欄位用鍵名變數、往深度工具函數轉傳鍵名、傳給被呼叫函數之選項名須存在(2026-12-11,排程第 1070 項) | 本檔 |
-| R-OPT-READ-01 | 使用者之 opt 一律以 wsemi `getOptReader` 讀取:只讀自有屬性、每鍵一次、無效取預設(K3),決定資料口徑之鍵無效即拋(2026-12-11,排程第 1070 項 b 輪批 1) | 本檔 |
+| R-OPT-READ-01 | 使用者之 opt 一律以 wsemi `getOptReader` 讀取:只讀自有屬性、每鍵一次、無效取預設(K3),決定資料口徑之鍵無效即拋(2026-12-11,排程第 1070 項 b 輪批 1;2026-12-12 批 3 含 `calcLiquefaction`,無預設之 `Mw`/`PGA` 給了而無效即拋) | 本檔 |
 | R-SMOOTH-WIN-01 | `smoothDepthByKey` 窗形之優先序(點數窗 > 深度窗 > 預設點數窗 5)與不改呼叫端物件(2026-12-11,排程第 1070 項) | 本檔 |
 | R-INPUT-CLEAR-01 | 參數檢測與自動清除:必要參數無效即拒絕且訊息固定不含值、標記先去頭尾空白再比對、訊息寫「自動清除」者確實清為 `null`(2026-12-11,排程第 1070 項) | 本檔 |
 
@@ -29,7 +29,7 @@
 
 ### 盤點指令與站點全集(21 行,2026-10-31)
 
-盤點:`Grep "\bjudge\(" src`(須 21 行).判準:已套(運算元已 `cdbl` 或為程式所得之有限數)/本輪補套/刻意不套.
+盤點:`Grep "\bjudge\(" src`(須 21 行;2026-12-12 批 3 複盤仍 21 行,液化 6 檔 `calcLiquefaction*.mjs`、`calcVerticalStress.mjs` 無 `judge` 站,規則 1 之「先以有效數字判定、不得經 `cdbl` 折成數字」於其 `isnum`→`cdbl` 同形站一併套用,見 R-NUM-JUDGE-01 規則 9).判準:已套(運算元已 `cdbl` 或為程式所得之有限數)/本輪補套/刻意不套.
 
 | 站點 | 運算元 | 判準 |
 | --- | --- | --- |
@@ -81,6 +81,14 @@
 7. **隱含判定亦為判定**:未先以 `isnum` 守門即呼叫 `cdbl(輸入)` 者(`cdbl` 把非 `isnum` 者轉 0、`±Infinity` 夾為 `±MAX_VALUE`)等於以 `cdbl` 判定,規格 §7.2 禁用於輸入之判定與轉換;一律改為 `toFinNum(v) ?? 0`(無效以 0 計).盤點:`Grep "cdbl\(" src` 逐站判「輸入／計算所得」,輸入者須經 `toFinNum` 或 `isenum` 守門(已守門者之 `cdbl` 為純轉換、可留).本輪改 `calcCptVelocityShear`(4 站)、`calcLayersByCompress`(4)、`checkDepthStartEnd`(4)、`cutByDepthStartEnd`(2)、`intrpPsdBySize`(2:粒徑 `bs`、通過百分比 `bf`;`bf` 無效者以 0 計).
 
 8. **純轉換用 `Number`**(批 2b):`isenum` 為真之值,`Number(v)` 與 wsemi `cdbl(v)` 逐位相同(含 `-0`);`cdbl` 另將 `±Infinity`、`'1e400'` 夾成 `±MAX_VALUE`、非數字轉 0,於有效數字不會發生.故 `isenum` 守門(含函式前段迴圈已拒收無效者)之後之 `cdbl` 一律改 `Number`(26 檔 125 站;新舊對拍 2216 組,除字串 `interval` 之語意變更外逐位相同).**`isnum` 守門之後不得改**(`isnum` 放行 `Infinity`、`'1e400'`,`Number` 得 `Infinity` 而 `cdbl` 得 `MAX_VALUE`).盤點:`Grep "cdbl\(" src`,餘 13 站(非液化 6 檔,註解不計)皆為 `isnum` 守門或計算所得值(`calcClassifyUscs` 1、`calcCptLayers` 2、`calcCptUnitWeight` 3、`dtIntrpPsdContentIso`／`Uscs` 各 3、`getCptDepthHcOpt` 1);原語測試 `test/unit-messages.test.mjs` 之「Number取代cdbl」.
+9. **液化(批 3,2026-12-12)**:`calcLiquefaction`、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga`、`calcLiquefactionSptAddPropsBasic`、`calcVerticalStress` 取自輸入之值同規則 1～3、8 判定與轉值,錯誤訊息字面不改(裁示 B 乙,V20 只刪拋錯前之 1 站 `console`).細則:
+   - **熱路徑之判定式用 `isFinNum`**(`src/lib/_num.mjs`:`typeof v === 'number' ? Number.isFinite(v) : isenum(v)`,與 `isenum` 等價,R-LIQ-CLONE-01 規則 5;等價性以 `test/unit-liqNumJudge.test.mjs` 之首 describe 驗),判定為真者以 `Number` 轉值.`toFinNum` 改經 `isFinNum`.
+   - **方法參數**:`calcLiquefaction.mLiques` 為公開匯出,各方法(19 個,15 個函數)解構之參數皆為輸入,`isnum`→`isFinNum`、其後之 `cdbl`→`Number`;經 `calc` 時其值已由前處理寫為有限數或過閘門之值,故經 `calc` 之有效輸入結果不變(對拍).**例外**:有限輸入於前處理之運算溢位為 `Infinity`(`rsat`、`rd` 約 `1e306` 以上之應力、`ctSilt`＋`ctClay`、`depthStart`＋`depthEnd` 相加)時,方法端判非數字(舊版 `cdbl` 夾為 `MAX_VALUE` 照算);README〈天文數字之輸入〉已記,待主控裁示(建議接受),測試 `unit-liqNumJudge`「第2列 rsat=1e308…」.
+   - **`calc` 之三段取值**(`rows[0]` → `opt` → 預設):`toFinNum`;`opt` 有預設之鍵給了而無效取預設並 `ro.warn`(K3),無預設之 `Mw`、`PGA` 給了而無效即拋(裁示 E 甲,字面沿用 `rows[0].X or opt.X is not a number`).
+   - **應力閘門**:各層 `sv` 有效且(`svp` 有效或 `svpUsual` 與 `svpDesign` 皆有效)才沿用給定之應力(條件結構同舊版,判定改 `isFinNum`);不通過即全部改由 `calcVerticalStress` 計算.沿用時方法端另判其所用之 `svpUsual`、`svpDesign`(`svp` 有效而 `svpUsual` 非有效之層記 `svpUsual[..]非數字`;測試「calc 閘門: 各列 sv、svp 有效而第2列 svpUsual='0x10'…」).
+   - **SPT 液化**:`AddPropsBasic` 之各欄 `isFinNum`(不通過改取次一欄);`PGA`、`Mw` 之條件必要檢查 `isFinNum`(E 甲);水位經 `readWaterLevels`(`ro.num`,`-0` 取 0).`calcLiquefactionSptForCriticalPga` 之 `Mw` 未給取 6.8、給了而無效拋錯(E 甲).
+   - **`calcVerticalStress`**(K4):`rd`、`rsat` 判定後只以轉換值運算(舊版 `rsat` 與全乾之 `rd` 以原值參與乘法).
+   - 盤點與逐站對照:以 `git diff -U0 <基準> -- <6 檔>` 之新增行(含 helper 呼叫 `readWaterLevels`、`readUnitSvSvp`、`readOptNum`)與殘留之 `isnum(`、`cdbl(`、`isNumber(` 逐站分類,並以「基準與現檔之 `isnum(`/`cdbl(`/`isNumber(` 呼叫數」核對減少之站皆有對應(批 3 計 618 站:改 415、刻意不套 203,逐站見交付之逐站對照表;外審曾指出初版漏列 helper 站,已補 9 站:`readOptNum` 4、`readUnitSvSvp` 1、`readWaterLevels` 4);每站對應之測試見 `test/unit-liqNumJudge.test.mjs`(方法 × 鍵 × 4 種非數字逐案;`calc` 之三段、閘門、K3、E 甲;SPT 液化 B13～B17;`AddPropsBasic`;`calcVerticalStress`).
 
 ### 刻意不套之站點
 
@@ -93,7 +101,13 @@
 | `relaPorous.mjs`、`relaPlasticity.mjs` 之反算結果(`_rd`、`_PL`、`LI`、`CI` 等)與 `_PI`、`_LL` | 計算所得 |
 | `calcEstmRelativeDensity.mjs` 之 `rd`(讀入判定後轉 `null` 者之後續判定)、`calcEstmVerticalStress.mjs` 之 `rd`/`rsat`(內插表建構) | 計算所得或已經前段判定 |
 | `calcClassifyUscs.mjs` 之 `rCoarseContent`(計算值)、`isNumber(LL)`(「LL 非數字強制 ML」之既定規則) | 計算所得或既定規則;`ckJudge` 於批 2b 改為有限數判定、不合者記入 `err`(不拋錯,見 R-MSG-V19-01) |
-| `calcLiquefaction.mjs`、`calcLiquefactionSpt*.mjs`、`calcVerticalStress.mjs` | 屬液化輪(批 3) |
+| `calcLiquefaction.mjs` 各方法之 `isnum(FS)`(15)、`isnum(qt)`(7)、`Qt1n`、`Qt1ncs`、`qc1cr` 與 `isNumber(CRR|CSR|FS|Ic|Icn|Qt|Qtn|…)`、`mergeFS` 之 `oldFS` | 計算所得(批 3,裁示 A 甲) |
+| `calcLiquefaction.mjs` 回傳物件之清理 `!isestr(v) && !isnum(v)`(方法 15、`liquefactionCore` 1) | 值為計算所得或原樣回傳之字串;換判定會把計算所得之 `±Infinity` 改為 `''`(違 R-LIQ-CLONE-01) |
+| `calcLiquefaction.mjs` `liqPL`／`liqH1`／`liqH1PL`／`liqSett` 之 `v[keyDepth]`、`v[key]`(FS、FL、體積應變)、`H1`、`PL` | 計算所得(起訖深度則為輸入,已改 `isFinNum`) |
+| `calcLiquefaction.mjs` `addDepthAndPorousParams` 之 `isNumber(t.rd|rsat|GS|e)` | `relaPorous` 之反算結果 |
+| `calcLiquefaction.mjs` `unitSvSvp` 為 `'MPa'` 時之換算 `isNumber(v.sv|svp|svpUsual|svpDesign)`(`liqParams` 8 站、出口 4 站) | 過閘門之輸入或計算所得;只換 `number` 型別,字串應力不換算為既有行為(範圍外未修,已記 README) |
+| `calcLiquefactionSpt.mjs` `calcLiquefactionSptByPrepared` 之 `cdbl(PGA)`、`calcLiquefactionSptForCriticalPga.mjs` `calcCriticalPga` 之 `isnum(PGA)`／`cdbl(PGA)` | 臨界 PGA 迴圈之 `PGA` 為呼叫端計算所得(`(v + 1) * pgaSlice`) |
+| `calcLiquefactionSptForCriticalPga.mjs` 之 `ckFS`／`ckPL`／`ckStl` 之 `isNumber`、結果清理 `isnum(v)` | 計算所得 |
 | `dtIntrpPsdContentIso`／`Uscs` 之含量 | 計算所得 |
 | `getCptDepthHcOpt` 之 `colorIndex` | 公開 API 不可達之內部判定;其餘為 opt |
 
@@ -135,6 +149,7 @@
 - 新舊對拍:`git archive <基準commit> src | tar -x -C ./tmp/ref`,再 `node test/tools/liqDuel.mjs ./tmp/ref . critical,spt,calcSpt,calcCpt,extractErr,vstress 500`,末行須為 `DUEL PASS`.
 - 使用端之實際呼叫參數夾具(Gitea #232,含使用端之鑽孔試驗數據)由主控保管,不入本庫.
 - 裁示之行為改變(第 b 輪批 1,R-OPT-READ-01)使部分案與 1.2.49 不同:拋錯前不再印 `PGA`、`Mw` 輸入值;`unitSvSvp` 無效於入口拋錯;`pgaMax`、`pgaSlice` 非正取預設.凍結 json 不重產,`unit-liquefactionFrozen.test.mjs` 逐案列明例外(E1～E3)與其期望.以 `a7ee66d` 為對拍基準時,`critical`、`spt` 兩組因此不同;批 1 提交後以其 commit 為基準.
+- **批 3(2026-12-12)之例外 E5 與刻意不套**:`calcLiquefaction` 拋 `func is not a function` 前之 `console.log('kind', …)` 已刪(V20),凍結期望之 console 以 `test/tools/liqMsgMap.mjs` 之 `rmE5` 去除該行再比對(`unit-liquefactionFrozen` 之 `pgaBad` 種子 12 之 `logs` 雜湊改記去除後之值,註明推導;以批 3 前之 `src` 重算可得舊雜湊),`liqDuel` 之 `e5` 模式同(對拍指令末參數為以逗號分隔之映射清單,如 `e5` 或 `e4,e5`).輸入之判定改為有效數字(R-NUM-JUDGE-01 規則 9)只改非有效數字輸入之路徑,有效輸入之輸出不變;**計算所得值之判定不改**(裁示 A 甲:安全係數、中點深度、液化潛能、沉陷量、回傳物件之清理等,站點見 R-NUM-JUDGE-01〈刻意不套之站點〉),改之即使計算所得之 `±Infinity` 等改走他分支而改變輸出.熱路徑之 `isFinNum` 依規則 5 以原生寫法實作並註明與 `isenum` 等價.對拍以批 3 前之 `src`(`git archive HEAD src`)為基準:`node test/tools/liqDuel.mjs <基準根> . critical,spt,calcSpt,calcCpt,extractErr,vstress 500 1 e5`,末行須為 `DUEL PASS`.
 
 ## R-INTERP1-DUPX-01 交給 wsemi `interp1` 之資料不得含相鄰重複 x,重複 x 沿用舊版之取值
 
@@ -210,14 +225,14 @@
 
 ### 盤點指令與站點全集(2026-12-11)
 
-- `Grep "get\((opt|optParam|optExt|cfg)\b" src`:扣除 `//` 註解行,只剩 `calcLiquefaction.mjs`(批 3)與 `lib/_interp1DupX.mjs`(刻意不套).
+- `Grep "get\((opt|optParam|optExt|cfg)\b" src`:扣除 `//` 註解行,只剩 `lib/_interp1DupX.mjs`(刻意不套;`calcLiquefaction.mjs` 於批 3 改為 `ro`).
 - `Grep "\bro\(\s*'\w+'\s*(,\s*[^,]+)?\)\s*(//.*)?$" src`:0 命中(規則 2).
 
 | 站點 | 判準 |
 | --- | --- |
 | `src` 內讀使用者 opt 之公開函數(除下列各列) | 已套(接線案見測試對應) |
-| `calcLiquefaction.mjs` 之 opt 讀取(`unitSvSvp`、`methods`、`waterLevel*`、`Mw`、`PGA`、`vibrationType`、`coe_a`) | 刻意不套(熱路徑,批 3:須效能量測與對拍) |
-| `calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga` 之 `PGA`、`Mw`、`waterLevel*` 值之判定 | 刻意不套(以 `ro.read` 取原值、判定式不變,批 3) |
+| `calcLiquefaction.mjs` 之 opt 讀取(`unitSvSvp`、`methods`、`waterLevel*`、`Mw`、`PGA`、`vibrationType`、`coe_a`) | 已套(批 3,2026-12-12):`getOptReader('w-geo calcLiquefaction', opt)`;數值鍵以 `ro.read` 取值後 `toFinNum`(`readOptNum`:有預設者無效取預設並 `ro.warn`;`Mw`、`PGA` 無預設,無效即拋);`unitSvSvp`、`methods` 以 `ro.read`(判定與訊息字面不變) |
+| `calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga` 之 `PGA`、`Mw`、`waterLevel*` 值之判定 | 已套(批 3):`PGA`、`Mw` 以 `isFinNum` 判定(給了而無效即拋,E 甲);水位經 `readWaterLevels`(`ro.num`,無效取 0、`-0` 取 0) |
 | `lib/_interp1DupX.mjs` 之 `get(opt, …)` | 刻意不套(R-INTERP1-DUPX-01;opt 由套件內部建構) |
 | `complementDepthData` 之 `getSuitable*`、`calcLayersByCompress` 之 `mergeThinLayers`、`calcCpt` 之 `calcRobQtnAndIcn` 之 `cfg` | 刻意不套(內部 cfg,非使用者 opt;缺鍵者已鋪預設,規則 6) |
 
@@ -268,7 +283,7 @@
 1. `throw new Error(...)`、`err.push(...)`／`errs.push(...)`、`kpErr[...] = ...` 之訊息:**插值只能是名稱**(參數名、欄位名、鍵名、`opt` 設定之鍵)**或索引**(`k`、`k - 1`),不得插入輸入值、計算所得值或固定常數以外之數值;句型 `invalid <名>: must be <條件>`,名含索引(`rows[3].depth`).
 2. 只含名稱而不帶值之舊訊息(`無有效資料`、`invalid keyDepth`、`於kpCPTClassForRobBqRfqt找不到iRobRfqt區域`…)不強制改句型(V20 只禁值;改字會擴大下游釘住面).
 3. **計算所得值之診斷訊息本輪不改**(裁示 A 甲):`calcCpt` 之 `qnet`／`Fr`／`svp`(3 站,以變數持有,掃描器看不到)、`relaPlasticity` 之 10 站與 `relaPorous` 之 4 站(`差距過大`、`反算出…<=0` 等)仍帶數值,逐站以測試釘住,改動須經裁示.
-4. **拋錯前不得以 `console.*` 回顯輸入**(整列、整個物件、參與判斷之值):`buildSvsAndSvps` 1、`calcCpt` 1、`calcCptLayers` 1、`calcCptUnitWeight` 4、`calcEstmVerticalStress` 4、`calcLayersByCompress` 10、`intrpPsdBySize` 2、`mergeByDepthStartEnd` 4、`relaPlasticity` 4,共 31 站已刪;`calcLiquefaction` 之 1 站屬批 3.拋錯路徑上之 console 輸出為 0.
+4. **拋錯前不得以 `console.*` 回顯輸入**(整列、整個物件、參與判斷之值):`buildSvsAndSvps` 1、`calcCpt` 1、`calcCptLayers` 1、`calcCptUnitWeight` 4、`calcEstmVerticalStress` 4、`calcLayersByCompress` 10、`intrpPsdBySize` 2、`mergeByDepthStartEnd` 4、`relaPlasticity` 4,共 31 站已刪;`calcLiquefaction` 之 1 站(`func is not a function` 前印方法名)於批 3 刪除(其訊息字面仍不改,裁示 B 乙;測試見 `test/unit-liqNumJudge.test.mjs` 之 V20 案).拋錯路徑上之 console 輸出為 0.
 5. `useShowLog` 守護之 27 處 `dt*` console(使用者明開之診斷輸出,非拋錯前回顯)與非拋錯路徑之回顯(`calcCpt` 之 `svp=0` 路徑、`calcEstmRelativeDensity`、`calcEstmVerticalStress` 之偵錯段、`calcRelaPlasticity`、`intrpPsdBySize` 之內插失敗段、`calcCptLayers` 之 `console.log(err)`)本輪不動,列待辦.
 6. 文字經液化輸出傳遞者(`checkDepthStartEnd`、`checkVerticalStress`、`relaPorous` 之訊息進入 `calcLiquefaction` 之 `err`、`state`、console):凍結之液化期望不重產,以 `test/tools/liqMsgMap.mjs` 之 `mapE4` 由舊文字導出新文字再逐字比對(`unit-liquefactionFrozen`、`liqDuel` 之 `e4` 模式);數值與其餘文字須逐字相同.
 7. **資料標記之語意須寫入 JSDoc 並有測試**(M4):`calcClassifyUscs` 之 `LL`、`PI` 標記 `'-'`、`'NP'`(去頭尾空白、區分大小寫)於 A-line 分類視為 `LL`=40、`PI`=0.

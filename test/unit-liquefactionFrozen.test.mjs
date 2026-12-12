@@ -7,7 +7,7 @@ import calcLiquefaction from '../src/calcLiquefaction.mjs'
 import calcLiquefactionExtractErr from '../src/calcLiquefactionExtractErr.mjs'
 import calcVerticalStress from '../src/calcVerticalStress.mjs'
 import { runOne, firstDiff } from './tools/liqSer.mjs'
-import { mapE4 } from './tools/liqMsgMap.mjs'
+import { mapE4, rmE5 } from './tools/liqMsgMap.mjs'
 import * as G from './tools/liqGen.mjs'
 
 
@@ -23,6 +23,7 @@ import * as G from './tools/liqGen.mjs'
 //  E2(K3例外) unitSvSvp給了而無效即於入口拋錯: 下列unitBad之種子其輸入unitSvSvp='xx', 期望拋固定訊息、無console、不修改輸入
 //  E3(K3) pgaMax、pgaSlice非正數視同未給: 下列pgaBad之種子, 期望=1.2.49之src跑「刪除該鍵之同一輸入」所得(state與console之sha256, console再依E1去列)
 //  E4(V19/V20, 排程第1070項b輪批2b) 非液化函數之錯誤訊息改為固定句型且不帶輸入值, 其文字傳遞進液化之輸出(state、err、console)隨之改變, 數值與其餘文字不變; 期望由凍結值依test/tools/liqMsgMap.mjs之mapE4導出(對應之訊息見該檔檔頭), json不重產
+//  E5(V20, 排程第1070項b輪批3) calcLiquefaction指定不存在之方法時, 拋錯前不再console.log回顯分析種類與方法名: 期望console=凍結值經liqMsgMap.mjs之rmE5去掉該列(拋錯本身不變); pgaBad種子12之console雜湊同此改為去列後之值(見下)
 
 
 let rmV20 = (s) => s.split('\n').filter((l) => !/^log:('rows\[0\]\.PGA' |'opt\.PGA' |'rows\[0\]\.Mw' |'opt\.Mw' )/.test(l)).join('\n')
@@ -36,7 +37,8 @@ let unitBad = [1, 6, 11, 13, 18, 24]
 let pgaBad = {
     4: { key: 'pgaSlice', state: '95347fc8949758a0559434696b2b91edef607d19ceb6b94b461460c31b21c24a', logs: 'ca808f3b3417dc4bd57762006843eb12447544954f75e82485cd6b5bfb2ee613' },
     10: { key: 'pgaMax', state: '5d9bda433b93c21330f03267d243ec8ffb229f3c79dad97ca57ba05490d20766', logs: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
-    12: { key: 'pgaSlice', state: '097b2a553663cd4b767c3edc0ad051841e01abccc9b7a6c72c86a80776163d31', logs: '8b0b9e884366681e0f45d882e9609eafedccb14e332b5c6c239fae2ab88943b8' },
+    //種子12之logs(E5): 原凍結雜湊為8b0b9e884366681e0f45d882e9609eafedccb14e332b5c6c239fae2ab88943b8(200列, 其中100列為E5之列); 以批3前之src重現該雜湊相同後, 經rmE5去列所得之雜湊如下(批3)
+    12: { key: 'pgaSlice', state: '097b2a553663cd4b767c3edc0ad051841e01abccc9b7a6c72c86a80776163d31', logs: 'de1613f4c3575a66cddb1eda2e1cc25589f20f84a181c600d0ff6ab2262676b0' },
 }
 
 
@@ -91,7 +93,7 @@ describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
             }
 
             let r = runOne(d.f, d.call, g.args)
-            let logs = mapE4(rmV20(c.logs))
+            let logs = mapE4(rmE5(rmV20(c.logs)))
             let cstate = mapE4(c.state)
             let cerr = mapE4(c.err)
 

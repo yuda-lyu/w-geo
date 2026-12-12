@@ -2,7 +2,7 @@
 
 本檔記載當前已開發功能之最新狀態:各功能做到哪裡、對應之規則帳本條目與測試檔、已知缺口與待辦、最近一次驗證或發布之版本.只記現況,不寫過程(過程見 `sgud/exp/experience.md`).規則帳本為藍圖(`sgud/rule/rulebook.md`),兩者比對即知尚未做到者.
 
-套件:`w-geo`(大地工程分析工具套件;`package.json` version 未動,現為 1.2.75(含排程第 1070 項第 b 輪批 1);2026-12-12 批 2a(非液化函數之數值判定)與批 2b(訊息固定句型、拋錯前 console 清除、`calcClassifyUscs` 記錄式把關)之改動皆未提交、待主控複審並一併發布).相依 `wsemi` ^1.9.112、`w-optimization` ^1.0.103、`w-statistic` ^1.0.110、`w-highcharts` ^1.0.86,devDependencies `w-package-tools` ^1.1.40.
+套件:`w-geo`(大地工程分析工具套件;`package.json` version 未動,現為 1.2.76(HEAD `55088d6`,含排程第 1070 項第 b 輪批 1、批 2a〔非液化函數之數值判定〕、批 2b〔訊息固定句型、拋錯前 console 清除、`calcClassifyUscs` 記錄式把關〕);2026-12-12 批 3(液化分析之數值判定與 opt 讀取)之改動未提交、待主控複審並發布).相依 `wsemi` ^1.9.112、`w-optimization` ^1.0.103、`w-statistic` ^1.0.110、`w-highcharts` ^1.0.86,devDependencies `w-package-tools` ^1.1.40.
 
 ## 功能現況
 
@@ -17,20 +17,21 @@
 | 孔隙、塑性、相對密度、OCR 估算 | `calcRelaPorous`／`relaPorous`、`calcRelaPlasticity`／`relaPlasticity`、`calcEstmRelativeDensity`／`estmRelativeDensity`、`calcEstmOcr`／`estmOcr`、`dtRelaPorous`、`dtRelaPlasticity`、`dtEstm*`、`trimParams` | 完成(2026-12-11:`relaPlasticity`、`relaPorous` 之 <=0 值確實清為 `null`) | R-INPUT-CLEAR-01 | 同名測試檔、`unit-optApplied` |
 | 垂直應力 | `calcVerticalStress`、`calcEstmVerticalStress`、`checkVerticalStress`、`buildSvsAndSvps` | 完成(2026-12-11:`buildSvsAndSvps` 轉傳深度鍵名;`calcEstmVerticalStress` 之 `dsvp0` 取自 `svps`) | R-OPT-KEY-01 | `calcVerticalStress`、`calcEstmVerticalStress`、`unit-optApplied`(`D-GE03`、`D-GE17`,後者經具名匯出 `buildIntrpSvSvp`);`checkVerticalStress` 無獨立測試檔 |
 | CPT 分析 | `calcCpt`、`calcCptClassify`、`calcCptLayers`、`calcCptUnitWeight`、`calcCptVelocityShear`、`getCptDepthHcOpt` | 完成(`dig` 站點結果不變,見下) | — | `calcCpt`、`calcCptLayers`、`calcCptUnitWeight`、`calcCptVelocityShear`;`calcCptClassify`、`getCptDepthHcOpt` 無獨立測試檔 |
-| 液化分析 | `calcLiquefaction`、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga`、`calcLiquefactionSpt*`、`calcLiquefactionAddErr`／`ClearStress`／`ExtractErr` | 完成(2026-11-28:內部複製與共用計算之加速,輸出與 1.2.49 逐字相同;使用端夾具合計耗時約為改前之 1/3.7,見下〈最近一次驗證〉) | R-LIQ-CLONE-01 | `calcLiquefaction-cpt`、`calcLiquefaction-spt`、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga`、`unit-liquefactionFrozen`(1.2.49 凍結值 61 案);對拍工具 `test/tools/liqDuel.mjs` |
-| opt 之讀取(橫跨各領域) | 除 `calcLiquefaction` 外之公開函數 | 完成(2026-12-11,已含於 1.2.75):`getOptReader`、不讀繼承鍵、無效取預設、`unitSvSvp` 嚴格;`calcLiquefaction` 之 opt 與液化輸入判定屬批 3 | R-OPT-READ-01 | `unit-optReader` |
-| 位置參數與資料欄之數值判定(橫跨各領域) | 非液化函數 | 完成(2026-12-12,未提交):以有效數字(`isenum`)判定,計算所得值刻意不套;含 16 處未經判定即 `cdbl(輸入)` 之隱性判定(`intrpPsdBySize` 之通過百分比欄為其一,改 `toFinNum(v) ?? 0`);液化函數屬批 3 | R-NUM-JUDGE-01 | `unit-numJudge`(70 案) |
-| 拋錯訊息之固定句型(橫跨各領域) | 非液化函數 | 完成(2026-12-12 批 2b,未提交):凡含輸入值之 throw 訊息改 V19 固定句型 `invalid <name>: must be …`(無輸入值);拋錯前回顯輸入之 `console` 共 31 站已刪;`cdbl` 於 `isenum` 把關後改 `Number`(27 檔 127 站,值不變,以 2216 組與 `calcLiquefactionExtractErr` 6728 組對拍證);原始碼詞法掃描守門(逐檔站數固定、含正例自驗);液化函數之訊息屬批 3 | R-MSG-V19-01、R-NUM-JUDGE-01(第 6、8 條) | `unit-messages`(104 案);盤點 CLI `test/tools/listMsgSites.mjs`;凍結測試與 `liqDuel` 經 `test/tools/liqMsgMap.mjs` 之 `mapE4` 對映傳遞而變之訊息 |
+| 液化分析 | `calcLiquefaction`、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga`、`calcLiquefactionSpt*`、`calcLiquefactionAddErr`／`ClearStress`／`ExtractErr` | 完成(2026-11-28:內部複製與共用計算之加速,輸出與 1.2.49 逐字相同;使用端夾具合計耗時約為改前之 1/3.7,見下〈最近一次驗證〉;2026-12-12 批 3,未提交:輸入改以有效數字判定、opt 改 `getOptReader`、`Mw`／`PGA` 給了而無效即拋、拋錯前之 1 站 `console` 已刪,有效輸入之輸出不變) | R-LIQ-CLONE-01、R-NUM-JUDGE-01(第 9 條)、R-OPT-READ-01 | `calcLiquefaction-cpt`、`calcLiquefaction-spt`、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga`、`unit-liquefactionFrozen`(1.2.49 凍結值 62 案,例外 E1～E5)、`unit-liqNumJudge`(1082 案);對拍工具 `test/tools/liqDuel.mjs`(映射 `e4`、`e5`) |
+| opt 之讀取(橫跨各領域) | 全部公開函數(批 3 起含 `calcLiquefaction`) | 完成(2026-12-11,已含於 1.2.75):`getOptReader`、不讀繼承鍵、無效取預設、`unitSvSvp` 嚴格;`calcLiquefaction` 於 2026-12-12 批 3 改(未提交) | R-OPT-READ-01 | `unit-optReader`、`unit-liqNumJudge` |
+| 位置參數與資料欄之數值判定(橫跨各領域) | 全部函數(批 3 起含液化) | 完成(2026-12-12;非液化之批 2a 已提交於 `55088d6`,液化之批 3 未提交):以有效數字(`isenum`;液化熱路徑以等價之 `isFinNum`)判定,計算所得值刻意不套;含 16 處未經判定即 `cdbl(輸入)` 之隱性判定(`intrpPsdBySize` 之通過百分比欄為其一,改 `toFinNum(v) ?? 0`);液化之逐站對照 618 站(改 415、刻意不套 203;含 `readOptNum`、`readWaterLevels`、`readUnitSvSvp` 之 9 個輔助站) | R-NUM-JUDGE-01 | `unit-numJudge`(70 案)、`unit-liqNumJudge`(1082 案) |
+| 拋錯訊息之固定句型(橫跨各領域) | 非液化函數 | 完成(2026-12-12 批 2b,已提交於 `55088d6`):凡含輸入值之 throw 訊息改 V19 固定句型 `invalid <name>: must be …`(無輸入值);拋錯前回顯輸入之 `console` 共 31 站已刪;`cdbl` 於 `isenum` 把關後改 `Number`(27 檔 127 站,值不變,以 2216 組與 `calcLiquefactionExtractErr` 6728 組對拍證);原始碼詞法掃描守門(逐檔站數固定、含正例自驗);液化函數之訊息屬批 3 | R-MSG-V19-01、R-NUM-JUDGE-01(第 6、8 條) | `unit-messages`(104 案);盤點 CLI `test/tools/listMsgSites.mjs`;凍結測試與 `liqDuel` 經 `test/tools/liqMsgMap.mjs` 之 `mapE4` 對映傳遞而變之訊息 |
 | 其他 | `buildInterpFun`、`calcPropInterfaceFrictionAngle` | 完成(2026-12-11:`buildInterpFun` 之 stairs 上限以 0.1m 進位;`calcPropInterfaceFrictionAngle` 之 `xMeanTarget` 檢測與點數不足 3 之固定錯誤) | R-OPT-KEY-01、R-INPUT-CLEAR-01 | `buildInterpFun`、`calcPropInterfaceFrictionAngle`、`unit-optApplied` |
 | 曲線含重複 x 之內插(同深度樣本、同粒徑、液化沉陷 TS 法 `CSR=0`) | `buildInterpFun`、`intrpPsdBySize`、`calcLiquefaction`(TS 法第二段),經 `src/lib/_interp1DupX.mjs` | 完成(2026-12-08,未提交未發布):輸出沿用 wsemi 1.9.108 之值,在「重複 x 即回 `{ err }`」之 wsemi 後續版下結果相同 | R-INTERP1-DUPX-01 | `unit-interp1DupX` |
 
 ## 待裁示
 
-無.
+- 批 3 之天文數字輸入(見下〈已知缺口與待辦〉):有限而極大之輸入於前處理溢位為 `Infinity` 時,現判非數字、安全係數為 `''`(舊版以最大有限數算出無意義之值);README 與測試已記此行為,建議接受.
+- `calc` 之 `rd`、`rsat` 同為約 `1e308` 時不終止(新舊版皆然,既有):是否另立一輪修正(建議另立,非批 3 範圍).
 
 ## 待下一輪(批 3 與批 2b 之後續,主控已排或待裁示)
 
-- **批 3**:`calcLiquefaction` 輸入站點與 SPT 液化之 `PGA`／`Mw`／`waterLevel*` 判定(須效能量測與對拍),含 `calcLiquefaction` 內拋錯前回顯輸入之 1 站 `console`(32 站中之液化 1 站,非液化 31 站已於批 2b 刪除);液化之訊息字面另立訊息輪(經 `test/tools/liqMsgMap.mjs` 對映之凍結值屆時一併改).
+- **液化之訊息字面**(批 3 依裁示 B 乙未改):`calcLiquefaction` 之 `err` 欄(`<鍵>[<值>]非數字` 等,仍含輸入值)與拋錯字面(`rows[0].Mw or opt.Mw is not a number`、`use method[..] but PGA is not a number`、`opt.unitSvSvp[..] need kPa or MPa` 等)另立訊息輪;屆時經 `test/tools/liqMsgMap.mjs` 對映之凍結值一併改.
 - **批 2b 刻意未動、待主控裁示**(甲則:計算所得值不重判,僅輸入名稱之訊息改句型):`calcCpt` 之 qnet／Fr／svp 之 `err` 診斷訊息、`relaPlasticity` 之 10 條 `ck_*`／`差距過大` 診斷與 `relaPorous` 之 4 條 `差距過大`(含 `ck_LL_PL` 仍回顯輸入值)——建議下一輪 14 條一併改為固定句型.
 - **批 2b 刻意未動之回顯**:各 `dt*` 函數受 `useShowLog` 控制之 27 處 `console`(建議汰除 `useShowLog` 並刪除);非拋錯路徑之回顯(`calcCpt` 之 `svp=0` 路徑、`calcEstmRelativeDensity`、`calcEstmVerticalStress`、`calcRelaPlasticity`、`intrpPsdBySize` 之內部診斷、`calcCptLayers` 之 `console.log(err)`);僅名稱之訊息(如 `無法取得…`)未統一為 V19 句型.
 
@@ -41,7 +42,9 @@
 - 未發布:`dist/`、`docs/` 為發布時自動產製,本輪未重編.
 - 液化分析改後之耗時以各方法之實際計算為主(`sptNJRA`、`sptSettlement`,其內 wsemi `interp1` 約占 1/4),屬 wsemi 之部分已記 `sgud/feedback/feedback.md`,未改.
 - `calcLiquefactionSptForCriticalPga` 會就地補齊呼叫端層物件之 `FC`、`rd`、`rsat`、`N60`、`soilClassification`,且回傳之 `ltdt` 即呼叫端之物件:1.2.49 即如此,刻意不改(語意不變);其餘液化相關公開函數不修改輸入.
-- 排程第 1070 項第 b 輪:批 1(opt 讀取統一)已發布(1.2.75);批 2a(非液化函數之位置參數與資料欄由 `isnum`→`isenum`)與批 2b(訊息固定句型等)已做、未提交;**未做**:批 3(見上節).
+- 排程第 1070 項第 b 輪:批 1(opt 讀取統一)已發布(1.2.75);批 2a(非液化函數之位置參數與資料欄由 `isnum`→`isenum`)、批 2b(訊息固定句型等)已提交(`55088d6`,version 1.2.76);批 3(液化分析之數值判定與 opt 讀取)已做、未提交.
+- 批 3 改檔時看到、未修之既有狀況(範圍外):經 `calc` 之 `VS` 不輸出各方法之欄位;`cptShibata1988` 於有效輸入亦得 `FS非數字`;`vsAndrus`、`vsNCEER` 之安全係數為 `''`;`vsHBF` 之安全係數與 `Vs` 無關;VS 各方法每次呼叫皆 `console.log('待確認此處svpDesign,Vs的單位')`;`calcVerticalStress` 之錯誤列不保留 `err`(各應力為 `''`);`unitSvSvp` 為 `'MPa'` 時只換算 `number` 型別之應力(字串之應力不換算);`calc` 之某層 `rd` 與 `rsat` 同為約 `1e308` 時不終止(新舊版皆然,`timeout 30` 實測舊版亦逾時);經 `calc` 之 SPT 只給 `sv`、`svp` 而無 `svpUsual`、`svpDesign` 時,各方法之 `svpUsual` 非數字、安全係數為 `''`(新舊版皆然).
+- 批 3 之已知差異(有限而天文數字之輸入):有限輸入大到使前處理之運算溢位為 `Infinity` 時,液化各方法以有效數字判定該算得之值而記非數字,安全係數為 `''`——`rsat`、`rd` 約 `1e306` 以上使應力溢位(該層及其下各層 `err` 記 `svpUsual[Infinity]非數字`)、`ctSilt`＋`ctClay` 相加溢位(`FC[Infinity]非數字`)、`depthStart`＋`depthEnd` 相加溢位(`depth[Infinity]非數字`).舊版 `isnum` 放行、`cdbl` 夾為最大有限數而算出無意義之安全係數(實測 `rsat=1e308` 之下兩層舊版 FS 約 0.48、0.49 且 `N160` 約 `1e-152`).README〈天文數字之輸入〉已記,`unit-liqNumJudge` 有案;待主控確認是否接受(見〈待裁示〉).
 - 批 2a 之 JSDoc:僅於 11 檔之 `rows`／`ltdt` 參數說明末尾與 `relaPlasticity`、`relaPorous` 之輸入說明補「有效數字」一句(共 13 行 `@param`),主控已裁示保留.
 - 批 2b 已處理之 2a 遺留:`calcCpt` 之 `stress` 遇無效深度列,`intrpSv` 回 `null`／無 `sv` 時不再拋 `TypeError`(`sv`、`svp` 取 `null`,其後由 `calcCptCore` 之 `toFinNum` 把關處置);`intrpPsdBySize` 之 `psizes` 元素逐一判定;`dtIntrpPsdBySize` 之無效 `psizes` 仍用 ASTM 預設但 `opt.debug` 有提示;`calcClassifyUscs` 之 `ckJudge` 記入 `err`.
 - 批 2a/2b 改檔時看到、未修之既有狀況:`calcCptCore` 以 kPa 時 `null` 之 `sv`／`svp` 因除以 1000 變 0;`buildInterpFun` 之內插函數收到非數字字串時逐字元回陣列;`calcClassifyUscs` 之非數字 `ctClay` 仍照常以 `FC`／粗料反算分類(缺 `ctSand`／`ctGravel` 才記 `err`);`calcDepthMaxCeil`／`calcDepthMinFloor` 之 `interval` 接受十進位數字字串(主控已裁示,README 已記).
@@ -50,6 +53,8 @@
 - 第 a 輪範圍外發現、未修:`relaPorous` 對退化輸入(實測 `relaPorous(null, 9.81, 1, null)`,即 `rsat` 等於水單位重、`GS=1`、其餘未給)之 `while (b) { b = core() }` 不收斂(既有;觸發條件全集未界定);`calcVerticalStress` 缺 `rsat` 之層以重量 0 計(既有);`calcClassifyUscs` 無 JSDoc 說明標記規則.
 
 ## 最近一次驗證
+
+2026-12-12(主控任務 20261211144141 之 ge1070e,批 3,在 1.2.76 之上,未提交):R-NUM-JUDGE-01(第 9 條)、R-OPT-READ-01、R-LIQ-CLONE-01 規則 5;新增 `test/unit-liqNumJudge.test.mjs` 1082 案(對批 3 前之 `src` 之鏡像 1011 紅/71 綠,綠者為正向對照、前提與守住改動行上既有門檻者;`isFinNum` 等價組 48 案於鏡像因函數未存在而全紅),`unit-liquefactionFrozen` 加例外 E5(鏡像 58 綠/4 紅,修後 62/62);全套兩次(平行)與一次不平行各 7421 通過/0 失敗/0 略過(改前 6339);`liqDuel` 6 模組各 500 組 `DUEL PASS`(四次,含外審後之最終碼,經 `e5` 對映;改前之基準對拍亦 `DUEL PASS`);效能新舊比中位數(扣除先後位置偏差)`critical` 0.974、其餘 0.978～1.009(`extractErr` 1.146 屬絕對值 17～23 ms 之雜訊、非批 3 改動之檔);逐站對照 618 站(改 415、刻意不套 203);變異(就地,`--test-files` 抽樣 200/776)首輪 176 被抓、24 存活,補案 11 筆重跑 11/11 被抓,等價 13 筆附離線變異複本之對拍(`calc` SPT/CPT 1000 組 0 差異、以 M165/M166 為正向對照)與格點證據;外審 1 家(DeepSeek V4.1 Flash,經 OpenCode Go;免費線額度用盡)5 條,屬實 4、部分屬實 1、誤報 0,處置皆為文件與測試,程式行為未改;eslint 改動檔僅既有之 `t` 未用.詳見交回報告.
 
 2026-12-12(主控任務 20261211144141 之 ge1070d2,批 2b,在 2a 之上,未提交):R-MSG-V19-01;新增 `test/unit-messages.test.mjs` 104 案(對 2a 樹之鏡像 84 紅/20 綠,綠者皆為守住既有行為之正向對照與守門)、`unit-numJudge` 增至 70 案(補變異存活之 4 案);全套兩次(平行)與另一配置(發布內容複本、不平行)各 6339 通過/0 失敗/0 略過(2a 後為 6231);`liqDuel` 6 模組 `DUEL PASS`(凍結訊息之變動經 `liqMsgMap.mjs` 之 `mapE4` 對映);`cdbl`→`Number` 以新舊對拍 2216 組與 `calcLiquefactionExtractErr` 6728 組,僅主控裁示之字串 `interval` 一類有差異;eslint 58 檔 0 error 0 warning;下游使用端專案對變動訊息字面之引用 0 處受影響;變異(隔離之 git 工作樹,`--test-files` 抽樣 300/569):首輪 277 被抓、22 存活、1 逾時,補案(`unit-numJudge` 4 案、`unit-messages` 之逐站案)後重跑被抓(含原逾時 1 筆)、其餘 6 存活判等價(不可達之防禦拋錯,附可重跑之探測),外審後改動區段另做定點變異 64 個(被抓 52,12 存活:11 等價〔`ckJudge` 內不可達之分支〕、1 補案〔`checkDepthStartEnd` 重疊模式之訊息〕後重跑被抓);外審 1 家(DeepSeek V4.1 Flash,經 OpenCode Go)7 條,採納 6、不改並載明 1.詳見交回報告.
 

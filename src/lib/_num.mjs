@@ -12,9 +12,16 @@ function isUnitSvSvp(v) {
 }
 
 
+//isFinNum, 有效數字之判定, 與wsemi之isenum(v)(未給範圍設定)等價: number時isenum即Number.isFinite(wsemi isenum之enumVal), 故number直接以Number.isFinite判定, 其餘交isenum
+//供液化分析熱路徑之輸入判定(帳本R-LIQ-CLONE-01規則5: 熱路徑可寫原生寫法並註明等價), 判定為真者以Number轉值(與wsemi之cdbl同值, 見帳本R-NUM-JUDGE-01規則8)
+function isFinNum(v) {
+    return typeof v === 'number' ? Number.isFinite(v) : isenum(v)
+}
+
+
 //toFinNum, 位置參數與資料欄之數值判定: 有效數字(number或十進位字串, 見wsemi之isenum)回number, 否則回null
 function toFinNum(v) {
-    return isenum(v) ? Number(v) : null
+    return isFinNum(v) ? Number(v) : null
 }
 
 
@@ -56,6 +63,7 @@ function readWaterLevels(ro) {
 
 
 export {
+    isFinNum,
     toFinNum,
     toNumOrMarker,
     readUnitSvSvp,

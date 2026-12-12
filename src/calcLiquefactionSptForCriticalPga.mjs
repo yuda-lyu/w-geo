@@ -17,7 +17,7 @@ import isbol from 'wsemi/src/isbol.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
-import { readUnitSvSvp } from './lib/_num.mjs'
+import { isFinNum, readUnitSvSvp, readWaterLevels } from './lib/_num.mjs'
 import calcLiquefactionSptAddPropsBasic from './calcLiquefactionSptAddPropsBasic.mjs'
 import { calcLiquefactionSptCore, calcLiquefactionSptByPrepared } from './calcLiquefactionSpt.mjs'
 import calcLiquefactionExtractErr from './calcLiquefactionExtractErr.mjs'
@@ -168,7 +168,7 @@ function ckH1PL(ltdt, keyH1PL) {
 
 function calcCriticalPga(ltdt, PGA, methods, cfg, cap) {
 
-    //check
+    //check, PGA為呼叫端之計算所得((v + 1) * pgaSlice), 判定不改(帳本R-NUM-JUDGE-01刻意不套)
     if (!isnum(PGA)) {
         throw new Error(`PGA is not a number`)
     }
@@ -266,6 +266,8 @@ function calcCriticalPga(ltdt, PGA, methods, cfg, cap) {
 }
 
 
+//calcLiquefactionSptForCriticalPga, SPT液化分析之臨界PGA; 資料欄與opt數值鍵之判定同calcLiquefactionSpt
+//opt.Mw: 未給(undefined、null)取6.8, 給了而非有效數字即拋錯; opt.waterLevelUsual、opt.waterLevelDesign: 未給或非有效數字取0(opt.debug為true時警告)
 function calcLiquefactionSptForCriticalPga(ltdt, methods, opt = {}) {
 
     //check
@@ -281,21 +283,21 @@ function calcLiquefactionSptForCriticalPga(ltdt, methods, opt = {}) {
     //ro
     let ro = getOptReader('w-geo calcLiquefactionSptForCriticalPga', opt)
 
-    //Mw
+    //waterLevelUsual, waterLevelDesign, 未給或非有效數字取0(K3, opt.debug時警告)
+    let { waterLevelUsual, waterLevelDesign } = readWaterLevels(ro)
+
+    //unitSvSvp, 未給取'kPa', 給了而無效拋錯; 先於Mw之檢查(同calcLiquefactionSpt)
+    let unitSvSvp = readUnitSvSvp(ro, { required: false })
+
+    //Mw, 未給(undefined、null)取6.8; 給了須為有效數字, 無效(含'abc'、''、'0x10'、'Infinity')即拋錯(主控裁示E甲), 訊息沿用液化分析getMw之字面(本輪不改)
     let Mw = ro.read('Mw')
-    if (!isnum(Mw)) {
+    if (Mw === undefined || Mw === null) {
         Mw = 6.8
     }
-    Mw = cdbl(Mw)
-
-    //waterLevelUsual
-    let waterLevelUsual = cdbl(ro.read('waterLevelUsual') ?? 0)
-
-    //waterLevelDesign
-    let waterLevelDesign = cdbl(ro.read('waterLevelDesign') ?? 0)
-
-    //unitSvSvp, 未給取'kPa', 給了而無效拋錯
-    let unitSvSvp = readUnitSvSvp(ro, { required: false })
+    else if (!isFinNum(Mw)) {
+        throw new Error(`rows[0].Mw or opt.Mw is not a number`)
+    }
+    Mw = Number(Mw)
 
     //pgaMax, PGA極限值給2g
     let pgaMax = ro.num('pgaMax', 2, { use: 'positive' })

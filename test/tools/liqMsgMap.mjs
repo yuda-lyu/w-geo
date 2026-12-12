@@ -24,5 +24,14 @@ let mapE4 = (s) => {
 }
 
 
-export { mapE4 }
-export default { mapE4 }
+//rmE5(V20, 排程第1070項b輪批3): calcLiquefaction指定不存在之方法時, 拋錯(func is not a function)前不再以console.log回顯分析種類、方法名與方法清單; 舊版輸出之console去掉該列(一次呼叫一列, liqSer之格式為log:'kind' '<種類>' 'method' ...)後才與新版比對, 拋錯本身不變
+let rmE5 = (s) => {
+    if (typeof s !== 'string') {
+        return s
+    }
+    return s.split('\n').filter((l) => !/^log:'kind' '(SPT|CPT|VS)' 'method' /.test(l)).join('\n')
+}
+
+
+export { mapE4, rmE5 }
+export default { mapE4, rmE5 }
