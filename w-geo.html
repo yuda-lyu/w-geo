@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcClassifyUscs">calcClassifyUscs</a></li><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcPropInterfaceFrictionAngle">calcPropInterfaceFrictionAngle</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li></ul></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcClassifyUscs">calcClassifyUscs</a></li><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcPropInterfaceFrictionAngle">calcPropInterfaceFrictionAngle</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.cptShibata">cptShibata</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li><li data-type='method'><a href="w-geo.html#.vsAndrus">vsAndrus</a></li><li data-type='method'><a href="w-geo.html#.vsHBF">vsHBF</a></li><li data-type='method'><a href="w-geo.html#.vsNCEER">vsNCEER</a></li></ul></li></ul>
     
 </nav>
 
@@ -175,7 +175,10 @@
 <p>calc(kind, rows, opt): kind為'SPT'、'CPT'或'VS'; 各層之數值欄位與opt之數值鍵只認有效數字(有限數或去頭尾空白後為十進位之字串, 見wsemi之isenum), '0x10'、'Infinity'、'1e400'、±Infinity與非數字同
 opt以wsemi之getOptReader讀取(只讀一般物件之自有屬性); opt.unitSvSvp必給('kPa'或'MPa'), opt.methods為方法名陣列
 waterLevelUsual、waterLevelDesign、Mw、PGA、vibrationType、coe_a依rows[0] -&gt; opt -&gt; 預設取值: opt之waterLevelUsual、waterLevelDesign、vibrationType、coe_a給了而無效取預設0、0、1、0.8(opt.debug為true時警告); opt.Mw、opt.PGA無預設, 皆無有效值即拋錯
-給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算
+給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算; 沿用時十進位字串與數字同以Number轉值並檢查應力上限(單位kPa、MPa皆檢查), unitSvSvp為'MPa'者再乘1000換算; NaN、±Infinity視為無效值而全部改由calcVerticalStress計算(不拋錯)
+SPT、VS只給sv、svp(svpUsual、svpDesign皆未給)時: waterLevelUsual與waterLevelDesign皆未給(皆取預設0), 或皆給且相等, 則以svp作為svpUsual與svpDesign(不新增輸出欄); 兩水位值不同, 或只給其一(即使取預設後值相同), 則svp無法區分常時與設計水位, 該列err記錄訊息且各方法因缺svpUsual、svpDesign而FS為空字串(中點深度位於地下水位以上等不使用應力之非液化判定除外); CPT不受影響
+某層無法計算垂直應力(經calcVerticalStress)時, 該層與其下各層之sv、svpUsual、svpDesign為空字串(其上各層不受影響), err保留輸入列既有之err並接上原因, 各方法因缺應力而FS為空字串(不使用應力之非液化判定除外)
+calc('VS')輸出各方法欄位'&lt;方法&gt;-CRR75、CRR、CSR、FS、stateFS、err'(形狀同SPT), 不輸出PL、H1、沉陷
 mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非有效數字時於err記錄「&lt;鍵&gt;[&lt;值&gt;]非數字」</p>
 <p>Unit Test: <a href="https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefaction.test.js">Github</a></p></li></ul></dd>
     
@@ -183,7 +186,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line8483">line 8483</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line8185">line 8185</a>
     </li></ul></dd>
     
 
@@ -227,7 +230,10 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
 <p>calc(kind, rows, opt): kind為'SPT'、'CPT'或'VS'; 各層之數值欄位與opt之數值鍵只認有效數字(有限數或去頭尾空白後為十進位之字串, 見wsemi之isenum), '0x10'、'Infinity'、'1e400'、±Infinity與非數字同
 opt以wsemi之getOptReader讀取(只讀一般物件之自有屬性); opt.unitSvSvp必給('kPa'或'MPa'), opt.methods為方法名陣列
 waterLevelUsual、waterLevelDesign、Mw、PGA、vibrationType、coe_a依rows[0] -&gt; opt -&gt; 預設取值: opt之waterLevelUsual、waterLevelDesign、vibrationType、coe_a給了而無效取預設0、0、1、0.8(opt.debug為true時警告); opt.Mw、opt.PGA無預設, 皆無有效值即拋錯
-給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算
+給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算; 沿用時十進位字串與數字同以Number轉值並檢查應力上限(單位kPa、MPa皆檢查), unitSvSvp為'MPa'者再乘1000換算; NaN、±Infinity視為無效值而全部改由calcVerticalStress計算(不拋錯)
+SPT、VS只給sv、svp(svpUsual、svpDesign皆未給)時: waterLevelUsual與waterLevelDesign皆未給(皆取預設0), 或皆給且相等, 則以svp作為svpUsual與svpDesign(不新增輸出欄); 兩水位值不同, 或只給其一(即使取預設後值相同), 則svp無法區分常時與設計水位, 該列err記錄訊息且各方法因缺svpUsual、svpDesign而FS為空字串(中點深度位於地下水位以上等不使用應力之非液化判定除外); CPT不受影響
+某層無法計算垂直應力(經calcVerticalStress)時, 該層與其下各層之sv、svpUsual、svpDesign為空字串(其上各層不受影響), err保留輸入列既有之err並接上原因, 各方法因缺應力而FS為空字串(不使用應力之非液化判定除外)
+calc('VS')輸出各方法欄位'&lt;方法&gt;-CRR75、CRR、CSR、FS、stateFS、err'(形狀同SPT), 不輸出PL、H1、沉陷
 mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非有效數字時於err記錄「&lt;鍵&gt;[&lt;值&gt;]非數字」</p>
 <p>Unit Test: <a href="https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefaction.test.js">Github</a></p>
 </div>
@@ -240,7 +246,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let rowsIn = `[{"sampleId":"S-1","depthStart":"0","depthEnd":"3.5","depth":"1.75","N60":"8","w":"20.8","GS":"2.7","e":"0.86","LL":"32.5","PI":"11.4","soilClassification":"CL","D50":"","D10":"","FC":"76.09999847","rd":"14.21150662","PGA":"0.612","Mw":"7.6","waterLevelUsual":"0","waterLevelDesign":"0"},...]`rowsIn = JSON.parse(rowsIn)// console.log('rowsIn',rowsIn)let rowsOut = calcLiquefaction.calc('SPT', rowsIn)// console.log('rowsOut',rowsOut)fs.writeFileSync('./rowsIn.json', JSON.stringify(rowsIn), 'utf8')fs.writeFileSync('./rowsOut.json', JSON.stringify(rowsOut), 'utf8')// let mat = w.ltdtkeysheads2mat(rowsOut)// w.downloadExcelFileFromData('./mat.xlsx', 'mat', mat)</code></pre>
+    <pre class="prettyprint"><code>let rowsIn = `[{"sampleId":"S-1","depthStart":"0","depthEnd":"3.5","N60":"8","w":"20.8","GS":"2.7","e":"0.86","LL":"32.5","PI":"11.4","soilClassification":"CL","D50":"","D10":"","FC":"76.09999847","rd":"14.21150662","PGA":"0.612","Mw":"7.6","waterLevelUsual":"0","waterLevelDesign":"0"},{"sampleId":"S-2","depthStart":"3.5","depthEnd":"5","N60":"12","w":"23.1","GS":"2.68","e":"0.72","LL":"","PI":"4","soilClassification":"SM","D50":"0.2","D10":"0.03","FC":"22.5","rd":"15.2","PGA":"0.612","Mw":"7.6","waterLevelUsual":"0","waterLevelDesign":"0"},{"sampleId":"S-3","depthStart":"5","depthEnd":"6.5","N60":"15","w":"21.4","GS":"2.69","e":"0.68","LL":"","PI":"5","soilClassification":"SM","D50":"0.25","D10":"0.04","FC":"18.3","rd":"15.6","PGA":"0.612","Mw":"7.6","waterLevelUsual":"0","waterLevelDesign":"0"}]`rowsIn = JSON.parse(rowsIn)// console.log('rowsIn',rowsIn)let rowsOut = calcLiquefaction.calc('SPT', rowsIn, { unitSvSvp: 'kPa' }) //未給sv、svp，故由rsat、rd經calcVerticalStress計算(kPa)，rsat由rd、GS、e反算// console.log('rowsOut',rowsOut)// rowsOut[0]['sv'] = 32.858225806451614// rowsOut[0]['sptHBF2017-FS'] = 10// rowsOut[1]['svpUsual'] = 38.567846961740436// rowsOut[1]['sptHBF2017-CRR'] = 0.2977830726921088// rowsOut[1]['sptHBF2017-FS'] = 0.3756823637904579// rowsOut[2]['sptHBF2017-FS'] = 0.40549015909399155fs.writeFileSync('./rowsIn.json', JSON.stringify(rowsIn), 'utf8')fs.writeFileSync('./rowsOut.json', JSON.stringify(rowsOut), 'utf8')// let mat = w.ltdtkeysheads2mat(rowsOut)// w.downloadExcelFileFromData('./mat.xlsx', 'mat', mat)</code></pre>
 
 
 
@@ -3026,7 +3032,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcVerticalStress.mjs.html">calcVerticalStress.mjs</a>, <a href="calcVerticalStress.mjs.html#line504">line 504</a>
+        <a href="calcVerticalStress.mjs.html">calcVerticalStress.mjs</a>, <a href="calcVerticalStress.mjs.html#line513">line 513</a>
     </li></ul></dd>
     
 
@@ -3468,7 +3474,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
 
         
 <div class="param-desc">
-    <p>回傳計算後數據陣列</p>
+    <p>回傳計算後數據陣列；某樣本無法計算(如該樣本需要之rd或rsat非數值)時，該樣本之err欄記錄訊息(輸入已有之err保留於前，常時與設計水位之計算訊息同則僅記一次)，該樣本(首個無法計算之層，常時或設計水位任一計算失敗者)之sv、svpUsual、svpDesign一律為空字串；該樣本以下各層因缺其重量，sv、svpUsual、svpDesign亦一律為空字串，err另加<code>invalid rows[k]: must be preceded only by layers with calculable vertical stress, but rows[n] is not</code>(k為該層序號，n為首個無法計算之層序號)；該樣本以上各層不受影響；單位為MPa時空字串維持空字串</p>
 </div>
 
 
@@ -4618,6 +4624,747 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     <dd>
         
 <span class="param-type">Array</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id=".cptShibata"><span class="type-signature type-signature-static">(static) </span>cptShibata<span class="signature">(row)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>CPT法(cptShibata)液化分析: Shibata &amp; Teparaksa(1988), Evaluation of liquefaction potentials of soils using cone penetration tests, Soils and Foundations 28(2), 49-60</p>
+<p>公式(qc與應力以kgf/cm2計, PGA以g計, D50以mm計):
+qc1 = 1.7/(σ0'+0.7)<em>qc, 式(1), σ0'為常時垂直有效應力svpUsual, qc為輸入之錐頭阻抗(非qt校正值)
+t = (τ/σ0') = 0.1</em>(Mw-1)<em>PGA</em>(sv/svpDesign)<em>(1-0.015</em>depth), 式(2), 原式適用深度&lt;25m, 無MSF(原文以地震規模M直接入式, 此處以Mw代入; 本分析於depth&gt;20m時已視為非液化)
+C2 = 1(D50&gt;=0.25)或D50/0.25
+(qc1)cr = C2*(50+200*(t-0.1)/(t+0.1)), 式(6), 臨界正規化錐頭貫入阻抗, t&lt;=0.06時其值&lt;=0而無意義
+FS定義取自Shibata &amp; Teparaksa(1987), 京大防災研年報30 B-2: FS = (τ/σ0')l/(τ/σ0'), (τ/σ0')l = 0.1+0.2*((qc1/C2-50)/(250-qc1/C2)); 1988年文獻無FS之定義(只判qc1&lt;(qc1)cr即液化)
+qc1/C2&gt;=250判為非液化(FS取3, CRR與CSR為'-', stateFS記qc1/C2&gt;=250), 但svpDesign為0時依既有慣例CSR=1e20、FS=0(優先於非液化判定)
+輸出欄位: CRR=(τ/σ0')l(無因次), CSR=t(無因次), FS=CRR/CSR(上限3), qc1(kgf/cm2), qc1cr(式(6), 單位kPa, t&lt;=0.06時為'-'; 只隨t與C2、與qc1無關, 故判為非液化時亦輸出), rrd=1-0.015*depth
+t&lt;=0(PGA、sv為0, Mw&lt;=1, rrd&lt;=0)時依既有慣例FS取3並於stateFS記明因子
+與舊版之差異: 舊版以(MSF-1)取代(Mw-1)、使用qt、以qc1/qc1cr為FS; 其qc1cr之max(qc1cr, 0.1)為以兩個引數呼叫lodash max(只取單一陣列, 回傳undefined), 使qc1cr、CSR、FS恆為空字串、err記FS非數字; CSR欄舊為qc1cr(kgf/cm2)、今為t</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6094">line 6094</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-examples">Example</h5>
+    
+    <pre class="prettyprint"><code>待補充</code></pre>
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>row</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>輸入數據物件</p>
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>ver</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>'1988'</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入版本字串，預設'1988'</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>waterLevelDesign</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>0</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地下水位數字，單位m，預設0</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>depth</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本所在中點深度數字，單位m</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>coe_a</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>0.8</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入錐頭淨面積比數字，預設0.8，僅用於共通欄位之qt</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>qc</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入錐頭阻抗數字，單位MPa</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>fs</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入袖管摩擦力數字，單位MPa，僅用於共通欄位</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>u2</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入孔隙水壓數字，單位MPa，僅用於共通欄位</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>svp</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之垂直有效應力數字，單位(kN/m2)，有給時複寫svpUsual與svpDesign</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>svpUsual</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之常時垂直有效應力數字，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>svpDesign</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之設計垂直有效應力數字，係考慮waterLevelDesign計算而得，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>sv</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之垂直總應力數字，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>PGA</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地表最大水平加速度數字，單位(g)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>Mw</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地震矩規模數字</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>D50</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本平均粒徑數字，單位mm</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳計算後數據物件</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
 
 
 
@@ -5973,7 +6720,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="relaPorous.mjs.html">relaPorous.mjs</a>, <a href="relaPorous.mjs.html#line262">line 262</a>
+        <a href="relaPorous.mjs.html">relaPorous.mjs</a>, <a href="relaPorous.mjs.html#line266">line 266</a>
     </li></ul></dd>
     
 
@@ -7270,7 +8017,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line1495">line 1495</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line1497">line 1497</a>
     </li></ul></dd>
     
 
@@ -7963,7 +8710,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line1908">line 1908</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line1910">line 1910</a>
     </li></ul></dd>
     
 
@@ -8616,7 +9363,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line2308">line 2308</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line2310">line 2310</a>
     </li></ul></dd>
     
 
@@ -9383,7 +10130,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line934">line 934</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line936">line 936</a>
     </li></ul></dd>
     
 
@@ -10000,7 +10747,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line2892">line 2892</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line2894">line 2894</a>
     </li></ul></dd>
     
 
@@ -10837,6 +11584,1594 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
 
 
         
+            
+
+    
+
+    <h4 class="name" id=".vsAndrus"><span class="type-signature type-signature-static">(static) </span>vsAndrus<span class="signature">(row)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>Vs法(vsAndrus)液化分析: Andrus &amp; Stokoe(2000)式, 依Andrus等(2003, NIST GCR 03-854)式2.7至2.11與Youd等(2001)之式22</p>
+<p>公式(單位: 應力kPa, Vs m/s):
+Vs1 = Cvs<em>Vs, Cvs = min((100/svpUsual)^0.25, 1.4)(svpUsual為0時取1.4); Vs以現地量測值計, 故以量測時之常時有效應力svpUsual正規化(CSR仍用設計有效應力svpDesign)
+V</em> = 215(FC&lt;=5)、215-0.5*(FC-5)(5&lt;FC&lt;35)、200(FC&gt;=35)
+CRR7.5 = 0.022*(Vs1/100)^2 + 2.8*(1/(V*-Vs1) - 1/V*), 僅Vs1&lt;V<em>有定義; Vs1&gt;=V</em>判為不液化(FS取3, CRR與CSR為'-', stateFS記Vs1&gt;=V*), 但svpDesign為0時依既有慣例CSR=1e20、FS=0(優先於不液化判定)
+CRR75 = CRR7.5(Vs1*)之值, CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-2.56; CSR = 0.65</em>PGA*(sv/svpDesign)<em>rd, rd為Blake有理式; FS = CRR/CSR(上限3)
+與舊版之差異: Vs1正規化(舊版Vs/sqrt(svpDesign))、MSF指數(舊版-3.3)、刪除CRR75之0.1下限(文獻無此下限; 舊版max(CRR75, 0.1)為以兩個引數呼叫lodash max, 回傳undefined, 使CRR75、CRR、FS恆為空字串)、新增Vs1&gt;=V</em>之不液化判定與svpUsual之輸入</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6911">line 6911</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-examples">Example</h5>
+    
+    <pre class="prettyprint"><code>待補充</code></pre>
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>row</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>輸入數據物件</p>
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>waterLevelDesign</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>0</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地下水位數字，單位m，預設0</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>depth</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本所在中點深度數字，單位m</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>Vs</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本剪力波速數字，單位m/s</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>FC</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本細粒料含量數字，單位%</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>svpUsual</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之常時垂直有效應力數字(量測Vs時之應力)，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>svpDesign</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之設計垂直有效應力數字，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>sv</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之垂直總應力數字，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>PGA</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地表最大水平加速度數字，單位(g)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>Mw</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地震矩規模數字</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳計算後數據物件</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id=".vsHBF"><span class="type-signature type-signature-static">(static) </span>vsHBF<span class="signature">(row)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>Vs法(vsHBF)液化分析: 公式來源未確認(待取得原始資料), 本版數值不變</p>
+<p>公式: CRR75 = 0.09(Vs1&lt;=100)或0.09+0.00022<em>Vs100cs/(1-Vs100cs/135), Vs100cs = min(Kv</em>(Vs1-100), 134.5), Kv在FC&lt;=10時為1、否則為0.00029<em>FC^2-0.00355</em>FC+1.00651; MSF = (Mw/7.5)^-3.3; CSR = 0.65<em>PGA</em>(sv/svpDesign)<em>rd, rd為Blake有理式
+其Vs1以Vs/sqrt(svpDesign)計(非文獻之Vs</em>(100/svp)^0.25): 於一般輸入(Vs1&lt;=100)時CRR75恆取常數0.09, 故FS與Vs無關(僅隨sv、svpDesign、PGA、Mw、depth變化), 勿據此判讀Vs之影響
+每次計算(算式段)於err記入固定提示「公式來源未確認」, 不影響FS之輸出</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6853">line 6853</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-examples">Example</h5>
+    
+    <pre class="prettyprint"><code>待補充</code></pre>
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>row</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>輸入數據物件</p>
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>waterLevelDesign</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>0</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地下水位數字，單位m，預設0</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>depth</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本所在中點深度數字，單位m</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>Vs</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本剪力波速數字，單位m/s</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>FC</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本細粒料含量數字，單位%</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>svpDesign</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之設計垂直有效應力數字，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>sv</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之垂直總應力數字，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>PGA</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地表最大水平加速度數字，單位(g)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>Mw</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地震矩規模數字</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳計算後數據物件</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id=".vsNCEER"><span class="type-signature type-signature-static">(static) </span>vsNCEER<span class="signature">(row)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>Vs法(vsNCEER)液化分析: NCEER-97-0022(Youd &amp; Idriss 1997, 含Andrus &amp; Stokoe 1997)之1997年版, 非Youd等(2001)之式(2001年版之Vs段已改用vsAndrus之參數)</p>
+<p>公式(單位: 應力kPa, Vs m/s):
+Vs1 = Cvs<em>Vs, Cvs = min((100/svpUsual)^0.25, 1.4)(svpUsual為0時取1.4); 以量測時之常時有效應力svpUsual正規化(CSR仍用svpDesign)
+Vs1c = 220(FC&lt;=5)、220-(FC-5)<em>2/3(5&lt;FC&lt;35)、200(FC&gt;=35): 文獻只給FC小於5%、約20%、大於或等於35%之220、210、200三點, 中間FC之線性內插為本套件之選擇(恰過FC=20時210)
+CRR7.5 = 0.03</em>(Vs1/100)^2 + 0.9</em>(1/(Vs1c-Vs1) - 1/Vs1c), 僅Vs1&lt;Vs1c有定義; Vs1&gt;=Vs1c判為不液化(FS取3, CRR與CSR為'-', stateFS記Vs1&gt;=Vs1c), 但svpDesign為0時依既有慣例CSR=1e20、FS=0
+CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-3.3(Mw&lt;=7.5)、(Mw/7.5)^-2.56(Mw&gt;7.5); CSR = 0.65</em>PGA*(sv/svpDesign)*rd, rd為Blake有理式; FS = CRR/CSR(上限3)
+與舊版之差異: Vs1正規化(舊版Vs/sqrt(svpDesign))、Vs1c之FC=35取200(舊版210)與中間FC之線性、Mw&gt;7.5之MSF指數、刪除CRR75之0.1下限(舊版max(CRR75, 0.1)為以兩個引數呼叫lodash max, 回傳undefined, 使CRR75、CRR、FS恆為空字串)、新增Vs1&gt;=Vs1c之不液化判定與svpUsual之輸入</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6971">line 6971</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-examples">Example</h5>
+    
+    <pre class="prettyprint"><code>待補充</code></pre>
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>row</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>輸入數據物件</p>
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>waterLevelDesign</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>0</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地下水位數字，單位m，預設0</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>depth</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本所在中點深度數字，單位m</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>Vs</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本剪力波速數字，單位m/s</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>FC</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本細粒料含量數字，單位%</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>svpUsual</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之常時垂直有效應力數字(量測Vs時之應力)，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>svpDesign</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之設計垂直有效應力數字，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>sv</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之垂直總應力數字，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>PGA</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地表最大水平加速度數字，單位(g)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>Mw</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設計地震矩規模數字</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳計算後數據物件</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
     
 
     
@@ -10856,7 +13191,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sun Dec 13 2026 16:04:03 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 15 2026 12:12:56 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
