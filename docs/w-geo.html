@@ -186,7 +186,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line8185">line 8185</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line8195">line 8195</a>
     </li></ul></dd>
     
 
@@ -11610,7 +11610,7 @@ CRR75 = CRR7.5(Vs1*)之值, CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-2.56; CSR = 0.65
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6911">line 6911</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6921">line 6921</a>
     </li></ul></dd>
     
 
@@ -12141,16 +12141,25 @@ CRR75 = CRR7.5(Vs1*)之值, CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-2.56; CSR = 0.65
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>Vs法(vsHBF)液化分析: 公式來源未確認(待取得原始資料), 本版數值不變</p>
-<p>公式: CRR75 = 0.09(Vs1&lt;=100)或0.09+0.00022<em>Vs100cs/(1-Vs100cs/135), Vs100cs = min(Kv</em>(Vs1-100), 134.5), Kv在FC&lt;=10時為1、否則為0.00029<em>FC^2-0.00355</em>FC+1.00651; MSF = (Mw/7.5)^-3.3; CSR = 0.65<em>PGA</em>(sv/svpDesign)<em>rd, rd為Blake有理式
-其Vs1以Vs/sqrt(svpDesign)計(非文獻之Vs</em>(100/svp)^0.25): 於一般輸入(Vs1&lt;=100)時CRR75恆取常數0.09, 故FS與Vs無關(僅隨sv、svpDesign、PGA、Mw、depth變化), 勿據此判讀Vs之影響
-每次計算(算式段)於err記入固定提示「公式來源未確認」, 不影響FS之輸出</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>Vs法(vsHBF)液化分析: 雙曲線液化強度曲線, 依李柏毅(2011)碩士論文§2.3.4式(2-31)至(2-45)與圖2-18; 原法為黃俊鴻、楊志文、陳正興(2005)《地工技術》第103期(本套件未取得原文)</p>
+<p>公式(單位: 應力kPa, Vs m/s; 換算σ'v為kgf/cm2時沿用本套件之g=9.81):
+Vs1 = Vs*(1/σ'v)^0.25, σ'v為常時有效垂直應力svpUsual(kgf/cm2); Vs為0時Vs1取0(svpUsual為0則其餘Vs之Vs1為Infinity)
+Kv = 1(FC&lt;=10)、0.00029<em>FC^2-0.00355</em>FC+1.0065(FC&gt;10; 於FC=10連續); (Vs100)cs = Kv*(Vs1-100)
+CRR75 = 0.09(Vs1&lt;=100)、0.09+0.00022*(Vs100)cs/(1-(Vs100)cs/135)(Vs1&gt;100且(Vs100)cs&lt;135); (Vs100)cs&gt;=135判為不液化(FS取3, CRR與CSR為'-', stateFS記Vs100cs[&lt;值&gt;]&gt;=135), 但svpDesign為0時依既有慣例CSR=1e20、FS=0且CRR為'-'(優先於不液化判定; 此時(Vs100)cs&lt;135者CRR為數值、CSR=1e20、FS約0)
+CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-2.56; CSR = 0.65</em>PGA*(sv/svpDesign)<em>rd(CSR用設計有效應力svpDesign), rd為Blake有理式; FS = CRR/CSR(上限3)
+取法與論文自身之矛盾:
+(1)【待確認】正規化之次方: 論文式(2-36)為0.25次方而圖2-18為平方根, 兩者矛盾; 本套件暫取0.25次方(剪力波速之正規化於Youd等(2001)式(21)與Andrus等(2003)皆為0.25次方; 應力取常時之理由同vsAndrus). 取得下列任一文獻核對後才能定案: 原法2005年原文(《地工技術》第103期, 第53至64頁), 或楊志文(2003)國立中央大學碩士論文〈全機率土壤液化評估法之研究〉§2.3.3; 定案前不得逕改為平方根, 亦不得刪除本註記
+(2)Kv之常數: 論文改用之0.9使Kv於FC=10由1跳至0.8935、FC約25.7以下細粒料反使強度降低, 本套件採原式之1.0065(於FC=10連續)
+(3)MSF: 論文式(2-45)印為(7.5/Mw)為倒置之誤植, 依圖2-18之形取(Mw/7.5); 指數取論文採用之-2.56(同vsAndrus)
+於論文附錄案例(47筆液化、27筆非液化)以本式判對33與23筆, 平方根版為39與23筆; 僅供參考, 不足以定案次方(見(1)), 本式未加'Cvs&lt;=1.4'之上限(來源無此上限)
+邊界: 數學上恰為135之輸入可能因浮點捨入算得略小於135(如134.99999999999997)而走雙曲線分支, 此時CRR為極大值而FS仍取上限3, 與恰為135者(CRR與CSR為'-', stateFS記Vs100cs[135]&gt;=135)僅CRR、CSR、stateFS之呈現不同; svpUsual為無效值時, 中點深度大於20m或位於設計水位以上者FS仍為10(stateFS照記), 但CRR與CSR為''且err記svpUsual之訊息(同vsAndrus、vsNCEER)
+與舊版之差異: Vs1改為Vs</em>(1/σ'v)^0.25(舊版Vs/sqrt(svpDesign), 且應力以kPa代入, 使一般輸入之Vs1低於100、CRR75恆為0.09、FS與Vs無關)、應力改取svpUsual(新增svpUsual之輸入)、MSF指數-3.3改為-2.56、Kv常數1.00651改為1.0065、刪除(Vs100)cs之134.5封頂並新增(Vs100)cs&gt;=135之不液化判定、刪除每次計算於err記入之固定提示「公式來源未確認」</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6853">line 6853</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6857">line 6857</a>
     </li></ul></dd>
     
 
@@ -12428,6 +12437,44 @@ CRR75 = CRR7.5(Vs1*)之值, CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-2.56; CSR = 0.65
 
         <tr>
             
+                <td class="name"><code>svpUsual</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入樣本中點深度之常時垂直有效應力數字(量測Vs時之應力)，單位(kN/m2)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
                 <td class="name"><code>svpDesign</code></td>
             
 
@@ -12655,7 +12702,7 @@ CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-3.3(Mw&lt;=7.5)、(Mw/7.5)^-2.56(Mw&gt;7.5);
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6971">line 6971</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6981">line 6981</a>
     </li></ul></dd>
     
 
@@ -13191,7 +13238,7 @@ CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-3.3(Mw&lt;=7.5)、(Mw/7.5)^-2.56(Mw&gt;7.5);
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 15 2026 12:36:02 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 15 2026 14:39:06 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

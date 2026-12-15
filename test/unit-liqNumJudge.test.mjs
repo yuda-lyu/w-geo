@@ -97,8 +97,7 @@ let baseVs = () => ({ depth: 4, waterLevelDesign: 1, Vs: 150, FC: 20, sv: 76, sv
 
 let kSptCommon = ['depth', 'waterLevelDesign', 'N60', 'FC', 'svpUsual', 'svpDesign', 'sv', 'PGA', 'Mw']
 let kCptCommon = ['depth', 'waterLevelDesign', 'coe_a', 'qc', 'fs', 'u2', 'svpUsual', 'svpDesign', 'sv', 'PGA', 'Mw']
-let kVsCommon = ['depth', 'waterLevelDesign', 'Vs', 'FC', 'svpDesign', 'sv', 'PGA', 'Mw']
-let kVsUsual = [...kVsCommon, 'svpUsual'] //vsAndrus、vsNCEER以svpUsual正規化Vs1(ge1094c), 須為有效數字; vsHBF不讀svpUsual
+let kVs = ['depth', 'waterLevelDesign', 'Vs', 'FC', 'svpUsual', 'svpDesign', 'sv', 'PGA', 'Mw'] //三法皆以svpUsual正規化Vs1(vsAndrus、vsNCEER自ge1094c, vsHBF自第1232項), 須為有效數字
 
 let methodCases = [
     { kind: 'SPT', m: 'sptSeed', base: baseSpt, keys: kSptCommon },
@@ -117,9 +116,9 @@ let methodCases = [
     { kind: 'CPT', m: 'cptKuAndJuang2012', base: baseCpt, keys: kCptCommon, ovKeys: ['svp'] },
     { kind: 'CPT', m: 'cptOlsen1997', base: baseCpt, keys: kCptCommon, ovKeys: ['svp'] },
     { kind: 'CPT', m: 'cptShibata1988', base: baseCpt, keys: [...kCptCommon, 'D50'], ovKeys: ['svp'] },
-    { kind: 'VS', m: 'vsHBF', base: baseVs, keys: kVsCommon },
-    { kind: 'VS', m: 'vsAndrus', base: baseVs, keys: kVsUsual },
-    { kind: 'VS', m: 'vsNCEER', base: baseVs, keys: kVsUsual },
+    { kind: 'VS', m: 'vsHBF', base: baseVs, keys: kVs },
+    { kind: 'VS', m: 'vsAndrus', base: baseVs, keys: kVs },
+    { kind: 'VS', m: 'vsNCEER', base: baseVs, keys: kVs },
 ]
 
 let callMethod = (kind, m, row) => {
@@ -134,7 +133,7 @@ let callMethod = (kind, m, row) => {
 describe(`unit-liqNumJudge: 各液化方法之輸入參數以有效數字判定(N1; 方法經 calcLiquefaction.mLiques 直接呼叫)`, function() {
 
     //前提: 各方法之base之err不含任何受測鍵之訊息(「<鍵>[」), 否則下列「err含<鍵>[<值>]」之案無鑑別力
-    //註: 本前提只檢查err不含受測鍵之訊息, 不要求FS為數值(vsHBF之err恆含固定提示「公式來源未確認」, 不含受測鍵)
+    //註: 本前提只檢查err不含受測鍵之訊息, 不要求FS為數值
     for (let mc of methodCases) {
         it(`${mc.m}: base 有效輸入之 err 不含受測鍵之訊息(前提)`, function() {
             let r = callMethod(mc.kind, mc.m, mc.base())
@@ -650,14 +649,14 @@ describe(`unit-liqNumJudge: 改動行上之既有門檻、轉值之下游與閘�
         }
     })
 
-    //vsHBF: sv、svpDesign以Number轉值後參與CRR、CSR之運算
-    it(`vsHBF: 有效輸入之 CRR、CSR、FS 為有限數且 err 僅為固定提示; sv、svpDesign 為十進位字串時結果同數字`, function() {
+    //vsHBF: svpUsual、sv、svpDesign以Number轉值後參與Vs1、CRR、CSR之運算
+    it(`vsHBF: 有效輸入之 CRR、CSR、FS 為有限數且 err 為空; svpUsual、sv、svpDesign 為十進位字串時結果同數字`, function() {
         let r0 = callMethod('VS', 'vsHBF', baseVs())
         for (let k of ['CRR', 'CSR', 'FS']) {
             assert.ok(typeof r0[k] === 'number' && Number.isFinite(r0[k]), `${k}須為有限數`)
         }
-        assert.strictEqual(r0.err, '公式來源未確認') //ge1094c裁示4: vsHBF公式來源未確認之固定提示, 不影響FS
-        let rS = callMethod('VS', 'vsHBF', { ...baseVs(), sv: '76', svpDesign: ' 46.57 ' })
+        assert.strictEqual(r0.err, '')
+        let rS = callMethod('VS', 'vsHBF', { ...baseVs(), sv: '76', svpUsual: ' 46.57 ', svpDesign: ' 46.57 ' })
         assert.deepStrictEqual(rS, r0)
     })
 

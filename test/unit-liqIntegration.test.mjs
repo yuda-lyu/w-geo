@@ -69,6 +69,8 @@ let rowsSpt = () => ([
     { depthStart: 6, depthEnd: 8, soilClassification: 'SM', N60: 18, FC: 25, PI: 5, rsat: 19.2, rd: 17.2 },
 ])
 let rowsVs = () => rowsSpt().map((v, i) => ({ depthStart: v.depthStart, depthEnd: v.depthEnd, Vs: 150 + 20 * i, FC: v.FC, rsat: v.rsat, rd: v.rd }))
+//Vs 較低之列(各層 Vs 為 rowsVs 者減 70): 三法依文獻式於淺層對 Vs 150 以上多判為不液化(Vs1>=V* 或 (Vs100)cs>=135, CRR 為 '-'), 供前提「CRR 有數值」有足夠之液化層
+let rowsVsLow = () => rowsVs().map((v) => ({ ...v, Vs: v.Vs - 70 }))
 let vsMs = ['vsHBF', 'vsAndrus', 'vsNCEER']
 let vsKeys = ['CRR75', 'CRR', 'CSR', 'FS', 'stateFS', 'err']
 
@@ -692,13 +694,13 @@ describe(`unit-liqIntegration: E 只給sv、svp時(SPT、VS)之svpUsual、svpDes
         assert.ok(String(r[1]['sptHBF2017-err']).indexOf('svpUsual[abc]非數字') >= 0)
     })
 
-    //VS: 只讀svpDesign
+    //VS: 三法皆讀 svpUsual(Vs1 之正規化)與 svpDesign(CSR); 兩水位相等時二者同為 svp(第1232項前 vsHBF 只讀 svpDesign)
     for (let wl of [{}, { waterLevelUsual: 1, waterLevelDesign: 1 }]) {
-        it(`VS 只給 sv、svp, 兩水位皆未給或相等(${JSON.stringify(wl)}): 各方法欄位同 svpDesign=svp 之輸入`, function() {
+        it(`VS 只給 sv、svp, 兩水位皆未給或相等(${JSON.stringify(wl)}): 各方法欄位同 svpUsual=svpDesign=svp 之輸入`, function() {
             let optv = { PGA: 0.3, Mw: 7, ...wl }
-            let st = calc('VS', rowsVs(), { ...optv, waterLevelUsual: wl.waterLevelUsual ?? 0, waterLevelDesign: wl.waterLevelDesign ?? 0 }).map((x) => ({ sv: x.sv, svpDesign: x.svpDesign }))
-            let a = calc('VS', rowsVs().map((v, i) => ({ ...v, sv: st[i].sv, svp: st[i].svpDesign })), optv)
-            let b = calc('VS', rowsVs().map((v, i) => ({ ...v, sv: st[i].sv, svpUsual: st[i].svpDesign, svpDesign: st[i].svpDesign })), optv)
+            let st = calc('VS', rowsVsLow(), { ...optv, waterLevelUsual: wl.waterLevelUsual ?? 0, waterLevelDesign: wl.waterLevelDesign ?? 0 }).map((x) => ({ sv: x.sv, svpDesign: x.svpDesign }))
+            let a = calc('VS', rowsVsLow().map((v, i) => ({ ...v, sv: st[i].sv, svp: st[i].svpDesign })), optv)
+            let b = calc('VS', rowsVsLow().map((v, i) => ({ ...v, sv: st[i].sv, svpUsual: st[i].svpDesign, svpDesign: st[i].svpDesign })), optv)
             let nCRR = 0
             for (let i = 0; i < a.length; i++) {
                 for (let m of vsMs) {

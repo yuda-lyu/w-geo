@@ -109,7 +109,7 @@ let mergeFS = (oldFS, newFS) => {
 1. FS=3  : HBF法特有: PI值>7視為非液化
 1. FS=3  : HBF法特有: N160cs>=39視為非液化
 1. FS=3  : NCEER法特有: N160cs>=30視為非液化
-1. FS=3  : Vs法(vsAndrus、vsNCEER)特有: Vs1>=V*(vsNCEER為Vs1c)視為非液化(svpDesign=0時依既有慣例FS=0優先)
+1. FS=3  : Vs法(vsAndrus、vsNCEER、vsHBF)特有: Vs1>=V*(vsNCEER為Vs1c; vsHBF為(Vs100)cs>=135)視為非液化(svpDesign=0時依既有慣例FS=0優先)
 1. FS=3  : Shibata法(cptShibata1988)特有: qc1/C2>=250視為非液化(svpDesign=0時依既有慣例FS=0優先)
 1. FS=3  : JRA法特有: 地下水低於地表下10m以下視為非液化
 1. FS=3  : JRA法特有: 細料含量>35%且PI值>=15視為非液化
@@ -6513,12 +6513,12 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
 }
 
 
-//vsCore, 三個Vs法(vsHBF、vsAndrus、vsNCEER)共用之輸入檢查、應力折減係數rd、CRR、CSR與FS(ge1094c由三法重複之本文抽出)
-//  useSvpUsual: 該法是否以svpUsual正規化Vs1(vsAndrus、vsNCEER為true, 須為有效非負數字; vsHBF為false, 不讀svpUsual)
-//  notice: 該法之固定提示(非空字串時於算式段開始處記入err, 不影響FS; vsHBF用)
-//  fnCrr75({ Vs, FC, svpUsual, svpDesign, Mw }): 各法專屬之MSF與CRR75, 回傳{ MSF, CRR75, Vs1, Vstar, nameVstar }
-//    Vstar非null者為文獻式之適用上限(Vs1須小於Vstar): Vs1>=Vstar時文獻判為不液化, CRR75為null(式無定義)
-function vsCore({ waterLevelDesign, depth, Vs, FC, svpUsual, svpDesign, sv, PGA, Mw }, useSvpUsual, notice, fnCrr75) {
+//vsCore, 三個Vs法(vsHBF、vsAndrus、vsNCEER)共用之輸入檢查、應力折減係數rd、CRR、CSR與FS
+//  三法皆以常時有效應力svpUsual正規化Vs1(Vs為現地量測值), 故svpUsual須為有效非負數字
+//  fnCrr75({ Vs, FC, svpUsual, svpDesign, Mw }): 各法專屬之MSF與CRR75, 回傳{ MSF, CRR75, value, limit, nameValue, nameLimit }
+//    value為判定不液化之比較量(vsAndrus、vsNCEER為Vs1, vsHBF為(Vs100)cs), limit為其門檻(V*、Vs1c、135), nameValue與nameLimit為兩者於stateFS之名稱(nameLimit為空字串時門檻只記值)
+//    value>=limit時文獻判為不液化, CRR75為null(式無定義或不適用)
+function vsCore({ waterLevelDesign, depth, Vs, FC, svpUsual, svpDesign, sv, PGA, Mw }, fnCrr75) {
     let err = []
     let MSF = ''
     let CRR75 = ''
@@ -6630,24 +6630,22 @@ function vsCore({ waterLevelDesign, depth, Vs, FC, svpUsual, svpDesign, sv, PGA,
 
         }
 
-        //check svpUsual, 供Vs1之正規化(Vs為現地量測值, 以量測時之常時垂直有效應力正規化, 與SPT之CN同; 見帳本R-LIQ-LIT-01); 僅vsAndrus、vsNCEER使用, vsHBF不使用故不檢查
-        if (useSvpUsual) {
-            if (!isFinNum(svpUsual)) {
-                err.push(`svpUsual${brk(svpUsual)}非數字`)
+        //check svpUsual, 供Vs1之正規化(Vs為現地量測值, 以量測時之常時垂直有效應力正規化, 與SPT之CN同; 見帳本R-LIQ-LIT-01)
+        if (!isFinNum(svpUsual)) {
+            err.push(`svpUsual${brk(svpUsual)}非數字`)
+            return ret() //重大錯誤直接報錯結束
+        }
+        else {
+
+            //cdbl
+            svpUsual = Number(svpUsual)
+
+            //check
+            if (svpUsual < 0) {
+                err.push(`svpUsual${brk(svpUsual)}<0`)
                 return ret() //重大錯誤直接報錯結束
             }
-            else {
 
-                //cdbl
-                svpUsual = Number(svpUsual)
-
-                //check
-                if (svpUsual < 0) {
-                    err.push(`svpUsual${brk(svpUsual)}<0`)
-                    return ret() //重大錯誤直接報錯結束
-                }
-
-            }
         }
 
         //check svpDesign
@@ -6741,11 +6739,6 @@ function vsCore({ waterLevelDesign, depth, Vs, FC, svpUsual, svpDesign, sv, PGA,
         return ret() //觸發延遲報錯並結束
     }
 
-    //固定提示
-    if (isestr(notice)) {
-        err.push(notice)
-    }
-
     //rrd, 應力折減係數
     let rrd = (1 - 0.4113 * depth ** 0.5 + 0.04052 * depth + 0.001753 * depth ** 1.5) / (1 - 0.4177 * depth ** 0.5 + 0.05729 * depth - 0.006205 * depth ** 1.5 + 0.00121 * depth ** 2)
 
@@ -6754,17 +6747,18 @@ function vsCore({ waterLevelDesign, depth, Vs, FC, svpUsual, svpDesign, sv, PGA,
     MSF = m.MSF
     CRR75 = m.CRR75
 
-    //超出文獻式適用範圍: Vs1>=V*時文獻判為不液化(CRR式於Vs1=V*發散、其後為負或無意義之正值, 不得以下限代之)
-    if (m.Vstar !== null && m.Vs1 >= m.Vstar) {
+    //超出文獻式適用範圍: 比較量>=門檻時文獻判為不液化(vsAndrus、vsNCEER: Vs1>=V*或Vs1c, CRR式於等號處發散、其後為負或無意義之正值; vsHBF: (Vs100)cs>=135, 分母1-(Vs100)cs/135為0或負; 皆不得以下限代之)
+    if (m.value >= m.limit) {
+        let txtNoliq = `${m.nameValue}${brk(m.value)}>=${m.nameLimit}${m.nameLimit === '' ? m.limit : brk(m.limit)}`
         if (svpDesign > 0) {
-            stateFS.push(`Vs1${brk(m.Vs1)}>=${m.nameVstar}${brk(m.Vstar)}`)
+            stateFS.push(txtNoliq)
             CRR = '-' //尚未計算CRR故複寫「-」
             CSR = '-' //尚未計算CSR故複寫「-」
             FS = mergeFS(FS, limFSNoliqForSpec)
             return ret() //已於while區塊外, 無錯誤並結束
         }
         //svpDesign為0: 既有慣例(CSR=1e20, FS約為0)優先於不液化判定; 式於範圍外無CRR, 故CRR為「-」、FS直接取0
-        stateFS.push(`svpDesign${brk(svpDesign)}=0且Vs1${brk(m.Vs1)}>=${m.nameVstar}${brk(m.Vstar)}，FS強制改為0`)
+        stateFS.push(`svpDesign${brk(svpDesign)}=0且${txtNoliq}，FS強制改為0`)
         CRR = '-'
         CSR = 1e20
         FS = 0
@@ -6830,11 +6824,20 @@ function vsCore({ waterLevelDesign, depth, Vs, FC, svpUsual, svpDesign, sv, PGA,
 
 
 /**
- * Vs法(vsHBF)液化分析: 公式來源未確認(待取得原始資料), 本版數值不變
+ * Vs法(vsHBF)液化分析: 雙曲線液化強度曲線, 依李柏毅(2011)碩士論文§2.3.4式(2-31)至(2-45)與圖2-18; 原法為黃俊鴻、楊志文、陳正興(2005)《地工技術》第103期(本套件未取得原文)
  *
- * 公式: CRR75 = 0.09(Vs1<=100)或0.09+0.00022*Vs100cs/(1-Vs100cs/135), Vs100cs = min(Kv*(Vs1-100), 134.5), Kv在FC<=10時為1、否則為0.00029*FC^2-0.00355*FC+1.00651; MSF = (Mw/7.5)^-3.3; CSR = 0.65*PGA*(sv/svpDesign)*rd, rd為Blake有理式
- * 其Vs1以Vs/sqrt(svpDesign)計(非文獻之Vs*(100/svp)^0.25): 於一般輸入(Vs1<=100)時CRR75恆取常數0.09, 故FS與Vs無關(僅隨sv、svpDesign、PGA、Mw、depth變化), 勿據此判讀Vs之影響
- * 每次計算(算式段)於err記入固定提示「公式來源未確認」, 不影響FS之輸出
+ * 公式(單位: 應力kPa, Vs m/s; 換算σ'v為kgf/cm2時沿用本套件之g=9.81):
+ *   Vs1 = Vs*(1/σ'v)^0.25, σ'v為常時有效垂直應力svpUsual(kgf/cm2); Vs為0時Vs1取0(svpUsual為0則其餘Vs之Vs1為Infinity)
+ *   Kv = 1(FC<=10)、0.00029*FC^2-0.00355*FC+1.0065(FC>10; 於FC=10連續); (Vs100)cs = Kv*(Vs1-100)
+ *   CRR75 = 0.09(Vs1<=100)、0.09+0.00022*(Vs100)cs/(1-(Vs100)cs/135)(Vs1>100且(Vs100)cs<135); (Vs100)cs>=135判為不液化(FS取3, CRR與CSR為'-', stateFS記Vs100cs[<值>]>=135), 但svpDesign為0時依既有慣例CSR=1e20、FS=0且CRR為'-'(優先於不液化判定; 此時(Vs100)cs<135者CRR為數值、CSR=1e20、FS約0)
+ *   CRR = CRR75*MSF, MSF = (Mw/7.5)^-2.56; CSR = 0.65*PGA*(sv/svpDesign)*rd(CSR用設計有效應力svpDesign), rd為Blake有理式; FS = CRR/CSR(上限3)
+ * 取法與論文自身之矛盾:
+ *   (1)【待確認】正規化之次方: 論文式(2-36)為0.25次方而圖2-18為平方根, 兩者矛盾; 本套件暫取0.25次方(剪力波速之正規化於Youd等(2001)式(21)與Andrus等(2003)皆為0.25次方; 應力取常時之理由同vsAndrus). 取得下列任一文獻核對後才能定案: 原法2005年原文(《地工技術》第103期, 第53至64頁), 或楊志文(2003)國立中央大學碩士論文〈全機率土壤液化評估法之研究〉§2.3.3; 定案前不得逕改為平方根, 亦不得刪除本註記
+ *   (2)Kv之常數: 論文改用之0.9使Kv於FC=10由1跳至0.8935、FC約25.7以下細粒料反使強度降低, 本套件採原式之1.0065(於FC=10連續)
+ *   (3)MSF: 論文式(2-45)印為(7.5/Mw)為倒置之誤植, 依圖2-18之形取(Mw/7.5); 指數取論文採用之-2.56(同vsAndrus)
+ *   於論文附錄案例(47筆液化、27筆非液化)以本式判對33與23筆, 平方根版為39與23筆; 僅供參考, 不足以定案次方(見(1)), 本式未加'Cvs<=1.4'之上限(來源無此上限)
+ * 邊界: 數學上恰為135之輸入可能因浮點捨入算得略小於135(如134.99999999999997)而走雙曲線分支, 此時CRR為極大值而FS仍取上限3, 與恰為135者(CRR與CSR為'-', stateFS記Vs100cs[135]>=135)僅CRR、CSR、stateFS之呈現不同; svpUsual為無效值時, 中點深度大於20m或位於設計水位以上者FS仍為10(stateFS照記), 但CRR與CSR為''且err記svpUsual之訊息(同vsAndrus、vsNCEER)
+ * 與舊版之差異: Vs1改為Vs*(1/σ'v)^0.25(舊版Vs/sqrt(svpDesign), 且應力以kPa代入, 使一般輸入之Vs1低於100、CRR75恆為0.09、FS與Vs無關)、應力改取svpUsual(新增svpUsual之輸入)、MSF指數-3.3改為-2.56、Kv常數1.00651改為1.0065、刪除(Vs100)cs之134.5封頂並新增(Vs100)cs>=135之不液化判定、刪除每次計算於err記入之固定提示「公式來源未確認」
  *
  * @memberOf w-geo
  * @param {Object} row 輸入數據物件
@@ -6842,6 +6845,7 @@ function vsCore({ waterLevelDesign, depth, Vs, FC, svpUsual, svpDesign, sv, PGA,
  * @param {Number} [row.depth] 輸入樣本所在中點深度數字，單位m
  * @param {Number} [row.Vs] 輸入樣本剪力波速數字，單位m/s
  * @param {Number} [row.FC] 輸入樣本細粒料含量數字，單位%
+ * @param {Number} [row.svpUsual] 輸入樣本中點深度之常時垂直有效應力數字(量測Vs時之應力)，單位(kN/m2)
  * @param {Number} [row.svpDesign] 輸入樣本中點深度之設計垂直有效應力數字，單位(kN/m2)
  * @param {Number} [row.sv] 輸入樣本中點深度之垂直總應力數字，單位(kN/m2)
  * @param {Number} [row.PGA] 輸入設計地表最大水平加速度數字，單位(g)
@@ -6851,34 +6855,40 @@ function vsCore({ waterLevelDesign, depth, Vs, FC, svpUsual, svpDesign, sv, PGA,
  * 待補充
  */
 function vsHBF(row) {
-    return vsCore(row, false, '公式來源未確認', ({ Vs, FC, svpDesign, Mw }) => {
+    return vsCore(row, ({ Vs, FC, svpUsual, Mw }) => {
 
-        //MSF, 規模修正因子
-        //let MSF = (Mw / 7.5) ** (-1.11) //原莊長賢excel使用
-        let MSF = (Mw / 7.5) ** (-3.3)
+        //MSF, 規模修正因子(論文式(2-45)印為(7.5/Mw)為倒置之誤植, 依圖2-18之形取(Mw/7.5); 指數取論文採用之-2.56)
+        let MSF = (Mw / 7.5) ** (-2.56)
 
-        let Vs1 = 1 / Math.sqrt(svpDesign) * Vs
-        //待確認此處svpDesign,Vs的單位
+        //Vs1, 以常時有效垂直應力(kgf/cm2)之0.25次方正規化; Vs為0時取0(svpUsual為0時σ'v^-0.25為Infinity, 0*Infinity為NaN); 以σ'v^(-0.25)計算而不先取倒數, 免極小之σ'v使倒數溢位為Infinity
+        //待確認: 次方現取0.25, 另一可能為平方根(0.5), 定案依據見本函數JSDoc〈取法與論文自身之矛盾〉(1); 若改為平方根, 須同改本式、JSDoc、README、sgud之規則帳本(R-LIQ-LIT-01規則4)與狀態、test/tools/liqRefLit.mjs及相關測試之期望值
+        let Vs1 = 0
+        if (Vs !== 0) {
+            Vs1 = Vs * (svpUsual * cvru) ** (-0.25)
+        }
+
+        //Kv, 於FC=10連續(論文改用之常數0.9於FC=10由1跳至0.8935, 不採)
         let Kv
         if (FC <= 10) {
             Kv = 1.0
         }
         else {
-            Kv = 0.00029 * FC ** 2 - 0.00355 * FC + 1.00651
+            Kv = 0.00029 * FC ** 2 - 0.00355 * FC + 1.0065
         }
-        let Vs100cs = Kv * (Vs1 - 100)
-        Vs100cs = Math.min(Vs100cs, 135 - 0.5)
 
-        //CRR75
+        //(Vs100)cs
+        let Vs100cs = Kv * (Vs1 - 100)
+
+        //CRR75, (Vs100)cs>=135之式無定義(判為不液化, 由vsCore處理)
         let CRR75 = null
         if (Vs1 <= 100) {
             CRR75 = 0.09
         }
-        else {
+        else if (Vs100cs < 135) {
             CRR75 = 0.09 + 0.00022 * Vs100cs / (1 - Vs100cs / 135)
         }
 
-        return { MSF, CRR75, Vs1, Vstar: null, nameVstar: '' }
+        return { MSF, CRR75, value: Vs100cs, limit: 135, nameValue: 'Vs100cs', nameLimit: '' }
     })
 }
 
@@ -6909,7 +6919,7 @@ function vsHBF(row) {
  * 待補充
  */
 function vsAndrus(row) {
-    return vsCore(row, true, null, ({ Vs, FC, svpUsual, Mw }) => {
+    return vsCore(row, ({ Vs, FC, svpUsual, Mw }) => {
 
         //MSF, 規模修正因子
         let MSF = (Mw / 7.5) ** (-2.56)
@@ -6938,7 +6948,7 @@ function vsAndrus(row) {
             CRR75 = a * (Vs1 / 100) ** 2 + b * (1 / (Vstar - Vs1) - 1 / Vstar)
         }
 
-        return { MSF, CRR75, Vs1, Vstar, nameVstar: 'V*' }
+        return { MSF, CRR75, value: Vs1, limit: Vstar, nameValue: 'Vs1', nameLimit: 'V*' }
     })
 }
 
@@ -6969,7 +6979,7 @@ function vsAndrus(row) {
  * 待補充
  */
 function vsNCEER(row) {
-    return vsCore(row, true, null, ({ Vs, FC, svpUsual, Mw }) => {
+    return vsCore(row, ({ Vs, FC, svpUsual, Mw }) => {
 
         //MSF, 規模修正因子, Mw<=7.5為-3.3, Mw>7.5為-2.56
         let MSF
@@ -7004,7 +7014,7 @@ function vsNCEER(row) {
             CRR75 = a * (Vs1 / 100) ** 2 + b * (1 / (Vs1c - Vs1) - 1 / Vs1c)
         }
 
-        return { MSF, CRR75, Vs1, Vstar: Vs1c, nameVstar: 'Vs1c' }
+        return { MSF, CRR75, value: Vs1, limit: Vs1c, nameValue: 'Vs1', nameLimit: 'Vs1c' }
     })
 }
 

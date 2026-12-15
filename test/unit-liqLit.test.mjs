@@ -1,6 +1,6 @@
 import assert from 'assert'
 import calcLiquefaction from '../src/calcLiquefaction.mjs'
-import { KGF, vstarAndrus, vstarNceer, msfOf, refVs, refHbf, shQc1, shC2, refShibata, shibataTable1 } from './tools/liqRefLit.mjs'
+import { KGF, KGF_PKG, vstarAndrus, vstarNceer, msfOf, refVs, refHbf, kvHbf, shQc1, shC2, refShibata, shibataTable1 } from './tools/liqRefLit.mjs'
 
 
 //規則 R-LIQ-LIT-01(sgud/rule/rulebook.md): 三個Vs法(vsAndrus、vsNCEER、vsHBF)與cptShibata1988之公式依文獻定義
@@ -10,7 +10,6 @@ import { KGF, vstarAndrus, vstarNceer, msfOf, refVs, refHbf, shQc1, shC2, refShi
 
 const VS = calcLiquefaction.mLiques.VS
 const CPT = calcLiquefaction.mLiques.CPT
-const KGF_PKG = 98.1
 
 //近似相等(相對容差)
 const near = (a, b, rel = 1e-9) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= rel * Math.max(Math.abs(a), Math.abs(b), 1e-300)
@@ -330,45 +329,326 @@ describe(`unit-liqLit: FS 隨 Vs 單調`, function() {
 })
 
 
-describe(`unit-liqLit: vsHBF(公式來源未確認; 數值不變, 固定提示記入err)`, function() {
+//vsHBF(裁示 1～5, 第 1232 項): 李柏毅(2011)碩士論文§2.3.4 式(2-31)～(2-45)、圖 2-18; 原法為黃俊鴻、楊志文、陳正興(2005, 本套件未取得原文)
+//  Vs1 = Vs·(1/σ'v)^0.25(σ'v: 常時有效垂直應力 svpUsual, kgf/cm2)、Kv(FC<=10 為 1; FC>10 為 0.00029FC^2-0.00355FC+1.0065)、(Vs100)cs=Kv(Vs1-100)>=135 不液化、
+//  CRR75 = 0.09(Vs1<=100) 或 0.09+0.00022(Vs100)cs/(1-(Vs100)cs/135)、MSF=(Mw/7.5)^-2.56、CSR=0.65·PGA·(sv/svpDesign)·rd
+//  手算值之基準: depth=0 使 rd=1、sv=200、svpDesign=100、PGA=0.2 使 CSR=0.65*0.2*2*1=0.26、Mw=7.5 使 MSF=1;
+//  本套件以 g=9.81 換算 kgf/cm2(1 kgf/cm2=98.1 kPa): svpUsual=98.1 為 σ'v=1、6.13125 為 0.0625(其 0.25 次方倒數為 2)、1569.6 為 16(其 0.25 次方倒數為 0.5)
+const hbfRow = (o = {}) => ({ waterLevelDesign: 0, depth: 0, Vs: 135, FC: 10, svpUsual: 98.1, svpDesign: 100, sv: 200, PGA: 0.2, Mw: 7.5, ...o })
+const hbfShown = (r) => `CRR75[${r.CRR75}] CRR[${r.CRR}] CSR[${r.CSR}] FS[${r.FS}] stateFS[${r.stateFS}] err[${r.err}]`
 
-    it(`vsHBF: CRR75、CRR、CSR、FS 與本輪前之式(refHbf)相對差<=1e-12, err 為固定提示「公式來源未確認」(不影響FS)`, function() {
-        let nHigh = 0
-        for (let depth of [2.5, 9.3]) {
-            for (let Vs of [80, 150, 200, 260, 400]) {
-                for (let FC of [0, 10, 20, 60]) {
-                    for (let svpDesign of [1, 4, 30, 80]) { //svpDesign小者使Vs1=Vs/sqrt(svpDesign)>100, 走式之第二分支
-                        for (let Mw of [6, 7.5]) {
-                            let row = { waterLevelDesign: 1, depth, Vs, FC, svpDesign, sv: 1.6 * svpDesign, PGA: 0.3, Mw }
+describe(`unit-liqLit: vsHBF 手算值(論文式 2-31～2-45 與本套件之取法; 期望值為手算, 算式見各案)`, function() {
+
+    it(`Vs1<=100: σ'v=1, Vs=90(Vs1=90): CRR75=0.09, CRR=0.09*MSF(=1)=0.09, FS=0.09/0.26=0.346154`, function() {
+        let r = VS.vsHBF(hbfRow({ Vs: 90 }))
+        assert.strictEqual(r.CRR75, 0.09, hbfShown(r))
+        assert.ok(near(r.CRR, 0.09, 1e-12), hbfShown(r))
+        assert.ok(near(r.CSR, 0.26, 1e-12), hbfShown(r))
+        assert.ok(near(r.FS, 0.09 / 0.26, 1e-12), hbfShown(r))
+        assert.strictEqual(r.err, '')
+        assert.strictEqual(r.stateFS, '')
+    })
+
+    it(`Vs1 恰為 100(式之分界): σ'v=1, Vs=100: CRR75=0.09; σ'v=0.0625(Vs1=Vs*2, 0.25 次方), Vs=50: Vs1=100 亦為 0.09(Vs1>100 之第二分支於此亦趨近 0.09)`, function() {
+        assert.strictEqual(VS.vsHBF(hbfRow({ Vs: 100 })).CRR75, 0.09)
+        let r = VS.vsHBF(hbfRow({ Vs: 50, svpUsual: 6.13125 }))
+        assert.ok(near(r.CRR75, 0.09, 1e-12), hbfShown(r))
+    })
+
+    it(`FC<=10 之第二分支: σ'v=1, Vs=135, FC=10(Kv=1): (Vs100)cs=1*(135-100)=35, CRR75=0.09+0.00022*35/(1-35/135)=0.09+0.0077*135/100=0.100395, FS=0.100395/0.26=0.386135; FC=0 同`, function() {
+        for (let FC of [10, 0]) {
+            let r = VS.vsHBF(hbfRow({ FC }))
+            assert.ok(near(r.CRR75, 0.100395, 1e-12), `FC=${FC} ${hbfShown(r)}`)
+            assert.ok(near(r.FS, 0.100395 / 0.26, 1e-12), `FC=${FC} ${hbfShown(r)}`)
+        }
+    })
+
+    it(`FC>10: σ'v=1, Vs=135, FC=30: Kv=0.00029*900-0.00355*30+1.0065=0.261-0.1065+1.0065=1.161, (Vs100)cs=1.161*35=40.635, CRR75=0.09+0.00022*40.635/(1-40.635/135)=0.09+0.0089397/0.699=0.1027893, FS=0.1027893/0.26=0.395343`, function() {
+        let r = VS.vsHBF(hbfRow({ FC: 30 }))
+        assert.ok(near(r.CRR75, 0.10278927038626609, 1e-9), hbfShown(r))
+        assert.ok(near(r.FS, 0.395343347639485, 1e-9), hbfShown(r))
+    })
+
+    it(`Vs1 之次方為 0.25(非論文圖 2-18 之平方根): σ'v=0.0625、Vs=60: Vs1=60*(1/0.0625)^0.25=60*2=120, (Vs100)cs=20, CRR75=0.09+0.0044/(1-20/135)=0.09+0.0044*135/115=0.0951652(平方根版為 Vs1=240、不液化); σ'v=16、Vs=400: Vs1=400*0.5=200, (Vs100)cs=100, CRR75=0.09+0.022*135/35=0.1748571(平方根版為 Vs1=100、0.09)`, function() {
+        let a = VS.vsHBF(hbfRow({ Vs: 60, svpUsual: 6.13125 }))
+        assert.ok(near(a.CRR75, 0.09516521739130435, 1e-9), hbfShown(a))
+        assert.notStrictEqual(a.CRR, '-', hbfShown(a))
+        let b = VS.vsHBF(hbfRow({ Vs: 400, svpUsual: 1569.6 }))
+        assert.ok(near(b.CRR75, 0.17485714285714285, 1e-9), hbfShown(b))
+        assert.ok(near(b.FS, 0.17485714285714285 / 0.26, 1e-9), hbfShown(b))
+    })
+
+    it(`單位: svpUsual 恰為 1 kgf/cm2(98.1 kPa)時 Vs1 等於 Vs(以 (Vs100)cs=Vs-100 驗: Vs=300、FC=10 得 200); 以 kPa 直接代入(Vs1=300*(1/98.1)^0.25=95.3)或換算 98.0665 皆不符`, function() {
+        let r = VS.vsHBF(hbfRow({ Vs: 300, FC: 10, svpUsual: 98.1 }))
+        assert.strictEqual(r.stateFS, 'Vs100cs[200]>=135', hbfShown(r))
+        //svpUsual=196.2(σ'v=2): Vs=250 時 Vs1=250*(1/2)^0.25=210.22, (Vs100)cs=110.22, CRR75=0.09+0.00022*110.22/(1-110.22/135)
+        let r2 = VS.vsHBF(hbfRow({ Vs: 250, FC: 10, svpUsual: 196.2 }))
+        let V2 = 250 * 0.5 ** 0.25 - 100
+        assert.ok(near(r2.CRR75, 0.09 + 0.00022 * V2 / (1 - V2 / 135), 1e-9), hbfShown(r2))
+    })
+
+    it(`MSF=(Mw/7.5)^-2.56(論文式(2-45)印為 (7.5/Mw) 為倒置之誤植, 依圖 2-18 之形): Mw=6, Vs=135, FC=10: MSF=0.8^-2.56=1.77047, CRR=0.100395*1.77047=0.177747, FS=0.177747/0.26=0.683641; 倒置式((7.5/6)^-2.56=0.5648, CRR=0.0567)與舊指數 -3.3(2.088)皆不符`, function() {
+        let r = VS.vsHBF(hbfRow({ Mw: 6 }))
+        assert.ok(near(r.CRR, 0.17774676993888316, 1e-9), hbfShown(r))
+        assert.ok(near(r.FS, 0.6836414228418582, 1e-9), hbfShown(r))
+        assert.ok(Math.abs(0.100395 * (7.5 / 6) ** -2.56 - r.CRR) > 0.05, '前提: 倒置式之 CRR 與採用者明顯不同')
+        assert.ok(Math.abs(0.100395 * 0.8 ** -3.3 - r.CRR) > 0.02, '前提: 舊指數 -3.3 之 CRR 與採用者明顯不同')
+    })
+
+    it(`(Vs100)cs 不封頂(舊版 min(…,134.5)): σ'v=1, Vs=234.9, FC=10: (Vs100)cs=134.9, CRR75=0.09+0.00022*134.9/(1-134.9/135)=0.09+0.00022*134.9*1350=40.1553(封頂於 134.5 者為 8.0793)`, function() {
+        let r = VS.vsHBF(hbfRow({ Vs: 234.9 }))
+        assert.ok(near(r.CRR75, 40.1553, 1e-9), hbfShown(r))
+        assert.ok(near(r.CRR, 40.1553, 1e-9), hbfShown(r))
+        assert.strictEqual(r.FS, 3, '超過 3 者取 3')
+    })
+
+})
+
+
+describe(`unit-liqLit: vsHBF (Vs100)cs>=135 不液化(含等號)與其下緣`, function() {
+
+    it(`(Vs100)cs=135 恰為門檻(σ'v=1, Vs=235, FC=10): 不液化, FS=3, CRR 與 CSR 為 '-', CRR75 為 '', stateFS 為 Vs100cs[135]>=135, err 為空`, function() {
+        let r = VS.vsHBF(hbfRow({ Vs: 235 }))
+        assert.strictEqual(r.FS, 3, hbfShown(r))
+        assert.strictEqual(r.CRR, '-', hbfShown(r))
+        assert.strictEqual(r.CSR, '-', hbfShown(r))
+        assert.strictEqual(r.CRR75, '', hbfShown(r))
+        assert.strictEqual(r.stateFS, 'Vs100cs[135]>=135')
+        assert.strictEqual(r.err, '')
+    })
+
+    it(`下緣: (Vs100)cs=134.999999(Vs=234.999999): 液化層(CRR75 為有限數且極大, CRR、CSR 為數值, stateFS 不含 Vs100cs), FS 取上限 3`, function() {
+        let r = VS.vsHBF(hbfRow({ Vs: 234.999999 }))
+        assert.strictEqual(typeof r.CRR75, 'number', hbfShown(r))
+        assert.ok(Number.isFinite(r.CRR75) && r.CRR75 > 1e5, hbfShown(r))
+        assert.strictEqual(typeof r.CRR, 'number')
+        assert.ok(near(r.CSR, 0.26, 1e-12))
+        assert.ok(!r.stateFS.includes('Vs100cs'), hbfShown(r))
+        assert.strictEqual(r.FS, 3)
+    })
+
+    it(`數學上恰為 (Vs100)cs=135 而浮點算得 134.99999999999997 者(σ'v=(3/5)^4=0.1296 kgf/cm2 即 svpUsual=12.71376, Vs=141 使 Vs1=141/0.6=235; 外審指出): 可能走雙曲線分支(CRR 為極大值)而非 '-', FS 仍為 3、err 為空; 兩側 Vs=140.999999(液化層, CRR 極大)與 141.000001(不液化, CRR 為 '-')之 FS 亦為 3`, function() {
+        let at = (Vs) => VS.vsHBF(hbfRow({ Vs, svpUsual: 12.71376, depth: 2, svpDesign: 20, sv: 40 }))
+        let lo = at(140.999999)
+        let eq = at(141)
+        let hi = at(141.000001)
+        for (let r of [lo, eq, hi]) {
+            assert.strictEqual(r.FS, 3, hbfShown(r))
+            assert.strictEqual(r.err, '', hbfShown(r))
+        }
+        //前提: 兩側各走預期之分支(下側為數值之極大 CRR, 上側為不液化)
+        assert.ok(typeof lo.CRR === 'number' && lo.CRR > 1e5, hbfShown(lo))
+        assert.strictEqual(hi.CRR, '-', hbfShown(hi))
+        assert.strictEqual(hi.stateFS.slice(0, 7), 'Vs100cs', hbfShown(hi))
+        //恰等者依浮點之結果走兩分支之一(CRR 為 '-' 或極大值), 兩者之 FS 皆為 3
+        assert.ok(eq.CRR === '-' || (typeof eq.CRR === 'number' && eq.CRR > 1e10), hbfShown(eq))
+    })
+
+    it(`以 Kv 判:FC=30(Kv=1.161)時 (Vs100)cs=135 之 Vs1=100+135/1.161=216.2791: 其上不液化(stateFS 記值)、其下為液化層`, function() {
+        let Vs1c = 100 + 135 / 1.161
+        let up = VS.vsHBF(hbfRow({ FC: 30, Vs: Vs1c + 0.001 }))
+        assert.strictEqual(up.CRR, '-', hbfShown(up))
+        assert.ok(/^Vs100cs\[135\.0\d+\]>=135$/.test(up.stateFS), hbfShown(up))
+        let dn = VS.vsHBF(hbfRow({ FC: 30, Vs: Vs1c - 0.001 }))
+        assert.strictEqual(typeof dn.CRR, 'number', hbfShown(dn))
+    })
+
+    it(`svpDesign=0 之既有慣例優先(同 vsAndrus): (Vs100)cs>=135 且 svpDesign=0 者 CSR=1e20、CRR='-'、FS=0, stateFS 記 svpDesign[0]=0且Vs100cs[<值>]>=135，FS強制改為0`, function() {
+        let r = VS.vsHBF(hbfRow({ Vs: 300, svpDesign: 0, sv: 0 }))
+        assert.strictEqual(r.CSR, 1e20, hbfShown(r))
+        assert.strictEqual(r.CRR, '-', hbfShown(r))
+        assert.strictEqual(r.FS, 0, hbfShown(r))
+        assert.strictEqual(r.stateFS, 'svpDesign[0]=0且Vs100cs[200]>=135，FS強制改為0')
+        assert.strictEqual(r.err, '')
+        //(Vs100)cs<135 且 svpDesign=0: CSR=1e20、CRR 為數值、FS 約 0
+        let r2 = VS.vsHBF(hbfRow({ Vs: 150, svpDesign: 0, sv: 0 }))
+        assert.strictEqual(r2.CSR, 1e20)
+        assert.strictEqual(typeof r2.CRR, 'number')
+        assert.ok(r2.FS >= 0 && r2.FS < 1e-15, hbfShown(r2))
+    })
+
+    it(`depth>20 與地下水位以上先於 (Vs100)cs 判定(FS=10, CRR 與 CSR 為 '-', stateFS 只記深度或水位, 不比較 (Vs100)cs)`, function() {
+        let r = VS.vsHBF(hbfRow({ depth: 25, Vs: 400 }))
+        assert.strictEqual(r.FS, 10)
+        assert.strictEqual(r.CRR, '-')
+        assert.strictEqual(r.stateFS, 'depth[25]>20')
+        let r2 = VS.vsHBF(hbfRow({ depth: 1, waterLevelDesign: 3, Vs: 400 }))
+        assert.strictEqual(r2.FS, 10)
+        assert.strictEqual(r2.stateFS, 'depth[1]<waterLevelDesign[3]')
+        assert.strictEqual(r2.err, '')
+    })
+
+    it(`svpUsual 之邊界: 為 0 時 Vs1=Infinity(Vs>0), 不液化(FS=3, stateFS 記 Vs100cs[Infinity]>=135, 無 NaN); Vs=0 且 svpUsual=0 時 Vs1 取 0(CRR75=0.09, FS 為有限數, 不得為 NaN)`, function() {
+        let r = VS.vsHBF(hbfRow({ svpUsual: 0, Vs: 1 }))
+        assert.strictEqual(r.FS, 3, hbfShown(r))
+        assert.strictEqual(r.CRR, '-')
+        assert.strictEqual(r.CSR, '-')
+        assert.strictEqual(r.stateFS, 'Vs100cs[Infinity]>=135')
+        assert.strictEqual(r.err, '')
+        let z = VS.vsHBF(hbfRow({ svpUsual: 0, Vs: 0 }))
+        assert.strictEqual(z.CRR75, 0.09, hbfShown(z))
+        assert.ok(Number.isFinite(z.FS) && Number.isFinite(z.CRR) && Number.isFinite(z.CSR), hbfShown(z))
+        assert.strictEqual(z.err, '')
+        assert.ok(!/NaN/.test(hbfShown(z)))
+    })
+
+    it(`Vs 為 -0 或字串 '-0'(視同 0, 外審指出): svpUsual=0 與 98.1 時 Vs1 皆取 0, CRR75=0.09, FS=0.09/0.26(不得因 -0*Infinity 為 NaN 而使 CRR 與 FS 落為 0)`, function() {
+        for (let Vs of [-0, '-0', ' -0 ']) {
+            for (let svpUsual of [0, 98.1]) {
+                let r = VS.vsHBF(hbfRow({ Vs, svpUsual }))
+                assert.strictEqual(r.CRR75, 0.09, `Vs[${JSON.stringify(Vs)}] svpUsual[${svpUsual}] ${hbfShown(r)}`)
+                assert.ok(near(r.CRR, 0.09, 1e-12), hbfShown(r))
+                assert.ok(near(r.FS, 0.09 / 0.26, 1e-12), hbfShown(r))
+                assert.strictEqual(r.err, '', hbfShown(r))
+            }
+        }
+    })
+
+    it(`極小之 svpUsual 與極小之 Vs 同時出現(σ'v^-0.25 有限而其倒數溢位者; 外審指出): svpUsual=1e-310、Vs=1e-80 之 Vs1=1e-80*(98.1/1e-310)^0.25=0.00995<100, CRR75=0.09, FS=0.09/0.26(不得因倒數溢位為 Infinity 而誤判不液化); 與參考解(冪次分別作用)相對差<=1e-9`, function() {
+        let o = hbfRow({ svpUsual: 1e-310, Vs: 1e-80 })
+        let r = VS.vsHBF(o)
+        assert.strictEqual(r.CRR75, 0.09, hbfShown(r))
+        assert.strictEqual(r.stateFS, '', hbfShown(r))
+        assert.strictEqual(r.err, '', hbfShown(r))
+        assert.ok(near(r.FS, 0.09 / 0.26, 1e-12), hbfShown(r))
+        let ref = refHbf(o)
+        assert.ok(near(ref.Vs1, 0.00995215776177, 1e-9), `前提: 參考解之 Vs1[${ref.Vs1}]`)
+        assert.ok(near(r.FS, ref.FS, 1e-9), `${hbfShown(r)} 參考解 FS[${ref.FS}]`)
+    })
+
+    it(`極小之 svpUsual(1e-300、5e-324)與極大之 Vs(1e308): 不拋錯、無 NaN, 為不液化`, function() {
+        for (let o of [{ svpUsual: 1e-300, Vs: 100 }, { svpUsual: 5e-324, Vs: 100 }, { svpUsual: 1e-300, Vs: 1e308 }, { svpUsual: 98.1, Vs: 1e308 }]) {
+            let r = VS.vsHBF(hbfRow(o))
+            assert.ok(!/NaN/.test(hbfShown(r)), hbfShown(r))
+            assert.strictEqual(r.FS, 3, hbfShown(r))
+            assert.strictEqual(r.CRR, '-')
+            assert.strictEqual(r.err, '')
+        }
+    })
+
+})
+
+
+describe(`unit-liqLit: vsHBF Kv 於 FC=10 兩側連續(原式 1.0065, 論文改用之 0.9 不採)`, function() {
+
+    it(`FC=10、10+1e-9、10+1e-6 之 CRR75 連續(Vs1=135, Kv 由 1 連續增為 1+0.00225*(FC-10)): 相鄰差 <= 1e-9; 0.9 版於 FC=10 跳為 0.8935 者(CRR75 約 0.0990)不符`, function() {
+        let at = (FC) => VS.vsHBF(hbfRow({ FC })).CRR75
+        let a = at(10)
+        assert.ok(Math.abs(at(10 + 1e-9) - a) <= 1e-12, `10+1e-9: ${at(10 + 1e-9)} vs ${a}`)
+        assert.ok(Math.abs(at(10 + 1e-6) - a) <= 1e-8, `10+1e-6: ${at(10 + 1e-6)} vs ${a}`)
+        assert.ok(a - 0.09 > 0.0103, '前提: FC=10 之 CRR75 明顯大於 0.09(連續性才有鑑別力)')
+    })
+
+    it(`FC>10 時 Kv>=1(不使細粒料反降低強度; 論文改用 0.9 者於 FC 約 25.7 以下 Kv<1): FC 於 10～100 之 CRR75 不小於 FC=10 者, 含 FC=25.7 附近`, function() {
+        let a = VS.vsHBF(hbfRow({ FC: 10 })).CRR75
+        for (let FC of [10.5, 12, 15, 20, 25.7, 26, 30, 50, 100]) {
+            let r = VS.vsHBF(hbfRow({ FC }))
+            assert.ok(r.CRR75 >= a, `FC[${FC}]: CRR75[${r.CRR75}]應>=${a}`)
+            assert.ok(kvHbf(FC) >= 1, `FC[${FC}]: Kv[${kvHbf(FC)}]`)
+        }
+    })
+
+})
+
+
+describe(`unit-liqLit: vsHBF 逐式比對獨立參考解(refHbf; 格點)`, function() {
+
+    it(`Vs1、CRR75、CRR、CSR、FS、不液化判定與參考解相對差<=1e-12(依 Vs、FC、σ'v、Mw、svpDesign 之格點; 含不液化、低、中、高四類格數之前提斷言)`, function() {
+        let n = { noliq: 0, low: 0, mid: 0, high: 0, all: 0 }
+        for (let depth of [2.5, 9.3, 19.9]) {
+            for (let Vs of [0, 80, 120, 150, 190, 230, 300, 600]) {
+                for (let FC of [0, 10, 10.01, 25, 60]) {
+                    for (let svpUsual of [0, 6.13125, 40, 98.1, 150, 1569.6]) {
+                        for (let Mw of [6, 7.5, 8.3]) {
+                            let svpDesign = 55.76
+                            let row = { waterLevelDesign: 1, depth, Vs, FC, svpUsual, svpDesign, sv: 95, PGA: 0.3, Mw }
                             let ref = refHbf(row)
                             let r = VS.vsHBF(row)
-                            check(near(r.CRR75, ref.CRR75, 1e-12) && near(r.CRR, ref.CRR, 1e-12) && near(r.CSR, ref.CSR, 1e-12) && near(r.FS, ref.FS, 1e-12), 'vsHBF數值', row, r)
-                            check(r.err === '公式來源未確認', 'err為固定提示', row, r)
-                            if (ref.Vs1 > 100) {
-                                nHigh++
+                            check(r.err === '', 'err為空', row, r)
+                            check(Number.isFinite(ref.Vs1) || ref.Vs1 === Infinity, 'ref之Vs1非NaN', row, ref)
+                            n.all++
+                            if (ref.noliq) {
+                                n.noliq++
+                                check(r.FS === 3 && r.CRR === '-' && r.CSR === '-' && r.CRR75 === '', '不液化', row, r)
+                                check(/^Vs100cs\[[^\]]+\]>=135$/.test(r.stateFS), 'stateFS', row, r)
+                                if (Number.isFinite(ref.Vs100cs)) {
+                                    check(near(Number(/\[([^\]]+)\]/.exec(r.stateFS)[1]), ref.Vs100cs, 1e-12), 'stateFS之值', row, r)
+                                }
+                            }
+                            else {
+                                check(near(r.CRR75, ref.CRR75, 1e-12) && near(r.CRR, ref.CRR, 1e-12) && near(r.CSR, ref.CSR, 1e-12) && near(r.FS, ref.FS, 1e-12), 'vsHBF數值', row, r)
+                                if (ref.Vs1 <= 100) {
+                                    n.low++
+                                }
+                                else if (ref.Vs100cs < 100) {
+                                    n.mid++
+                                }
+                                else {
+                                    n.high++
+                                }
                             }
                         }
                     }
                 }
             }
         }
-        assert.ok(nHigh > 20, `前提: Vs1>100(式之第二分支)之格數[${nHigh}]不足`)
+        assert.ok(n.noliq > 100 && n.low > 100 && n.mid > 100 && n.high > 30, `前提: 各類格數不足 ${JSON.stringify(n)}`)
     })
 
-    it(`vsHBF: 一般輸入(Vs1=Vs/sqrt(svpDesign)<=100)之FS與Vs無關(CRR75恆為0.09), 勿據此判讀Vs之影響`, function() {
-        let fss = new Set()
-        for (let Vs of [60, 100, 150, 200, 250]) {
-            let r = VS.vsHBF({ waterLevelDesign: 1, depth: 5, Vs, FC: 10, svpDesign: 55.76, sv: 95, PGA: 0.3, Mw: 7.5 })
-            assert.strictEqual(r.CRR75, 0.09)
-            fss.add(r.FS)
+})
+
+
+describe(`unit-liqLit: vsHBF 之應力角色(Vs1 以 svpUsual 正規化, CSR 以 svpDesign)與 FS 隨 Vs 單調`, function() {
+
+    it(`只改 svpUsual: CRR 改變而 CSR 不變; 只改 svpDesign(sv 不變): CSR 改變(與 svpDesign 成反比)而 CRR 不變`, function() {
+        let base = VS.vsHBF(hbfRow({ Vs: 120, svpUsual: 98.1, svpDesign: 80, sv: 128 }))
+        let u = VS.vsHBF(hbfRow({ Vs: 120, svpUsual: 70, svpDesign: 80, sv: 128 }))
+        assert.strictEqual(base.CSR, u.CSR, 'CSR不隨svpUsual')
+        assert.notStrictEqual(base.CRR, u.CRR, 'CRR隨svpUsual')
+        assert.ok(typeof base.CRR === 'number' && typeof u.CRR === 'number', '前提: 兩者皆為液化層')
+        let d = VS.vsHBF(hbfRow({ Vs: 120, svpUsual: 98.1, svpDesign: 40, sv: 128 }))
+        assert.strictEqual(base.CRR, d.CRR, 'CRR不隨svpDesign')
+        assert.notStrictEqual(base.CSR, d.CSR, 'CSR隨svpDesign')
+        assert.ok(near(d.CSR / base.CSR, 2, 1e-12), 'svpDesign減半則CSR加倍')
+    })
+
+    it(`FS 隨 Vs 不減(Vs 60～400 每 2): 於 FC、Mw、svpUsual 之各組合; Vs1>100 且 FS<3 時嚴格增大; 越過 (Vs100)cs=135 後取 3`, function() {
+        let nStrict = 0
+        let nNoliq = 0
+        for (let FC of [0, 20, 35]) {
+            for (let Mw of [6.5, 7.5, 8]) {
+                for (let svpUsual of [60, 98.1, 200]) {
+                    let prev = null
+                    for (let Vs = 60; Vs <= 400; Vs += 2) {
+                        let row = hbfRow({ Vs, FC, Mw, svpUsual, svpDesign: 80, sv: 128 })
+                        let r = VS.vsHBF(row)
+                        check(typeof r.FS === 'number', 'FS為數值', row, r)
+                        let ref = refHbf(row)
+                        check(near(r.FS, ref.FS, 1e-12), 'FS同參考解', row, { FS: r.FS, ref: ref.FS })
+                        if (r.CRR === '-') {
+                            nNoliq++
+                        }
+                        if (prev !== null) {
+                            check(r.FS >= prev.FS, 'FS不減', row, { prev: prev.FS, FS: r.FS })
+                            if (prev.FS < 3 && ref.Vs1 > 100 && prev.Vs1 > 100) {
+                                check(r.FS > prev.FS, 'Vs1>100且FS<3時嚴格增大', row, { prev: prev.FS, FS: r.FS })
+                                nStrict++
+                            }
+                        }
+                        prev = { FS: r.FS, Vs1: ref.Vs1 }
+                    }
+                }
+            }
         }
-        assert.strictEqual(fss.size, 1)
+        assert.ok(nStrict > 300 && nNoliq > 100, `前提: 嚴格增大之比較數[${nStrict}]與非液化格數[${nNoliq}]不足`)
     })
 
-    it(`vsHBF: 非液化(depth>20)時不記固定提示(err為空)`, function() {
-        let r = VS.vsHBF({ waterLevelDesign: 1, depth: 25, Vs: 150, FC: 10, svpDesign: 55.76, sv: 95, PGA: 0.3, Mw: 7.5 })
-        assert.strictEqual(r.FS, 10)
-        assert.strictEqual(r.err, '')
+    it(`一般輸入(depth=5、FC=15、σ'v=svpDesign=55.76 kPa、PGA=0.3、Mw=7.5)下 Vs 60～400 之 FS 至少取到 5 個相異值(不再與 Vs 無關; 舊版恆為一值)`, function() {
+        let fss = new Set()
+        for (let Vs = 60; Vs <= 400; Vs += 20) {
+            fss.add(VS.vsHBF({ waterLevelDesign: 1, depth: 5, Vs, FC: 15, svpUsual: 55.76, svpDesign: 55.76, sv: 95, PGA: 0.3, Mw: 7.5 }).FS)
+        }
+        assert.ok(fss.size >= 5, `相異值數[${fss.size}]`)
     })
 
 })

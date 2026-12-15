@@ -143,12 +143,12 @@ console.log(wg.relaPorous(null, null, 2.7, 0.86))
 - **`calcVerticalStress` 之錯誤列**：某層之 `rd`、`rsat` 無法取得有效數字(且無可反算者)時，該層**與其下各層**之 `sv`、`svpUsual`、`svpDesign` 為 `''`(舊版僅該層為 `''`，其下各層以略過該層重量之累計值照算，得數值偏小之垂直應力，經 `calc` 之各方法得出看似正常之安全係數)；該層之上各層不受影響。`err` 一律保留：該層記原因(常時與設計水位兩次計算之訊息合併、去重，以 `, ` 連接；文字同舊版之 `<錯誤>.toString()`，如 `Error: 第 1 樣本飽和單位重(rsat)非數值: `)，其下各層記 `invalid rows[k]: must be preceded only by layers with calculable vertical stress, but rows[<首個無法計算之層>] is not`(只含索引，不含輸入值；其下之層自身亦無法計算者，先記自身訊息，再以 `, ` 接此訊息，自身訊息沿用既有字面而仍含輸入值)。`opt.unitSvSvp` 為 `'MPa'` 時只換算數字，`''` 維持 `''`(舊版 `'' / 1000` 得 0)。經 `calc`(SPT、CPT、VS)計算垂直應力者，該層與其下各層之 `err` 欄含上述訊息，各方法之安全係數為 `''`(中點深度位於地下水位以上等不使用應力之非液化判定仍得 `10`、`stateFS` 同現行)。呼叫端若把 `''` 之 `sv`、`svp` 視同 0 須同步修改；本套件內之呼叫端(`buildSvsAndSvps`、`calcCptUnitWeight` 之應力、`calcLiquefaction` 之各方法)已核對：前兩者之 `rd`、`rsat` 恆為有限數故不會產生錯誤列，各方法以有效數字判定 `sv`、`svpUsual`、`svpDesign`。
 - **`calc` 沿用給定之應力**：閘門(各層 `sv`、`svp` 是否有效)、MPa 換算與應力上下限之檢查現以同一個有效數字判定(wsemi `isenum`)。(1) `unitSvSvp` 為 `'MPa'`：字串之應力亦乘 1000(`Number(v) * 1000`，十進位字串與數字之結果逐位相同)；舊版僅型別為數字者才換算，字串之應力卻照常通過閘門而被當 kPa 使用(例：以 MPa 給 `sv: ' 60 '` 之淺層，舊版視為 60 kPa，不換算亦不檢查上限)。(2) **不論 `'kPa'`、`'MPa'`**：字串之應力現與數字同檢查上下限，超出即拋 `invalid <鍵>: must be <= the maximum vertical stress at the depth`(或 `>= the minimum …`)；舊版字串之應力不檢查(例：kPa 之 `sv: '1e2'` 於淺層，舊版照算，現拋)。(3) `number` 型別之 `NaN`、`±Infinity`：舊版之 `svp`、`svpUsual`、`svpDesign` 為此值時於檢查處拋 `invalid v: must be a valid number`；現與字串 `'Infinity'` 同視為無效而不拋錯——`svp` 無效而 `svpUsual`、`svpDesign` 皆有效時照用後二者；`sv`、或 `svp` 與 `svpUsual`／`svpDesign` 兩者皆無效者，全部改由 `calcVerticalStress` 計算。
 - **SPT、VS 只給 `sv`、`svp`**(未給 `svpUsual`、`svpDesign`，或二者為 `undefined`、`null`、`''`；經 `calc` 沿用給定之應力時)：舊版各方法之 `svpUsual` 非數字，安全係數為 `''`。現：`waterLevelUsual` 與 `waterLevelDesign` **皆未給**(最上層數據與 `opt` 皆無有效值，皆取預設 0)，或**皆給且值相等**時，以 `svp` 作為常時與設計之垂直有效應力計算(於內部之副本補值，輸出不新增欄位)；兩者值不同，或**只給其一**(即使其值為 0 而與另一者之預設 0 相同)時，`svp` 無法區分常時與設計水位，該列 `err` 記 `invalid rows[k].svp: must be given together with svpUsual and svpDesign unless waterLevelUsual and waterLevelDesign are both given and equal, or both not given`，安全係數為 `''`(同樣，中點深度位於地下水位以上等不使用應力之判定除外)。只給 `svpUsual`、`svpDesign` 其一者維持現行。CPT 不受影響。
-- **`calc` 之 VS**：輸出各方法欄位 `<方法>-CRR75`、`<方法>-CRR`、`<方法>-CSR`、`<方法>-FS`、`<方法>-stateFS`、`<方法>-err`(形狀同 SPT，如 `vsHBF-CRR75`)；舊版不輸出。不輸出 PL、H1、沉陷。VS 各方法每次呼叫之 3 處 `console.log('待確認…')` 已刪除(註解保留)；各方法之計算與其「待確認」之項目(`Vs` 與 `svpDesign` 之單位、安全係數與 `Vs` 之關係等)於本節未動(公式之改動見下節〈液化公式之定義與出處〉)。
+- **`calc` 之 VS**：輸出各方法欄位 `<方法>-CRR75`、`<方法>-CRR`、`<方法>-CSR`、`<方法>-FS`、`<方法>-stateFS`、`<方法>-err`(形狀同 SPT，如 `vsHBF-CRR75`)；舊版不輸出。不輸出 PL、H1、沉陷。VS 各方法每次呼叫之 3 處 `console.log('待確認…')` 已刪除(註解保留)；各方法之計算於本節未動(公式之改動見下節〈液化公式之定義與出處〉與〈vsHBF 之公式改依文獻〉)。
 - **`relaPorous`**：反算結果須為數值(該函數既有之 `isNumber` 判定，`NaN`、`Infinity` 亦屬數值)才算更新，避免反算不出之量每輪皆被視為更新而使迴圈不終止(實測舊版 `relaPorous(null, 9.81, 1, null)` 不終止，現回傳 `{ rd: null, rsat: 9.81, GS: 1, e: null, err: '飽和單位重<=水單位重' }`，反算不出者維持 `null`)；並加迴圈次數上限 10 輪作為防線，達上限即停止、於 `err` 記 `反算未收斂，已停止`，不拋錯。正常輸入至多 5 輪，結果不變。
 
 ### 液化公式之定義與出處(Vs 兩法、Shibata 法、PL／H1PL)(排程第 1070 項)
 
-本節改動公式與輸出，**下列方法之 CRR、CSR、FS 數值會改變**(`vsHBF` 之數值、其他 SPT 與 CPT 方法之輸出逐位不變)。各式之文獻出處、逐項對照與測試見 `sgud/rule/rulebook.md` 之 R-LIQ-LIT-01。單位：`Vs` 為 m/s，垂直應力為 kPa，`PGA` 為 g，`D50` 為 mm。
+本節改動公式與輸出，**下列方法之 CRR、CSR、FS 數值會改變**(`vsHBF` 另於下節〈vsHBF 之公式改依文獻〉改變；其他 SPT 與 CPT 方法之輸出逐位不變)。各式之文獻出處、逐項對照與測試見 `sgud/rule/rulebook.md` 之 R-LIQ-LIT-01。單位：`Vs` 為 m/s，垂直應力為 kPa，`PGA` 為 g，`D50` 為 mm。
 
 - **`vsAndrus`、`vsNCEER`**(經 `calc` 或 `mLiques.VS.<方法>(row)` 呼叫)：
   - **Vs1 之應力修正**：Vs1 = Cvs·Vs，Cvs = min((100/svpUsual)^0.25, 1.4)(`svpUsual` 為 0 取 1.4)。依 Youd 等人(2001)式 (21)，σ'vo 為鑽探與測試時之有效垂直應力，故取**常時**之 `svpUsual`；CSR 仍用 `svpDesign`。舊版為 Vs1 = Vs/√svpDesign。**兩法現須給 `svpUsual`**：經 `calc` 者由給定或計算之應力取得；直接呼叫 `mLiques.VS.vsAndrus(row)`、`mLiques.VS.vsNCEER(row)` 之呼叫端須於 `row` 補 `svpUsual`(未給、非有效數字或為負值時 `err` 記 `svpUsual[..]非數字` 或 `svpUsual[..]<0`，安全係數為 `''`；中點深度大於 20 m 或位於設計水位以上者仍依非液化判定)。
@@ -156,7 +156,7 @@ console.log(wg.relaPorous(null, null, 2.7, 0.86))
   - **`Vs1 >= V*` 視為不會液化**(V* 為該法 Vs1 之上限)：比照 `sptHBF` 之 `N160cs>=39`，`<方法>-FS` 為 3，`<方法>-CRR`、`<方法>-CSR` 為 `'-'`，`<方法>-stateFS` 記 `Vs1[<值>]>=V*[<值>]`(`vsNCEER` 為 `Vs1c`)。`svpDesign` 為 0 時依既有慣例 CSR 為 1e20、FS 為 0(優先於不會液化之判定，`stateFS` 記 `svpDesign[0]=0且Vs1[<值>]>=V*[<值>]，FS強制改為0`)。舊版因上述 `max` 之誤用，此時與其他輸入皆無安全係數(`''`)。
   - **`vsAndrus`**：規模修正因子 MSF = (Mw/7.5)^(-2.56)(舊版 -3.3；Andrus & Stokoe 2000)；V* = 215(FC≤5)、215-0.5(FC-5)(5<FC<35)、200(FC≥35)，同舊版。
   - **`vsNCEER`**(依 NCEER-97-0022 之 1997 版，非 Youd 等人 2001 版)：V* = 220(FC≤5)、220-(FC-5)×2/3(5<FC<35，中段線性為本套件之取法，舊版固定 210)、200(FC≥35)；MSF 指數 Mw≤7.5 取 -3.3、Mw>7.5 取 -2.56(舊版一律 -3.3)。
-- **`vsHBF`**：CRR、CSR、FS 之數值不變。該法之公式來源未確認：每列 `vsHBF-err` 固定記 `公式來源未確認`(不影響安全係數；非液化列即中點深度大於 20 m 或位於設計水位以上者不記)。現行 Vs1 = Vs/√svpDesign，一般輸入下 Vs1 低於 100 而 `CRR75` 恆為 0.09，**安全係數與 `Vs` 無關**；JSDoc 同註。三個 Vs 法共用之輸入檢查、rd、CRR、CSR、FS 已抽為內部函數 `vsCore`(抽出時以新舊版同一批隨機輸入對拍，逐位相同後才改公式)。
+- **`vsHBF`**：公式與輸出之改動見下節〈vsHBF 之公式改依文獻〉。三個 Vs 法共用之輸入檢查、rd、CRR、CSR、FS 已抽為內部函數 `vsCore`(抽出時以新舊版同一批隨機輸入對拍，逐位相同後才改公式)。
 - **`cptShibata`**(Shibata & Teparaksa 1988，FS 之定義取自 Shibata & Teparaksa 1987 年報告)：
   - **公式**：t = 0.1×(Mw-1)×PGA×(sv/svpDesign)×(1-0.015×depth)，**無 MSF**(舊版以 MSF-1 取代 Mw-1)；qc1 = 1.7/(σ0'+0.7)×qc(kgf/cm²，σ0' 為 `svpUsual`，qc 為輸入之 `qc` 而非 `qt`；舊版用 `qt`)；FS = CRR/CSR，CRR = 0.1+0.2×((qc1/C2-50)/(250-qc1/C2))，CSR = t，C2 = 1(D50≥0.25)或 D50/0.25。舊版以 qc1/qc1cr 為 FS，其 `qc1cr = max(qc1cr, 0.1)` 同為以兩個引數呼叫 lodash `max` 而回傳 `undefined`，使 `qc1cr`、`CSR`、`FS` 恆為 `''`、`err` 記 `FS[..]非數字`。
   - **輸出欄位**：`CRR` 為 (τ/σ0')l、`CSR` 為 t(舊版 `CSR` 欄為 qc1cr)，皆無因次；`qc1` 單位 kgf/cm²；`qc1cr` 為文獻式 (6) 之臨界值，**單位 kPa**(t≤0.06 時其值無意義，輸出 `'-'`；只隨 t 與 C2 而與 `qc1` 無關，故 `qc1/C2≥250` 判為非液化時亦輸出)。`qc1` 與 `qc1cr` 之單位不同為沿用既有欄位之結果，使用端比較兩欄須先換算(1 kgf/cm² 以 98.1 kPa 計，本套件之 g=9.81)。
@@ -164,7 +164,38 @@ console.log(wg.relaPorous(null, null, 2.7, 0.86))
   - 輸出值變化範圍：同一批 CPT 輸入，除 `cptShibata` 之 CRR、CSR、FS、`qc1`、`qc1cr` 與 `stateFS`、`err` 外，其他 CPT 方法逐位相同。
 - **`calcLiquefaction` 之 PL、H1PL**(僅 SPT；`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga` 經它取得)：某方法有安全係數無法計算(`FS` 為 `''` 或非數字，中點深度在 20 m 以內)之土層時，自該層起累積之 PL 不完整而無意義，**該層起(含)之 `<方法>-PL`、`<方法>-H1PL` 改輸出 `''`**(舊版略過該層而得偏小之 PL，並以之判定 H1PL)，該層起各列之 `err` 記 `invalid <方法>-FS: must be a number in every row within 20 m depth, otherwise <方法>-PL and <方法>-H1PL are empty from that row downward`；該層之上各層不變。中點深度大於 20 m 之層本即視為非液化，不算無法評估。`calcLiquefactionSptForCriticalPga` 遇該方法之 PL 非數字時狀態為 `錯誤`，不再以偏小之 PL 判定。
 - **下游影響**：舊版 `cptShibata1988`、`vsAndrus`、`vsNCEER` 之 `FS` 恆為 `''`，現為數值(`CRR`、`CSR` 欄之內容亦改變)，依「FS 為 `''` 即無結果」處理之呼叫端(含取各方法最小 FS 之彙總)須同步；依 `stateFS`、`err` 文字比對之呼叫端須同步(新增 `Vs1[..]>=V*[..]`、`Vs1c`、`qc1/C2[..]>=250` 與上列 `err`)；依 PL 數值判 H1PL 或液化潛勢分級之結果，於無法計算 FS 之土層下方由數值改為 `''`。
-- **本輪未改**：`vsHBF` 之公式(來源待確認，見上)；`max` 之用法已逐站清查，函式庫 `lodash-es/max.js` 之匯入因單一陣列用法而保留，另以測試(`test/unit-srcLodashMultiArg.test.mjs`)守住「不得以多引數呼叫 `max`、`min`、`sum`、`mean`」。
+- **本輪未改**：`max` 之用法已逐站清查，函式庫 `lodash-es/max.js` 之匯入因單一陣列用法而保留，另以測試(`test/unit-srcLodashMultiArg.test.mjs`)守住「不得以多引數呼叫 `max`、`min`、`sum`、`mean`」。
+
+### vsHBF 之公式改依文獻(排程第 1232 項)
+
+單位：`Vs` 為 m/s，垂直應力為 kPa(換算 σ'v 為 kgf/cm² 時以 98.1 kPa 計，同本套件之 g=9.81)，`PGA` 為 g。各式之逐項對照與測試見 `sgud/rule/rulebook.md` 之 R-LIQ-LIT-01。
+
+- **出處與限制**：李柏毅(2011)碩士論文§2.3.4 式(2-31)至(2-45)與圖 2-18；原法為黃俊鴻、楊志文、陳正興(2005)《地工技術》第 103 期，**本套件未取得原文**。論文自身有三處矛盾(下列「取法」)，其中 **Vs1 之指數待確認**，須以 2005 年原文(第 53 至 64 頁)或楊志文(2003)國立中央大學碩士論文〈全機率土壤液化評估法之研究〉§2.3.3 定案，日後 `vsHBF` 之數值可能因此改變；論文附錄案例 74 筆(47 筆液化、27 筆非液化)中，本式判對 33 筆液化與 23 筆非液化，改取平方根版(圖 2-18 之形)則為 39 筆與 23 筆，差異見下列第 1 項。
+- **取法**：
+  1. **Vs1 之正規化(次方待確認)**：Vs1 = Vs·(1/σ'v)^0.25(論文式 (2-36) 為 0.25 次方，圖 2-18 為平方根，兩者矛盾；本套件暫取 0.25 次方，同 Youd 等人(2001)式 (21) 與 Andrus 等人(2003))。σ'v 取**常時**之 `svpUsual`，CSR 仍用 `svpDesign`；不設 `Cvs≤1.4` 之上限(來源無此上限)。`svpUsual` 為 0 而 `Vs`>0 時 Vs1 為無限大而判為不會液化，`Vs` 與 `svpUsual` 皆為 0 時 Vs1 取 0。
+  2. **Kv**：FC≤10 取 1，FC>10 取 0.00029·FC²−0.00355·FC+1.0065(於 FC=10 連續)；論文改用之 0.9 使 Kv 於 FC=10 由 1 跳至 0.8935，不採。
+  3. **MSF**：(Mw/7.5)^(-2.56)(論文式 (2-45) 印為 (7.5/Mw)，與圖 2-18 之形相反而判為倒置之誤植)。
+- **其餘式**：(Vs100)cs = Kv·(Vs1−100)；CRR75 = 0.09(Vs1≤100)，否則 0.09 + 0.00022·(Vs100)cs/(1−(Vs100)cs/135)；CSR、rd、FS 之式不變。**(Vs100)cs≥135 視為不會液化**(該式之分母為 0 或負)：`vsHBF-FS` 為 3，`vsHBF-CRR`、`vsHBF-CSR` 為 `'-'`，`vsHBF-stateFS` 記 `Vs100cs[<值>]>=135`；`svpDesign` 為 0 時依既有慣例 CSR 為 1e20、FS 為 0(優先於不會液化之判定；此時 (Vs100)cs≥135 者 `CRR` 為 `'-'`、`stateFS` 記 `svpDesign[0]=0且Vs100cs[<值>]>=135，FS強制改為0`，(Vs100)cs<135 者 `CRR` 為數值、FS 約為 0)。刪除舊版之 `min((Vs100)cs, 134.5)` 封頂，故 (Vs100)cs 逼近 135 時 `CRR` 可很大(安全係數仍以 3 為上限)。**浮點邊界**：數學上恰為 135 之輸入可能因浮點捨入算得略小於 135(例：`svpUsual` 12.71376、`Vs` 141、`FC` 10 使 Vs1 為 141/0.6＝235，算得 134.99999999999997)而走雙曲線分支，此時 `CRR` 為極大值(約 1.3e14)而非 `'-'`、`stateFS` 不記 `Vs100cs`，FS 仍為 3，呈現與恰為 135 者不同(其兩側 `Vs` 為 140.999999、141.000001 者各走預期之分支)；不另設容差(對恰在門檻上之判定，不為浮點誤差另加寬限)。
+- **新增輸入 `svpUsual`**：與 `vsAndrus`、`vsNCEER` 相同，**`vsHBF` 現須給 `svpUsual`**。經 `calc` 者由給定或計算之應力取得；直接呼叫 `mLiques.VS.vsHBF(row)` 之呼叫端須於 `row` 補 `svpUsual`(未給、非有效數字或為負值時 `err` 記 `svpUsual[..]非數字` 或 `svpUsual[..]<0`，安全係數為 `''`；中點深度大於 20 m 或位於設計水位以上者，FS 仍為 10 且 `stateFS` 照記，但 `CRR`、`CRR75`、`CSR` 為 `''` 且 `err` 同樣記上述訊息——舊版 `vsHBF` 不讀 `svpUsual`，此時 `CRR`、`CSR` 為 `'-'` 且 `err` 為空)。`svpUsual` 為極小之正數時以 σ'v^(-0.25) 計算而不先取倒數(外審指出，倒數於 `svpUsual` 約小於 5.5e-307 時溢位為無限大)：`svpUsual` 乘換算係數為次正規數(`svpUsual` 約 2.2e-306 以下)時 Vs1 仍為有限值而精度漸降，乘積下溢為 0(`svpUsual` 約小於 2.4e-322)者視同 `svpUsual` 為 0。
+- **`err` 不再記固定提示**：舊版每列 `vsHBF-err` 記 `公式來源未確認`(非液化列不記)，現刪除；依該字串判斷之呼叫端須同步。
+- **舊版與現版之差異**：舊版 Vs1 = Vs/√svpDesign 且以 kPa 代入，一般輸入下 Vs1 低於 100，`CRR75` 恆為 0.09，**安全係數與 `Vs` 無關**；MSF 指數為 -3.3，Kv 之常數為 1.00651。現版之 `CRR`、`FS` 隨 `Vs`、`svpUsual`、`FC`、`Mw` 變動。
+- **前後對照**(σ'v=1 kgf/cm²，即 `svpUsual` 98.1；`FC` 10、`Mw` 7.5、`depth` 0、`svpDesign` 100、`sv` 200、`PGA` 0.2 使 CSR 為 0.26)：
+
+  | `Vs`(m/s) | 舊 CRR | 舊 FS | 新 CRR | 新 FS | 新 `stateFS` |
+  |---:|---:|---:|---:|---:|---|
+  | 60 | 0.09 | 0.346 | 0.09 | 0.346 | |
+  | 80 | 0.09 | 0.346 | 0.09 | 0.346 | |
+  | 100 | 0.09 | 0.346 | 0.09 | 0.346 | |
+  | 120 | 0.09 | 0.346 | 0.0952 | 0.366 | |
+  | 140 | 0.09 | 0.346 | 0.1025 | 0.394 | |
+  | 160 | 0.09 | 0.346 | 0.1138 | 0.438 | |
+  | 180 | 0.09 | 0.346 | 0.1332 | 0.512 | |
+  | 200 | 0.09 | 0.346 | 0.1749 | 0.673 | |
+  | 220 | 0.09 | 0.346 | 0.3276 | 1.260 | |
+  | 240 | 0.09 | 0.346 | `-` | 3 | `Vs100cs[140]>=135` |
+
+  `Vs` 於 234.9 時 `CRR` 為 40.155(FS 取上限 3)，235 時 (Vs100)cs 恰為 135 而判為不會液化。
+- **下游影響**：`vsHBF-CRR`、`vsHBF-CSR`、`vsHBF-FS`、`vsHBF-stateFS`、`vsHBF-err` 皆可能改變；取各方法最小 FS 之彙總、依 `stateFS` 或 `err` 文字比對之呼叫端須同步；直接呼叫 `mLiques.VS.vsHBF(row)` 者須補 `svpUsual`。
 
 ### 相依 wsemi 升至 ^1.9.36(`judge`、`dig` 判定改變)
 

@@ -1,4 +1,4 @@
-// 液化公式之獨立參考解(依文獻重寫, 不 import src 任何檔案; 供 unit-liqLit.test.mjs 以文獻值與逐式比對 vsAndrus、vsNCEER、cptShibata1988)
+// 液化公式之獨立參考解(依文獻重寫, 不 import src 任何檔案; 供 unit-liqLit.test.mjs 以文獻值與逐式比對 vsAndrus、vsNCEER、vsHBF、cptShibata1988)
 // 單位: 應力 kPa(Shibata 段內部換為 kgf/cm2, 1 kgf/cm2 = 98.0665 kPa), Vs m/s, PGA 以 g 計, 深度 m, qc MPa, D50 mm
 //
 // 出處(一手):
@@ -60,15 +60,29 @@ export const refVs = (kind, { depth, Vs, FC, svpUsual, svpDesign, sv, PGA, Mw })
 }
 
 
-//vsHBF: 公式來源未確認(非文獻解); 此處之式抄自本輪前之實作, 只用於釘住「數值不變」(裁示4), 不代表其正確
-export const refHbf = ({ depth, Vs, FC, svpDesign, sv, PGA, Mw }) => {
+//vsHBF: 李柏毅(2011)碩士論文§2.3.4(原法為黃俊鴻、楊志文、陳正興 2005, 本套件未取得原文)之雙曲線液化強度曲線; 取法與論文自身之矛盾見 sgud/rule/rulebook.md 之 R-LIQ-LIT-01 規則 4
+//  Vs1 = Vs·(1/σ'v)^0.25, σ'v 為常時有效垂直應力(kgf/cm2); 論文式(2-36)為 0.25 次方而圖 2-18 為平方根, 本套件取 0.25 次方(同 [Y01] 式(21)、[G03] 式(2.7))
+//  Kv = 1(FC<=10)、0.00029FC^2-0.00355FC+1.0065(FC>10; 於 FC=10 連續, 論文改用之 0.9 不採)
+//  (Vs100)cs = Kv(Vs1-100); (Vs100)cs>=135 不液化; CRR75 = 0.09(Vs1<=100) 或 0.09+0.00022(Vs100)cs/(1-(Vs100)cs/135)
+//  MSF = (Mw/7.5)^-2.56(論文式(2-45)印為 (7.5/Mw), 為倒置之誤植, 依圖 2-18 之形)
+//  kgf: 1 kgf/cm2 之 kPa 數; 本套件以 g=9.81 換算(98.1), 與本套件逐位比對時用預設值
+export const KGF_PKG = 98.1
+export const kvHbf = (FC) => (FC <= 10 ? 1 : 0.00029 * FC ** 2 - 0.00355 * FC + 1.0065)
+//冪次分別作用於 kgf 與 σ'v 再相除(不先取倒數或相乘): 極小之 σ'v 不使中間量溢位或下溢(外審指出), 且 σ'v 恰為 kgf 時比值恰為 1
+export const vs1Hbf = (Vs, svpUsual, kgf = KGF_PKG) => (Vs === 0 ? 0 : Vs * (kgf ** 0.25 / svpUsual ** 0.25))
+export const crr75Hbf = (Vs100cs, Vs1) => (Vs1 <= 100 ? 0.09 : 0.09 + 0.00022 * Vs100cs / (1 - Vs100cs / 135))
+export const refHbf = ({ depth, Vs, FC, svpUsual, svpDesign, sv, PGA, Mw }, kgf = KGF_PKG) => {
     let CSR = svpDesign > 0 ? csrOf(PGA, sv, svpDesign, rdBlake(depth)) : 1e20
-    let Vs1 = Vs / Math.sqrt(svpDesign)
-    let Kv = FC <= 10 ? 1 : 0.00029 * FC ** 2 - 0.00355 * FC + 1.00651
-    let v = Math.min(Kv * (Vs1 - 100), 134.5)
-    let CRR75 = Vs1 <= 100 ? 0.09 : 0.09 + 0.00022 * v / (1 - v / 135)
-    let CRR = CRR75 * (Mw / 7.5) ** -3.3
-    return { Vs1, CRR75, CRR, CSR, FS: Math.min(CRR / CSR, 3) }
+    let Vs1 = vs1Hbf(Vs, svpUsual, kgf)
+    let Kv = kvHbf(FC)
+    let Vs100cs = Kv * (Vs1 - 100)
+    let MSF = msfOf(Mw, -2.56)
+    if (Vs100cs >= 135) {
+        return { Vs1, Kv, Vs100cs, MSF, CRR75: null, CRR: null, CSR: svpDesign > 0 ? null : 1e20, FS: svpDesign > 0 ? 3 : 0, noliq: true }
+    }
+    let CRR75 = crr75Hbf(Vs100cs, Vs1)
+    let CRR = CRR75 * MSF
+    return { Vs1, Kv, Vs100cs, MSF, CRR75, CRR, CSR, FS: Math.min(CRR / CSR, 3), noliq: false }
 }
 
 
