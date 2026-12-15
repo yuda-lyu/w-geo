@@ -10,6 +10,8 @@
 | R-NUM-JUDGE-01 | 位置參數與資料欄以有效數字(`isenum`)判定;計算所得值刻意不套(2026-12-12,排程第 1070 項 b 輪批 2a 非液化函數;同日批 3 擴及液化:方法參數、`calc` 之三段取值與應力閘門、SPT 液化之資料欄與 `PGA`/`Mw`/水位、`calcVerticalStress` 之 `rd`/`rsat`,熱路徑以 `isFinNum`) | 本檔 |
 | R-MSG-V19-01 | 非液化函數之錯誤訊息固定句型 `invalid <名>: must be <條件>` 且不帶輸入值、拋錯前不回顯輸入;計算所得值之診斷訊息刻意不改;液化輸出內之傳遞文字以 `mapE4` 導出期望(2026-12-12,排程第 1070 項 b 輪批 2b) | 本檔 |
 | R-LIQ-CLONE-01 | 液化分析內部函數之複製與共用計算:公開入口複製一次、內部不重複複製、較快之複製須與 `cloneDeep` 同結果、與 PGA 無關之前段於多 PGA 間只算一次;輸出須與 1.2.49 逐字相同(2026-11-28,Gitea #232) | 本檔 |
+| R-LIQ-INTEG-01 | 液化評估整合路徑之垂直應力、應力補值與輸出一致(不改公式):`calcVerticalStress` 錯誤列保留 `err` 且其下各層應力為 `''`、沿用應力之閘門／換算／上限檢查同一判定、SPT／VS 只給 `sv`／`svp` 之補值、`calc('VS')` 之輸出欄、`relaPorous` 反算只在得數字時更新且有次數上限(2026-12-15,排程第 1094 項) | 本檔 |
+| R-LIQ-LIT-01 | 液化公式之定義與出處:`vsAndrus`／`vsNCEER` 之 Vs1 取 `svpUsual` 正規化(Cvs≤1.4)、CRR 不加下限、`Vs1>=V*` 判不液化、MSF 指數與 V* 依文獻;`vsHBF` 數值不變並固定提示來源未確認;`cptShibata1988` 依 1988／1987 文獻;PL／H1PL 遇無法評估之層自該層起為 `''`;`src` 不得以多引數呼叫 lodash `max`／`min`／`sum`／`mean`(2026-12-15,排程第 1094 項) | 本檔 |
 | R-INTERP1-DUPX-01 | 交給 wsemi `interp1` 之資料不得含相鄰重複 x;重複 x 沿用舊版之取值(2026-12-08,排程第 1009 項之下游) | 本檔 |
 | R-OPT-KEY-01 | 給了 opt 之鍵名或選項即須生效:讀欄位用鍵名變數、往深度工具函數轉傳鍵名、傳給被呼叫函數之選項名須存在(2026-12-11,排程第 1070 項) | 本檔 |
 | R-OPT-READ-01 | 使用者之 opt 一律以 wsemi `getOptReader` 讀取:只讀自有屬性、每鍵一次、無效取預設(K3),決定資料口徑之鍵無效即拋(2026-12-11,排程第 1070 項 b 輪批 1;2026-12-12 批 3 含 `calcLiquefaction`,無預設之 `Mw`/`PGA` 給了而無效即拋) | 本檔 |
@@ -105,7 +107,7 @@
 | `calcLiquefaction.mjs` 回傳物件之清理 `!isestr(v) && !isnum(v)`(方法 15、`liquefactionCore` 1) | 值為計算所得或原樣回傳之字串;換判定會把計算所得之 `±Infinity` 改為 `''`(違 R-LIQ-CLONE-01) |
 | `calcLiquefaction.mjs` `liqPL`／`liqH1`／`liqH1PL`／`liqSett` 之 `v[keyDepth]`、`v[key]`(FS、FL、體積應變)、`H1`、`PL` | 計算所得(起訖深度則為輸入,已改 `isFinNum`) |
 | `calcLiquefaction.mjs` `addDepthAndPorousParams` 之 `isNumber(t.rd|rsat|GS|e)` | `relaPorous` 之反算結果 |
-| `calcLiquefaction.mjs` `unitSvSvp` 為 `'MPa'` 時之換算 `isNumber(v.sv|svp|svpUsual|svpDesign)`(`liqParams` 8 站、出口 4 站) | 過閘門之輸入或計算所得;只換 `number` 型別,字串應力不換算為既有行為(範圍外未修,已記 README) |
+| `calcLiquefaction.mjs` `unitSvSvp` 為 `'MPa'` 時出口之換算 `isNumber(v.sv|svp|svpUsual|svpDesign)`(4 站,`liquefactionCore` 末段) | 計算所得(出口之應力為 `calcVerticalStress` 或沿用之輸入經入口換算後之值);`liqParams` 之 8 站(沿用給定應力時之換算 4、上限檢查 4)已於第 1 階段改 `isFinNum`、以 `Number(v) * 1000` 換算(R-LIQ-INTEG-01 規則 3),不再屬刻意不套 |
 | `calcLiquefactionSpt.mjs` `calcLiquefactionSptByPrepared` 之 `cdbl(PGA)`、`calcLiquefactionSptForCriticalPga.mjs` `calcCriticalPga` 之 `isnum(PGA)`／`cdbl(PGA)` | 臨界 PGA 迴圈之 `PGA` 為呼叫端計算所得(`(v + 1) * pgaSlice`) |
 | `calcLiquefactionSptForCriticalPga.mjs` 之 `ckFS`／`ckPL`／`ckStl` 之 `isNumber`、結果清理 `isnum(v)` | 計算所得 |
 | `dtIntrpPsdContentIso`／`Uscs` 之含量 | 計算所得 |
@@ -150,6 +152,68 @@
 - 使用端之實際呼叫參數夾具(Gitea #232,含使用端之鑽孔試驗數據)由主控保管,不入本庫.
 - 裁示之行為改變(第 b 輪批 1,R-OPT-READ-01)使部分案與 1.2.49 不同:拋錯前不再印 `PGA`、`Mw` 輸入值;`unitSvSvp` 無效於入口拋錯;`pgaMax`、`pgaSlice` 非正取預設.凍結 json 不重產,`unit-liquefactionFrozen.test.mjs` 逐案列明例外(E1～E3)與其期望.以 `a7ee66d` 為對拍基準時,`critical`、`spt` 兩組因此不同;批 1 提交後以其 commit 為基準.
 - **批 3(2026-12-12)之例外 E5 與刻意不套**:`calcLiquefaction` 拋 `func is not a function` 前之 `console.log('kind', …)` 已刪(V20),凍結期望之 console 以 `test/tools/liqMsgMap.mjs` 之 `rmE5` 去除該行再比對(`unit-liquefactionFrozen` 之 `pgaBad` 種子 12 之 `logs` 雜湊改記去除後之值,註明推導;以批 3 前之 `src` 重算可得舊雜湊),`liqDuel` 之 `e5` 模式同(對拍指令末參數為以逗號分隔之映射清單,如 `e5` 或 `e4,e5`).輸入之判定改為有效數字(R-NUM-JUDGE-01 規則 9)只改非有效數字輸入之路徑,有效輸入之輸出不變;**計算所得值之判定不改**(裁示 A 甲:安全係數、中點深度、液化潛能、沉陷量、回傳物件之清理等,站點見 R-NUM-JUDGE-01〈刻意不套之站點〉),改之即使計算所得之 `±Infinity` 等改走他分支而改變輸出.熱路徑之 `isFinNum` 依規則 5 以原生寫法實作並註明與 `isenum` 等價.對拍以批 3 前之 `src`(`git archive HEAD src`)為基準:`node test/tools/liqDuel.mjs <基準根> . critical,spt,calcSpt,calcCpt,extractErr,vstress 500 1 e5`,末行須為 `DUEL PASS`.
+
+## R-LIQ-INTEG-01 液化評估整合路徑之垂直應力、應力補值與輸出一致(第 1 階段,不改公式)
+
+**背景**(2026-12-15,排程第 1094 項,ge1094b):稽核(ge1094a)指出經 `calc` 之整合路徑有不改公式即可修之缺陷;公式之定義(Vs 法、Shibata 法)、lodash `max` 之用法、三處 `max(…,0.1)` 與 Vs1 之正規化屬第 2 階段,本條不涉及.CPT 輸出欄位、既有訊息字面(新增者除外)、係數與 CRR／CSR／FS 運算式皆不得變.
+
+### 規則
+
+1. **垂直應力之錯誤列(裁示 D)**:`calcVerticalStress` 某層之 `rd`／`rsat` 無法取得有效數字時,**該層與其下各層**之 `sv`、`svpUsual`、`svpDesign` 皆為 `''`(其上各層不受影響;該層僅常時或僅設計水位之計算失敗者,另一水位之應力亦不給);`err` 一律保留(常時與設計水位兩次計算之訊息合併、去重,以 `, ` 連接),錯誤層記原因(文字沿用 `e.toString()`),其下各層記 V19 句型 `invalid rows[k]: must be preceded only by layers with calculable vertical stress, but rows[<首個錯誤層>] is not`(只含索引;其下之層自身亦無法計算者,先記自身訊息〔沿用既有字面,仍含輸入值〕再以 `, ` 接此訊息).`opt.unitSvSvp` 為 `'MPa'` 時換算只對數字,`''` 維持 `''`.
+2. **`''` 之應力一律視為無法計算**:所有讀 `sv`、`svp`、`svpUsual`、`svpDesign` 之處以有效數字判定(`isFinNum`),不得把 `''` 當 0.呼叫端全集:`liqParams`(閘門、換算、上限檢查)、各 SPT／CPT／VS 方法(`ret()` 前之數值檢查)、`buildSvsAndSvps` 與 `calcCptUnitWeight.stress`(其 `rd`、`rsat` 恆為有限數,不會產生錯誤列,以 fuzz 測試守住).
+3. **沿用給定應力之閘門、換算與上限檢查同一判定(裁示 D2)**:`liqParams` 之三處皆用 `isFinNum`,換算為 `Number(v) * 1000`,字串與數字之結果逐位相同;不得再有「閘門認為有效、換算與檢查卻略過」之字串.由此,不論單位字串之應力一律檢查上下限(舊版不檢查),`number` 型別之 `NaN`、`±Infinity` 視為無效而不拋錯(舊版於檢查處拋 `invalid v: must be a valid number`);二者皆已記 README.
+4. **SPT、VS 只給 `sv`、`svp`(裁示 E)**:於 `liqFS` 之列副本處理,不新增輸出欄、CPT 不受影響.`svpUsual`、`svpDesign` 皆未給(`undefined`、`null`、`''`)且 `sv`、`svp` 皆有效時:兩水位**皆未給**(`rows[0]` 與 `opt` 皆無有效值,皆取預設 0),或**皆給且值相等** → 副本之 `svpUsual`、`svpDesign` 取 `svp`;值不同,或**只給其一**(含其值為 0 而與另一者之預設相同;閉包 `wlGiven` 於 `getWaterLevelUsual`／`getWaterLevelDesign` 記是否給定)→ 該列 `err` 記 V19 句型 `invalid rows[k].svp: must be given together with svpUsual and svpDesign unless waterLevelUsual and waterLevelDesign are both given and equal, or both not given`,各方法因缺應力而 FS 為 `''`.只給 `svpUsual`、`svpDesign` 其一者維持現行.`sv` 無效者(含 `calcVerticalStress` 之錯誤列)不補值.
+5. **`calc('VS')` 輸出各方法欄位(裁示 C)**:`<方法>-CRR75`、`-CRR`、`-CSR`、`-FS`、`-stateFS`、`-err`(形狀同 SPT),不輸出 PL、H1、沉陷;各方法不得 `console.log`(原 3 站已改為註解).
+6. **`relaPorous` 之反算迴圈(裁示 F)**:反算結果須為數值(既有之 lodash `isNumber`,`NaN`、`Infinity` 亦屬數值)才算更新(`bUpdate`);迴圈設次數上限 `maxPass = 10`,達上限記 `err`(`反算未收斂，已停止`)並停止,不拋錯、不懸置.
+
+### 盤點指令與判準
+
+- 應力判定站:`Grep "isNumber\(v\.(sv|svp|svpUsual|svpDesign)\)" src/calcLiquefaction.mjs` 只剩 `liquefactionCore` 末段出口 4 站(計算所得,刻意不套,見 R-NUM-JUDGE-01〈刻意不套之站點〉);`liqParams` 為 `isFinNum`.
+- 錯誤列之下游:`Grep "sv\s*===\s*''|sv\s*==\s*0|!sv\b" src` 無把應力 `''` 當 0 之站(呼叫端全集見規則 2).
+- `console.log`:`Grep "console\.log\('待確認" src` 須 0 行.
+- `relaPorous`:`Grep "bUpdate = true" src/relaPorous.mjs` 之 4 站皆在 `isNumber(_x)` 之內.
+
+### 測試對應
+
+- `test/unit-liqIntegration.test.mjs`(C、D、D 其他呼叫端、D2、E、F、JSDoc 範例;先紅後綠:對 HEAD 鏡像紅、修後綠;F 之次數上限以鏡像複本把 4 道防護改為 `if (true) {` 驗).懸置之呼叫經 `test/tools/probeHangSafe.mjs` 於子行程加逾時.
+- `test/unit-liqNumJudge.test.mjs`(淺層字串應力改取合理之應力值;B13 對照)、`test/unit-messages.test.mjs`(`relaPorous.mjs` 之訊息站數 11).
+- 凍結測試 `test/unit-liquefactionFrozen.test.mjs` 之例外 E6(D;11 案:spt 3 案、calcSpt 2 案、vstress 6 案):凍結 json 不重產;`e6` 表逐案列明「首個無法計算之層」與現行輸出之 sha256,由 `test/tools/liqFrozenE6.mjs` 之 `checkE6` 以結構核對(該層之上逐鍵同凍結值;該層與其下只有應力、`err`、各方法輸出欄可不同,且三種應力為 `''`、FS 為 `''` 或同凍結值;`err` 含原因與向下傳遞訊息),並要求拋錯、console、輸入是否被修改同凍結值,且輸出確實與凍結值不同(例外不得虛設);不在表內之案仍須逐字相同.凍結值之合成輸入未觸及 E(SPT、VS 只給 `sv`、`svp`)、C、D2、F,此四者由 `unit-liqIntegration` 涵蓋.對拍 `test/tools/liqDuel.mjs` 逐種子歸因(`diffSeeds`);結構核對之剖析器為 `test/tools/liqSerParse.mjs`.
+
+## R-LIQ-LIT-01 液化公式之定義與出處(Vs 兩法、Shibata 法、vsHBF 之說明、PL／H1PL 之完整性、lodash 多引數)
+
+**背景**(2026-12-15,排程第 1094 項,ge1094c;承 R-LIQ-INTEG-01 之第 1 階段):稽核指出 `vsAndrus`、`vsNCEER`、`cptShibata1988` 之公式與文獻不符,且三處 `max(x, 0.1)` 為以兩個引數呼叫 lodash `max`(該函數只取單一陣列,對數字回傳 `undefined`),使三法之 CRR75／qc1cr、CRR、FS 恆為 `''`.本條以文獻為準逐式定義;**SPT 各方法與其他 CPT 方法之輸出逐位不變**,`vsHBF` 之 CRR／CSR／FS 亦不變.符號與單位:`Vs` m/s、應力 kPa、`PGA` g、`depth` m、`qc` MPa(輸入)、`D50` mm.
+
+### 出處(一手,逐字摘錄於 `test/tools/liqRefLit.mjs` 檔頭)
+
+- [Y01] Youd, T.L., et al. (2001) Liquefaction Resistance of Soils: Summary Report from the 1996 NCEER and 1998 NCEER/NSF Workshops on Evaluation of Liquefaction Resistance of Soils. J. Geotech. Geoenviron. Eng. 127(10), 817-833:式(1) CSR、式(3) rd(Blake)、式(21) `Vs1 = Vs(Pa/σ'vo)^0.25`(`σ'vo` 與 `Pa` 同單位,`Pa≈100 kPa`,p.823–824).關於 `σ'vo` 之取法,p.820–821:"The effective overburden pressure σ'vo applied in (9) and (10) should be the overburden pressure at the time of drilling and testing. Although a higher ground-water level might be used for conservatism in the liquefaction resistance calculations, the CN factor must be based on the stresses present at the time of the testing."(CN 之應力須為測試當時者;Vs1 之正規化同理,故 Vs 法取常時之 `svpUsual`,CSR 取設計之 `svpDesign`.)
+- [N97] Youd, T.L. & Idriss, I.M. (eds.) (1997) Proceedings of the NCEER Workshop on Evaluation of Liquefaction Resistance of Soils, Technical Report NCEER-97-0022:Vs 法之 CRR 式(`a=0.03`、`b=0.9`)與 `Vs1c`(FC<5%:220、約 20%:210、>35%:200)、MSF 指數(Mw≤7.5 為 -3.3).
+- [G03] Andrus, R.D., et al. (2003) Guidelines for Evaluating Liquefaction Resistance Using Shear Wave Velocity Measurements and Simplified Procedures, NIST GCR 03-854:式(2.7) `Cvs≤1.4`、`a=0.022`、`b=2.8`、`V*s1 = 215 - 0.5(FC-5)`(FC 5～35)、MSF 指數 -2.56、§3.1 算例(FS 0.91).
+- [S88] Shibata, T. & Teparaksa, W. (1988) Evaluation of liquefaction potentials of soils using cone penetration tests, Soils and Foundations 28(2), 49-60:式(1) `qc1`、式(2) `τ/σ0'`、式(6) `(qc1)cr`、Table 1(現地案例).[S87] Shibata & Teparaksa (1987) 京大防災研年報 30 B-2:FS 之定義 `Fl = (τ/σ0')l / (τ/σ0')`、`(τ/σ0')l = 0.1 + 0.2{(qc1/C2 - 50)/(250 - qc1/C2)}`(1988 年文獻無 FS 之定義).
+
+### 規則
+
+1. **`vsAndrus`、`vsNCEER` 之 Vs1 與應力角色**:`Vs1 = Cvs·Vs`,`Cvs = min((100/svpUsual)^0.25, 1.4)`(`svpUsual=0` 取 1.4);CRR 只隨 `svpUsual`、CSR 只隨 `svpDesign` 與 `sv`;兩法皆須 `svpUsual`(`useSvpUsual`),`vsHBF` 不讀.無效 `svpUsual` 於 `err` 記 `svpUsual[..]非數字` 或 `<0`.
+2. **CRR 與 V\***:`CRR7.5 = a(Vs1/100)^2 + b[1/(V* - Vs1) - 1/V*]` 僅 `Vs1 < V*` 有定義,**不得以下限(`max(CRR75, 0.1)`)遮蔽**;`vsAndrus`:`a=0.022`、`b=2.8`、`V* = 215`(FC≤5)、`215-0.5(FC-5)`(5<FC<35)、`200`(FC≥35),MSF `(Mw/7.5)^-2.56`;`vsNCEER`(NCEER-97-0022 之 **1997 版**,非 Youd 2001 之 Vs 段):`a=0.03`、`b=0.9`、`Vs1c = 220`(FC≤5)、`220-(FC-5)·2/3`(5<FC<35,**中間 FC 之線性為本套件之取法**,恰過文獻之 FC=20→210)、`200`(FC≥35),MSF 指數 Mw≤7.5 取 -3.3、Mw>7.5 取 -2.56.
+3. **文獻式範圍外判為不液化**:`Vs1 >= V*`(含等號)→ `FS = mergeFS(FS, limFSNoliqForSpec)`(3),CRR、CSR 為 `'-'`,`stateFS` 記 `Vs1[<值>]>=V*[<值>]`(NCEER 為 `Vs1c`),比照 `sptHBF` 之 `N160cs>=39`.**`svpDesign=0` 之既有慣例(CSR=1e20、FS 約 0)優先於不液化判定**:`stateFS` 記 `svpDesign[0]=0且Vs1[<值>]>=V*[<值>]，FS強制改為0`、CRR `'-'`、CSR 1e20、FS 0(本輪之設計決定).`depth>20` 與地下水位以上之非液化判定先於本條(FS 10,不比較 Vs1 與 V*).
+4. **`vsHBF`**:數值逐位不變;公式來源未確認,算式段於 `err` 固定記 `公式來源未確認`(不影響 FS;非液化列 `err` 已清空而不記);現行 `Vs1 = Vs/√svpDesign` 使一般輸入(Vs1≤100)之 CRR75 恆為 0.09,**FS 與 Vs 無關**(JSDoc、README 同註).
+5. **三個 Vs 法共用 `vsCore`**(輸入檢查、rd、CRR、CSR、FS 之共同本文;各法只提供 `fnCrr75`);抽出前後以對拍工具證明逐位相同(`vsDirect`、`calcVs` 兩組,見 `liqDuel` 之函數清單),其後才改公式.
+6. **`cptShibata1988`**(Shibata & Teparaksa 1988 + 1987 之 FS 定義):`qc1 = 1.7/(σ0'+0.7)·qc`(kgf/cm²,`σ0'=svpUsual`,`qc` 為輸入而非 `qt`);`t = 0.1(Mw-1)·PGA·(sv/svpDesign)(1-0.015·depth)`,**無 MSF**;`C2 = 1`(D50≥0.25)或 D50/0.25;`CRR = 0.1 + 0.2((qc1/C2-50)/(250-qc1/C2))`、`CSR = t`、`FS = CRR/CSR`(上限 3);`qc1/C2 >= 250` → 不液化(同規則 3 之 FS、CRR/CSR `'-'`、`stateFS` 記 `qc1/C2[<值>]>=250`、`svpDesign=0` 優先);`t≤0` 依「PGA 為 0」慣例(FS 3,`stateFS` 記明因子);輸出 `qc1`(kgf/cm²)與 `qc1cr`(式(6),**kPa**,`t≤0.06` 為 `'-'`;只隨 `t` 與 `C2`、與 `qc1` 無關,故 `qc1/C2>=250` 之非液化列亦輸出,`svpDesign=0` 時取 `250·C2` 之 kPa 值〔`t=1e20` 之極限〕;外審指出,2026-12-15 修正)之單位不同為沿用既有欄位之結果(裁示,README 註明);`depth>20` 先判非液化(原式適用深度<25 m 之提示因此不可達,以案釘住);`D50=0`:`qc>0` 為 `qc1/C2=Infinity`(不液化、FS 3),`qc=0` 為 FS `''` 且 `err` 記 `FS[NaN]非數字`(以案釘住).kgf/cm² 與 kPa 之換算沿用 `cvru`(`g=9.81`,與定義值 98.0665 相差 0.034%).
+7. **lodash 多引數守門**:`src/` 內不得以 ≥2 個引數呼叫 lodash 之 `max`、`min`、`sum`、`mean`(該族函數只取單一陣列);**`import max from 'lodash-es/max.js'` 因 3 處合法之單一陣列用法而保留**(排程裁示「移除 `max` 匯入」之字面不可行,以守門測試替代並回報).守門之掃描器 `test/tools/srcScanLodashMultiArg.mjs`(用 `acorn`,由自有套件 `w-package-tools` 帶入而免宣告;盲區見其檔頭:動態 `import`／`require`、多層別名、無作用域分析〔只會多報〕、Vue 模板)與其測試以植入變異驗證.
+8. **PL／H1PL 之完整性(裁示 8,僅 SPT)**:某方法於中點深度≤20 m 之任一層 `FS` 非數字(`''` 等)時,自該層起(含)`<方法>-PL`、`<方法>-H1PL` 為 `''`,該層起各列 `err` 記 `invalid <方法>-FS: must be a number in every row within 20 m depth, otherwise <方法>-PL and <方法>-H1PL are empty from that row downward`;其上各層不變;中點深度>20 m 者本即視為非液化,不算無法評估(判準以中點深度,恰為 20 m 者算無法評估;中點深度非有限數〔起訖深度相加溢位為 `Infinity`〕者亦算無法評估,不當成「大於 20 m」;外審指出,2026-12-15 修正).`calcLiquefactionSptForCriticalPga` 之 `ckPL`、`ckH1PL` 讀最下列,故該方法之 PL／H1PL 狀態為 `錯誤`.
+
+### 盤點指令與判準
+
+- 多引數:`node test/tools/srcScanLodashMultiArg.mjs src`(或 `unit-srcLodashMultiArg.test.mjs`)違規須 0;`Grep "max\(|min\(|sum\(|mean\(" src` 之合法站(單一陣列)逐一核對:`max` 3 站(`unit-srcLodashMultiArg` 內釘住各檔站數).
+- 公式站:`Grep "0\.022|0\.03 *\*|-2\.56|-3\.3|Vs1Star|Vs1c" src/calcLiquefaction.mjs`——Vs 三法之參數僅出現在 `vsHBF`、`vsAndrus`、`vsNCEER` 與 `vsCore` 之呼叫處;`Grep "svpDesign" ` 於 `vsAndrus`、`vsNCEER` 之 `fnCrr75` 內不得出現於 Vs1(Vs1 只用 `svpUsual`).
+- 文獻值:`test/unit-liqLit.test.mjs`(期望值皆為文獻印出之數值或其手算,參考解 `test/tools/liqRefLit.mjs` 不 import `src`).
+
+### 測試對應
+
+- `test/unit-liqLit.test.mjs`(52 案:文獻值〔GCR 03-854 §3.1、Youd 2001 CRR(Vs1=100)=0.033、NCEER 手算〕、`vsAndrus`／`vsNCEER` 20160 格逐式比對〔含非液化、封頂、低、中四類格數之前提斷言〕、斷點(V* 於 FC 5／20／35 兩側、`Vs1=V*` 含等號、MSF 指數於 Mw 7.5 兩側)、應力角色與 Cvs 上限、非液化／`svpDesign=0`／`depth>20` 先後、FS 隨 Vs 單調、`vsHBF` 數值不變且與 Vs 無關、`cptShibata1988` 手算 FS(Mw 6／7／8)、單位與欄位、格點逐式比對、Table 1 29 列〔≥28 列判定相符〕、250 斷點、`svpDesign=0`、`t≤0`、`qc1cr` 於 t=0.06 兩側、C2、單調、應力角色、`svp` 複寫、`depth>20`、`D50=0`;含恰 `qc1/C2=250`、`t=0.06` 兩個斷點等號案).先紅後綠:以本輪開工前之工作樹為基準之鏡像,46 案紅、6 案為守門綠(`vsHBF` 數值不變、`svp` 複寫、`depth>20` 先判非液化等本輪不應改變者).
+- `test/unit-liqShibataInput.test.mjs`(85 案)、`test/unit-liqVsInput.test.mjs`(96 案):`cptShibata1988` 與 Vs 三法(經 `vsCore`)之**輸入檢查與訊息**——`cptShibata1988`:重大錯誤(非數字與負值之固定訊息)、延遲錯誤(`qc`、`fs`、`u2`、`D50`)累積且其後重大錯誤仍先結束、數字字串與數字逐位相同、`coe_a`／`waterLevelDesign` 無效時強制預設並記 `err`、CPT 共通輸出欄位、`t` 之 1e20 上限與 `svpDesign` 邊界、`t≤0` 時 `stateFS` 只記實際成因(`sv`／`PGA`／`Mw`)、`svp` 有給時複寫;Vs 三法:重大錯誤、延遲錯誤(`Vs`、`FC`)、`waterLevelDesign` 無效、數字字串、`Vs1>=V*` 非液化與 `svpDesign` 邊界、`Vs1` 恰等 V\*(或 `Vs1c`)、`vsHBF` 數值於分段邊界逐位釘住與固定提示僅於算式段記入.由變異測試(`mutcheck`)之存活清單回補而得:對基準鏡像 22(Shibata)＋19(Vs)案紅,其餘為守門.變異存活之等價證據為可重跑之腳本(見該輪報告之證據夾).
+- `test/unit-srcLodashMultiArg.test.mjs`(29 案:夾具之正反例、真實 `src` 掃描 ≥60 檔且皆 `.mjs`、違規 0、各檔合法站數釘住;對 HEAD 鏡像紅〔3 處 `max(a,b)`〕;對本輪開工前之工作樹鏡像 2 紅／27 綠〔26 為掃描器自測〕).
+- `test/unit-liqPlUnevaluable.test.mjs`(16 案:規則 8 之(i)～(iv)——無法評估層之 PL／H1PL 為 `''`、其上不變、`err` 固定句型、`ckPL`／`ckH1PL` 之 `錯誤`、中點深度 20 m 之邊界與 20 m 以下各列之 `err` 延續、中點深度非有限;對基準鏡像 10 紅／6 綠);凍結測試 `unit-liquefactionFrozen.test.mjs` 之例外 E7(規則 8 使凍結值中之 PL／H1PL 與 `err` 不同者;逐案列明,由 `test/tools/liqFrozenE7.mjs` 之 `checkE7Critical` 結構核對,凍結 json 不重產).
+- 對拍 `liqDuel`:`calcCpt` 之差異種子**只**屬 `cptShibata1988`(單項鏡像比對)、`critical`、`criticalNormal`、`spt`、`calcSpt` 之差異**只**屬規則 8(PL／H1PL 欄與 `err`)、`vsDirect`、`calcVs` 之差異**只**屬 Vs 區塊(`vsHBF` 之 `err` 固定提示與兩法公式)、`extractErr`、`vstress` 0 不同;逐種子歸因表見該輪回報.
 
 ## R-INTERP1-DUPX-01 交給 wsemi `interp1` 之資料不得含相鄰重複 x,重複 x 沿用舊版之取值
 

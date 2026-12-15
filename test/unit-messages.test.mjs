@@ -356,7 +356,7 @@ describe(`unit-messages: 原始碼掃描(守門)`, function() {
         'intrpPsdBySize.mjs': [5, 0, 0],
         'mergeByDepthStartEnd.mjs': [9, 0, 0],
         'relaPlasticity.mjs': [2, 0, 13],
-        'relaPorous.mjs': [0, 0, 10],
+        'relaPorous.mjs': [0, 0, 11], //含反算迴圈次數上限之err('反算未收斂', 不帶輸入值)
         'sepDepthStartEndByDepth.mjs': [3, 0, 0],
     }
 
@@ -369,7 +369,7 @@ describe(`unit-messages: 原始碼掃描(守門)`, function() {
         }
         assert.deepStrictEqual(got, SITES_BY_FILE, '各檔站點數[throw, push, assign]')
         let cnt = (kind) => sites.filter((s) => s.kind === kind).length
-        assert.deepStrictEqual([cnt('throw'), cnt('push'), cnt('assign')], [128, 28, 23], '站點總數[throw, push, assign]')
+        assert.deepStrictEqual([cnt('throw'), cnt('push'), cnt('assign')], [128, 28, 24], '站點總數[throw, push, assign]')
     })
 
     //ckJudge之key2、value2: 帶入訊息之tar於key2為空時取value2, 故須釘住每一處呼叫之第4、5引數皆為程式內字面值(`''`與0或100), 不得為輸入

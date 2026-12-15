@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcClassifyUscs">calcClassifyUscs</a></li><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcPropInterfaceFrictionAngle">calcPropInterfaceFrictionAngle</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li></ul></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="w-geo.html">w-geo</a><ul class='methods'><li data-type='method'><a href="w-geo.html#.calcClassifyUscs">calcClassifyUscs</a></li><li data-type='method'><a href="w-geo.html#.calcDepthByDepthStartEnd">calcDepthByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByConnect">calcDepthStartEndByConnect</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByDepth">calcDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.calcDepthStartEndByGroup">calcDepthStartEndByGroup</a></li><li data-type='method'><a href="w-geo.html#.calcLayersByMerge">calcLayersByMerge</a></li><li data-type='method'><a href="w-geo.html#.calcPropInterfaceFrictionAngle">calcPropInterfaceFrictionAngle</a></li><li data-type='method'><a href="w-geo.html#.calcVerticalStress">calcVerticalStress</a></li><li data-type='method'><a href="w-geo.html#.checkDepth">checkDepth</a></li><li data-type='method'><a href="w-geo.html#.checkDepthStartEnd">checkDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.complementDepthData">complementDepthData</a></li><li data-type='method'><a href="w-geo.html#.cptShibata">cptShibata</a></li><li data-type='method'><a href="w-geo.html#.groupByDepthStartEnd">groupByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.mergeByDepthStartEnd">mergeByDepthStartEnd</a></li><li data-type='method'><a href="w-geo.html#.relaPlasticity">relaPlasticity</a></li><li data-type='method'><a href="w-geo.html#.relaPorous">relaPorous</a></li><li data-type='method'><a href="w-geo.html#.sepDepthStartEndByDepth">sepDepthStartEndByDepth</a></li><li data-type='method'><a href="w-geo.html#.smoothDepthByKey">smoothDepthByKey</a></li><li data-type='method'><a href="w-geo.html#.sptHBF">sptHBF</a></li><li data-type='method'><a href="w-geo.html#.sptNCEER">sptNCEER</a></li><li data-type='method'><a href="w-geo.html#.sptNJRA">sptNJRA</a></li><li data-type='method'><a href="w-geo.html#.sptSeed">sptSeed</a></li><li data-type='method'><a href="w-geo.html#.sptTY">sptTY</a></li><li data-type='method'><a href="w-geo.html#.vsAndrus">vsAndrus</a></li><li data-type='method'><a href="w-geo.html#.vsHBF">vsHBF</a></li><li data-type='method'><a href="w-geo.html#.vsNCEER">vsNCEER</a></li></ul></li></ul>
     
 </nav>
 
@@ -130,8 +130,8 @@ let mergeFS = (oldFS, newFS) => {
 }
 
 
-//簡易液化評估法之FS取用與限制
-let t = `
+//簡易液化評估法之FS取用與限制(說明文字, 無執行用途)
+/*
 
 # 簡易液化評估法之FS取用與限制
 
@@ -156,6 +156,8 @@ let t = `
 1. FS=3  : HBF法特有: PI值>7視為非液化
 1. FS=3  : HBF法特有: N160cs>=39視為非液化
 1. FS=3  : NCEER法特有: N160cs>=30視為非液化
+1. FS=3  : Vs法(vsAndrus、vsNCEER)特有: Vs1>=V*(vsNCEER為Vs1c)視為非液化(svpDesign=0時依既有慣例FS=0優先)
+1. FS=3  : Shibata法(cptShibata1988)特有: qc1/C2>=250視為非液化(svpDesign=0時依既有慣例FS=0優先)
 1. FS=3  : JRA法特有: 地下水低於地表下10m以下視為非液化
 1. FS=3  : JRA法特有: 細料含量>35%且PI值>=15視為非液化
 1. FS=3  : JRA法特有: D50>10mm或D10>1mm視為非液化
@@ -169,7 +171,7 @@ let t = `
 ### 2.3 可進行液化分析且可計算出FS
 1. 可算出FS但最大值為3
 
-`
+*/
 
 
 function brk(c) {
@@ -6102,11 +6104,44 @@ function cptOlsen({ ver = '1997', waterLevelDesign, depth, coe_a, qc, fs, u2, sv
 }
 
 
+/**
+ * CPT法(cptShibata)液化分析: Shibata &amp; Teparaksa(1988), Evaluation of liquefaction potentials of soils using cone penetration tests, Soils and Foundations 28(2), 49-60
+ *
+ * 公式(qc與應力以kgf/cm2計, PGA以g計, D50以mm計):
+ *   qc1 = 1.7/(σ0'+0.7)*qc, 式(1), σ0'為常時垂直有效應力svpUsual, qc為輸入之錐頭阻抗(非qt校正值)
+ *   t = (τ/σ0') = 0.1*(Mw-1)*PGA*(sv/svpDesign)*(1-0.015*depth), 式(2), 原式適用深度&lt;25m, 無MSF(原文以地震規模M直接入式, 此處以Mw代入; 本分析於depth>20m時已視為非液化)
+ *   C2 = 1(D50>=0.25)或D50/0.25
+ *   (qc1)cr = C2*(50+200*(t-0.1)/(t+0.1)), 式(6), 臨界正規化錐頭貫入阻抗, t&lt;=0.06時其值&lt;=0而無意義
+ *   FS定義取自Shibata &amp; Teparaksa(1987), 京大防災研年報30 B-2: FS = (τ/σ0')l/(τ/σ0'), (τ/σ0')l = 0.1+0.2*((qc1/C2-50)/(250-qc1/C2)); 1988年文獻無FS之定義(只判qc1&lt;(qc1)cr即液化)
+ *   qc1/C2>=250判為非液化(FS取3, CRR與CSR為'-', stateFS記qc1/C2>=250), 但svpDesign為0時依既有慣例CSR=1e20、FS=0(優先於非液化判定)
+ * 輸出欄位: CRR=(τ/σ0')l(無因次), CSR=t(無因次), FS=CRR/CSR(上限3), qc1(kgf/cm2), qc1cr(式(6), 單位kPa, t&lt;=0.06時為'-'; 只隨t與C2、與qc1無關, 故判為非液化時亦輸出), rrd=1-0.015*depth
+ * t&lt;=0(PGA、sv為0, Mw&lt;=1, rrd&lt;=0)時依既有慣例FS取3並於stateFS記明因子
+ * 與舊版之差異: 舊版以(MSF-1)取代(Mw-1)、使用qt、以qc1/qc1cr為FS; 其qc1cr之max(qc1cr, 0.1)為以兩個引數呼叫lodash max(只取單一陣列, 回傳undefined), 使qc1cr、CSR、FS恆為空字串、err記FS非數字; CSR欄舊為qc1cr(kgf/cm2)、今為t
+ *
+ * @memberOf w-geo
+ * @param {Object} row 輸入數據物件
+ * @param {String} [row.ver='1988'] 輸入版本字串，預設'1988'
+ * @param {Number} [row.waterLevelDesign=0] 輸入設計地下水位數字，單位m，預設0
+ * @param {Number} [row.depth] 輸入樣本所在中點深度數字，單位m
+ * @param {Number} [row.coe_a=0.8] 輸入錐頭淨面積比數字，預設0.8，僅用於共通欄位之qt
+ * @param {Number} [row.qc] 輸入錐頭阻抗數字，單位MPa
+ * @param {Number} [row.fs] 輸入袖管摩擦力數字，單位MPa，僅用於共通欄位
+ * @param {Number} [row.u2] 輸入孔隙水壓數字，單位MPa，僅用於共通欄位
+ * @param {Number} [row.svp] 輸入樣本中點深度之垂直有效應力數字，單位(kN/m2)，有給時複寫svpUsual與svpDesign
+ * @param {Number} [row.svpUsual] 輸入樣本中點深度之常時垂直有效應力數字，單位(kN/m2)
+ * @param {Number} [row.svpDesign] 輸入樣本中點深度之設計垂直有效應力數字，係考慮waterLevelDesign計算而得，單位(kN/m2)
+ * @param {Number} [row.sv] 輸入樣本中點深度之垂直總應力數字，單位(kN/m2)
+ * @param {Number} [row.PGA] 輸入設計地表最大水平加速度數字，單位(g)
+ * @param {Number} [row.Mw] 輸入設計地震矩規模數字
+ * @param {Number} [row.D50] 輸入樣本平均粒徑數字，單位mm
+ * @returns {Object} 回傳計算後數據物件
+ * @example
+ * 待補充
+ */
 function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, svp, svpUsual, svpDesign, sv, PGA, Mw, D50 }) {
-    //若有使用Robertson(1986)之後版本, qc皆視為使用qt(校正後qc)
+    //Shibata &amp; Teparaksa(1988)之qc1採用qc(非qt校正後qc), 見上方JSDoc
     let err = []
     let rc = {}
-    let MSF = ''
     let rrd = ''
     let qt = ''
     let qc1 = ''
@@ -6404,11 +6439,9 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         return ret() //觸發延遲報錯並結束
     }
 
-    //CPT分析
+    //CPT分析, rc僅供輸出共通欄位(cptGetData), Shibata式之qc1採用qc(非qt)
     let useCnLeq = false //未使用迭代法之Icn或Qtn, 故使用無限制之useCnLeq=false
     rc = cptCommon(depth, coe_a, qc, fs, u2, sv, svpUsual, useCnLeq)
-    // Ic = get(rc, 'Ic', null)
-    // Icn = get(rc, 'Icn', null)
     qt = get(rc, 'qt', null)
 
     //check
@@ -6417,73 +6450,91 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
         return ret() //重大錯誤直接報錯結束
     }
 
-    //轉換單位成為kg/cm2
-    sv = sv * cvru //kPa -> kg/cm2
+    //轉換單位成為kg/cm2, 僅svpUsual與qc須轉換, sv與svpDesign只用於無因次比值
     svpUsual = svpUsual * cvru //kPa -> kg/cm2
-    svpDesign = svpDesign * cvru //kPa -> kg/cm2
-    qt = qt * 1000 * cvru //MPa -> kg/cm2
+    qc = qc * 1000 * cvru //MPa -> kg/cm2
 
-    // //轉換單位成為kg/cm2
-    // sv = sv * cvru //kPa -> kg/cm2
-    // svpUsual = svpUsual * cvru //kPa -> kg/cm2
-    // svpDesign = svpDesign * cvru //kPa -> kg/cm2
-    // qt = qt * 1000 * cvru //MPa -> kg/cm2
-    // fs = fs * 1000 * cvru //MPa -> kg/cm2
-    // u2 = u2 * 1000 * cvru //MPa -> kg/cm2
-
-    // //轉換單位成為kg/cm2
-    // sv = sv * cvru //kPa -> kg/cm2
-    // svpUsual = svpUsual * cvru //kPa -> kg/cm2
-    // svpDesign = svpDesign * cvru //kPa -> kg/cm2
-    // qt = qt * 1000 * cvru //MPa -> kg/cm2
-    // fs = fs * 1000 * cvru //MPa -> kg/cm2
-    // u2 = u2 * 1000 * cvru //MPa -> kg/cm2
-
-    //MSF, 規模修正因子
-    MSF = (Mw / 7.5) ** (-2.56)
-
-    //rrd, 應力折減係數
+    //rrd, 應力折減係數, 式(2)之(1-0.015z)
     rrd = 1 - 0.015 * depth
 
-    //qc1, 單位基於kg/cm2但無法確切定義其單位, 故不給予
-    qc1 = 1.7 / (svpUsual + 0.7) * qt
+    //qc1, 式(1), 單位kg/cm2但無法確切定義其單位, 故不轉換
+    qc1 = 1.7 / (svpUsual + 0.7) * qc
 
-    //C2
+    //C2, D50單位(mm)
     let C2
-    if (D50 >= 0.25) { //D50單位(mm)
+    if (D50 >= 0.25) {
         C2 = 1
     }
     else {
-        C2 = D50 / 0.25 //D50單位(mm)
+        C2 = D50 / 0.25
     }
 
-    //C3
-    let TempL = null
+    //qc1/C2, D50為0時C2為0, qc1>0則為Infinity(視為>=250而非液化), qc1為0則為NaN(式無定義, 由後段FS檢查報錯)
+    let qc1C2 = qc1 / C2
+
+    //t=(τ/σ0'), 式(2), 無MSF(M直接入式, 此處以Mw代入), svp是用於t得要用svpDesign
+    let t = null
     if (svpDesign > 0) {
-        TempL = 0.1 * (MSF - 1) * PGA * (sv / svpDesign) * rrd //svp是用於CSR得要用svpDesign, Mw使用規模修正因子MSF
+        t = 0.1 * (Mw - 1) * PGA * (sv / svpDesign) * rrd
     }
     else {
-        TempL = 1e20
+        t = 1e20
     }
-    let C3 = null
-    if (TempL !== -0.1) {
-        C3 = (TempL - 0.1) / (TempL + 0.1)
+    if (isNumber(t)) {
+        t = Math.min(t, 1e20)
+    }
+
+    //qc1cr(kg/cm2), 式(6)臨界正規化錐頭貫入阻抗, 僅隨t與C2而與qc1無關(故非液化判定時亦輸出), t&lt;=0.06時式(6)之值&lt;=0而無意義故為「-」, 輸出時轉為kPa
+    if (isNumber(t) &amp;&amp; t > 0.06) {
+        qc1cr = C2 * (50 + 200 * (t - 0.1) / (t + 0.1))
     }
     else {
-        C3 = 1e20
+        qc1cr = '-'
     }
 
-    //qc1cr(kg/cm2), 臨界正規化錐頭貫入阻抗
-    qc1cr = C2 * (50 + 200 * C3)
-    qc1cr = max(qc1cr, 0.1) //取最小值0.1，因 CSR75 可出現負值
+    //非液化: qc1/C2>=250, (τ/σ0')l之分母(250-qc1/C2)&lt;=0故式無定義, 判為非液化
+    if (qc1C2 >= 250) {
+        if (svpDesign > 0) {
+            // err = [] //第二階段不清除錯誤
+            stateFS.push(`qc1/C2${brk(qc1C2)}>=250`)
+            CRR = '-' //尚未計算CRR故複寫「-」
+            CSR = '-' //尚未計算CSR故複寫「-」
+            FS = mergeFS(FS, limFSNoliqForSpec)
+            return ret() //已於while區塊外, 無錯誤並結束
+        }
 
-    CRR = qc1
-    CSR = qc1cr
+        //svpDesign為0: 既有慣例(CSR=1e20, FS約為0)優先於非液化判定; 式於範圍外無CRR, 故CRR為「-」、FS直接取0
+        stateFS.push(`svpDesign${brk(svpDesign)}=0且qc1/C2${brk(qc1C2)}>=250，FS強制改為0`)
+        CRR = '-'
+        CSR = t
+        FS = 0
+        return ret()
+    }
+
+    //CRR, (τ/σ0')l=0.1+0.2*((qc1/C2-50)/(250-qc1/C2)), 1987年報告之FS定義之分子
+    CRR = 0.1 + 0.2 * ((qc1C2 - 50) / (250 - qc1C2))
+
+    //CSR, 即t=(τ/σ0'), 1987年報告之FS定義之分母
+    CSR = t
+
+    //FS=(τ/σ0')l/(τ/σ0')
     if (isNumber(CRR) &amp;&amp; isNumber(CSR) &amp;&amp; CSR > 0) {
         FS = CRR / CSR
     }
-    if (isNumber(CSR) &amp;&amp; CSR === 0) {
-        //qc1cr有取最小值0.1使CSR>=0.1, 故不須偵測與添加stateFS
+    if (isNumber(CSR) &amp;&amp; CSR &lt;= 0) {
+        if (sv === 0) {
+            stateFS.push(`sv${brk(sv)}=0，FS強制改為${limFSMax}`)
+        }
+        if (PGA === 0) {
+            stateFS.push(`PGA${brk(PGA)}=0，FS強制改為${limFSMax}`)
+        }
+        if (Mw &lt;= 1) {
+            stateFS.push(`Mw${brk(Mw)}&lt;=1，FS強制改為${limFSMax}`)
+        }
+        if (rrd &lt;= 0) {
+            stateFS.push(`rrd${brk(rrd)}&lt;=0，FS強制改為${limFSMax}`)
+        }
+        FS = limFSMax
     }
     if (isNumber(FS) &amp;&amp; FS > limFSMax) { //針對液化土(砂土與粉土但非ML與非MH)要繪製FS至圖內, 圖內FS最大值為3, 故轉設定上限為3
         stateFS.push(`FS${brk(FS)}>${limFSMax}，強制改為${limFSMax}`)
@@ -6497,7 +6548,7 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
     if (CSR &lt;= 0) {
         err.push(`CSR${brk(CSR)}&lt;=0`)
     }
-    if (!isNumber(FS)) {
+    if (!isFinNum(FS)) {
         err.push(`FS${brk(FS)}非數字`)
     }
     else if (FS &lt; 0) {
@@ -6509,7 +6560,12 @@ function cptShibata({ ver = '1988', waterLevelDesign, depth, coe_a, qc, fs, u2, 
 }
 
 
-function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
+//vsCore, 三個Vs法(vsHBF、vsAndrus、vsNCEER)共用之輸入檢查、應力折減係數rd、CRR、CSR與FS(ge1094c由三法重複之本文抽出)
+//  useSvpUsual: 該法是否以svpUsual正規化Vs1(vsAndrus、vsNCEER為true, 須為有效非負數字; vsHBF為false, 不讀svpUsual)
+//  notice: 該法之固定提示(非空字串時於算式段開始處記入err, 不影響FS; vsHBF用)
+//  fnCrr75({ Vs, FC, svpUsual, svpDesign, Mw }): 各法專屬之MSF與CRR75, 回傳{ MSF, CRR75, Vs1, Vstar, nameVstar }
+//    Vstar非null者為文獻式之適用上限(Vs1須小於Vstar): Vs1>=Vstar時文獻判為不液化, CRR75為null(式無定義)
+function vsCore({ waterLevelDesign, depth, Vs, FC, svpUsual, svpDesign, sv, PGA, Mw }, useSvpUsual, notice, fnCrr75) {
     let err = []
     let MSF = ''
     let CRR75 = ''
@@ -6621,23 +6677,25 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
 
         }
 
-        // //check svpUsual, 不使用故不需檢查
-        // if (!isnum(svpUsual)) {
-        //     err.push(`svpUsual${brk(svpUsual)}非數字`)
-        //     return ret() //重大錯誤直接報錯結束
-        // }
-        // else {
+        //check svpUsual, 供Vs1之正規化(Vs為現地量測值, 以量測時之常時垂直有效應力正規化, 與SPT之CN同; 見帳本R-LIQ-LIT-01); 僅vsAndrus、vsNCEER使用, vsHBF不使用故不檢查
+        if (useSvpUsual) {
+            if (!isFinNum(svpUsual)) {
+                err.push(`svpUsual${brk(svpUsual)}非數字`)
+                return ret() //重大錯誤直接報錯結束
+            }
+            else {
 
-        //     //cdbl
-        //     svpUsual = cdbl(svpUsual)
+                //cdbl
+                svpUsual = Number(svpUsual)
 
-        //     //check
-        //     if (svpUsual &lt; 0) {
-        //         err.push(`svpUsual${brk(svpUsual)}&lt;0`)
-        //         return ret() //重大錯誤直接報錯結束
-        //     }
+                //check
+                if (svpUsual &lt; 0) {
+                    err.push(`svpUsual${brk(svpUsual)}&lt;0`)
+                    return ret() //重大錯誤直接報錯結束
+                }
 
-        // }
+            }
+        }
 
         //check svpDesign
         if (!isFinNum(svpDesign)) {
@@ -6730,31 +6788,34 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
         return ret() //觸發延遲報錯並結束
     }
 
-    //MSF, 規模修正因子
-    //let MSF = (Mw / 7.5) ** (-1.11) //原莊長賢excel使用
-    MSF = (Mw / 7.5) ** (-3.3)
+    //固定提示
+    if (isestr(notice)) {
+        err.push(notice)
+    }
 
     //rrd, 應力折減係數
     let rrd = (1 - 0.4113 * depth ** 0.5 + 0.04052 * depth + 0.001753 * depth ** 1.5) / (1 - 0.4177 * depth ** 0.5 + 0.05729 * depth - 0.006205 * depth ** 1.5 + 0.00121 * depth ** 2)
-    let Vs1 = 1 / Math.sqrt(svpDesign) * Vs
-    console.log('待確認此處svpDesign,Vs的單位')
-    let Kv
-    if (FC &lt;= 10) {
-        Kv = 1.0
-    }
-    else {
-        Kv = 0.00029 * FC ** 2 - 0.00355 * FC + 1.00651
-    }
-    let Vs100cs = Kv * (Vs1 - 100)
-    Vs100cs = Math.min(Vs100cs, 135 - 0.5)
 
-    //CRR75
-    CRR75 = null
-    if (Vs1 &lt;= 100) {
-        CRR75 = 0.09
-    }
-    else {
-        CRR75 = 0.09 + 0.00022 * Vs100cs / (1 - Vs100cs / 135)
+    //MSF與CRR75, 各法專屬
+    let m = fnCrr75({ Vs, FC, svpUsual, svpDesign, Mw })
+    MSF = m.MSF
+    CRR75 = m.CRR75
+
+    //超出文獻式適用範圍: Vs1>=V*時文獻判為不液化(CRR式於Vs1=V*發散、其後為負或無意義之正值, 不得以下限代之)
+    if (m.Vstar !== null &amp;&amp; m.Vs1 >= m.Vstar) {
+        if (svpDesign > 0) {
+            stateFS.push(`Vs1${brk(m.Vs1)}>=${m.nameVstar}${brk(m.Vstar)}`)
+            CRR = '-' //尚未計算CRR故複寫「-」
+            CSR = '-' //尚未計算CSR故複寫「-」
+            FS = mergeFS(FS, limFSNoliqForSpec)
+            return ret() //已於while區塊外, 無錯誤並結束
+        }
+        //svpDesign為0: 既有慣例(CSR=1e20, FS約為0)優先於不液化判定; 式於範圍外無CRR, 故CRR為「-」、FS直接取0
+        stateFS.push(`svpDesign${brk(svpDesign)}=0且Vs1${brk(m.Vs1)}>=${m.nameVstar}${brk(m.Vstar)}，FS強制改為0`)
+        CRR = '-'
+        CSR = 1e20
+        FS = 0
+        return ret()
     }
 
     //CRR
@@ -6815,607 +6876,183 @@ function vsHBF({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
 }
 
 
-function vsAndrus({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
-    let err = []
-    let CRR75 = ''
-    let CRR = ''
-    let CSR = ''
-    let FS = ''
-    let stateFS = []
+/**
+ * Vs法(vsHBF)液化分析: 公式來源未確認(待取得原始資料), 本版數值不變
+ *
+ * 公式: CRR75 = 0.09(Vs1&lt;=100)或0.09+0.00022*Vs100cs/(1-Vs100cs/135), Vs100cs = min(Kv*(Vs1-100), 134.5), Kv在FC&lt;=10時為1、否則為0.00029*FC^2-0.00355*FC+1.00651; MSF = (Mw/7.5)^-3.3; CSR = 0.65*PGA*(sv/svpDesign)*rd, rd為Blake有理式
+ * 其Vs1以Vs/sqrt(svpDesign)計(非文獻之Vs*(100/svp)^0.25): 於一般輸入(Vs1&lt;=100)時CRR75恆取常數0.09, 故FS與Vs無關(僅隨sv、svpDesign、PGA、Mw、depth變化), 勿據此判讀Vs之影響
+ * 每次計算(算式段)於err記入固定提示「公式來源未確認」, 不影響FS之輸出
+ *
+ * @memberOf w-geo
+ * @param {Object} row 輸入數據物件
+ * @param {Number} [row.waterLevelDesign=0] 輸入設計地下水位數字，單位m，預設0
+ * @param {Number} [row.depth] 輸入樣本所在中點深度數字，單位m
+ * @param {Number} [row.Vs] 輸入樣本剪力波速數字，單位m/s
+ * @param {Number} [row.FC] 輸入樣本細粒料含量數字，單位%
+ * @param {Number} [row.svpDesign] 輸入樣本中點深度之設計垂直有效應力數字，單位(kN/m2)
+ * @param {Number} [row.sv] 輸入樣本中點深度之垂直總應力數字，單位(kN/m2)
+ * @param {Number} [row.PGA] 輸入設計地表最大水平加速度數字，單位(g)
+ * @param {Number} [row.Mw] 輸入設計地震矩規模數字
+ * @returns {Object} 回傳計算後數據物件
+ * @example
+ * 待補充
+ */
+function vsHBF(row) {
+    return vsCore(row, false, '公式來源未確認', ({ Vs, FC, svpDesign, Mw }) => {
 
-    function ret() {
-        let r = { CRR75, CRR, CSR, FS, stateFS: join(stateFS, '; '), err: join(err, '; ') }
-        each(r, (v, k) => {
-            if (!isestr(v) &amp;&amp; !isnum(v)) {
-                r[k] = ''
-            }
-        })
-        return r
-    }
+        //MSF, 規模修正因子
+        //let MSF = (Mw / 7.5) ** (-1.11) //原莊長賢excel使用
+        let MSF = (Mw / 7.5) ** (-3.3)
 
-    //check
-    let noLique = false
-    let delayErr = false
-    while (true) {
-
-        //check depth
-        if (!isFinNum(depth)) {
-            err.push(`depth${brk(depth)}非數字`)
-            return ret() //重大錯誤直接報錯結束
+        let Vs1 = 1 / Math.sqrt(svpDesign) * Vs
+        //待確認此處svpDesign,Vs的單位
+        let Kv
+        if (FC &lt;= 10) {
+            Kv = 1.0
         }
         else {
-
-            //cdbl
-            depth = Number(depth)
-
-            //check
-            if (depth &lt; 0) {
-                err.push(`depth${brk(depth)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
+            Kv = 0.00029 * FC ** 2 - 0.00355 * FC + 1.00651
         }
+        let Vs100cs = Kv * (Vs1 - 100)
+        Vs100cs = Math.min(Vs100cs, 135 - 0.5)
 
-        //check waterLevelUsual, 不使用故不需檢查
-
-        //check waterLevelDesign
-        if (!isFinNum(waterLevelDesign)) {
-            err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
-            waterLevelDesign = 0
+        //CRR75
+        let CRR75 = null
+        if (Vs1 &lt;= 100) {
+            CRR75 = 0.09
         }
         else {
-
-            //cdbl
-            waterLevelDesign = Number(waterLevelDesign)
-
-            //check
-            if (waterLevelDesign &lt; 0) {
-                err.push(`waterLevelDesign${brk(waterLevelDesign)}&lt;0，強制預設為0(m)`)
-                waterLevelDesign = 0
-            }
-
+            CRR75 = 0.09 + 0.00022 * Vs100cs / (1 - Vs100cs / 135)
         }
 
-        //非液化: 地下水位以上
-        if (depth &lt; waterLevelDesign) {
-            stateFS.push(`depth${brk(depth)}&lt;waterLevelDesign${brk(waterLevelDesign)}`)
-            noLique = true
-            FS = mergeFS(FS, limFSNoliqForBasic)
-        }
-
-        //非液化: 深度大於20m
-        if (depth > 20) {
-            stateFS.push(`depth${brk(depth)}>20`)
-            noLique = true
-            FS = mergeFS(FS, limFSNoliqForBasic)
-        }
-
-        //check Vs
-        if (!isFinNum(Vs)) {
-            err.push(`Vs${brk(Vs)}非數字`)
-            delayErr = true
-        }
-        else {
-
-            //cdbl
-            Vs = Number(Vs)
-
-            //check
-            if (Vs &lt; 0) {
-                err.push(`Vs${brk(Vs)}&lt;0`)
-                delayErr = true
-            }
-
-        }
-
-        //check FC
-        if (!isFinNum(FC)) {
-            err.push(`FC${brk(FC)}非數字`)
-            delayErr = true
-        }
-        else {
-
-            //cdbl
-            FC = Number(FC)
-
-            //check
-            if (FC &lt; 0) {
-                err.push(`FC${brk(FC)}&lt;0`)
-                delayErr = true
-            }
-
-        }
-
-        // //check svpUsual, 不使用故不需檢查
-        // if (!isnum(svpUsual)) {
-        //     err.push(`svpUsual${brk(svpUsual)}非數字`)
-        //     return ret() //重大錯誤直接報錯結束
-        // }
-        // else {
-
-        //     //cdbl
-        //     svpUsual = cdbl(svpUsual)
-
-        //     //check
-        //     if (svpUsual &lt; 0) {
-        //         err.push(`svpUsual${brk(svpUsual)}&lt;0`)
-        //         return ret() //重大錯誤直接報錯結束
-        //     }
-
-        // }
-
-        //check svpDesign
-        if (!isFinNum(svpDesign)) {
-            err.push(`svpDesign${brk(svpDesign)}非數字`)
-            return ret() //重大錯誤直接報錯結束
-        }
-        else {
-
-            //cdbl
-            svpDesign = Number(svpDesign)
-
-            //check
-            if (svpDesign &lt; 0) {
-                err.push(`svpDesign${brk(svpDesign)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
-        }
-
-        //check sv
-        if (!isFinNum(sv)) {
-            err.push(`sv${brk(sv)}非數字`)
-            return ret() //重大錯誤直接報錯結束
-        }
-        else {
-
-            //cdbl
-            sv = Number(sv)
-
-            //check
-            if (sv &lt; 0) {
-                err.push(`sv${brk(sv)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
-        }
-
-        //check PGA
-        if (!isFinNum(PGA)) {
-            err.push(`PGA${brk(PGA)}非數字`)
-            return ret() //重大錯誤直接報錯結束
-        }
-        else {
-
-            //cdbl
-            PGA = Number(PGA)
-
-            //check
-            if (PGA &lt; 0) {
-                err.push(`PGA${brk(PGA)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
-        }
-
-        //check Mw
-        if (!isFinNum(Mw)) {
-            err.push(`Mw${brk(Mw)}非數字`)
-            return ret() //重大錯誤直接報錯結束
-        }
-        else {
-
-            //cdbl
-            Mw = Number(Mw)
-
-            //check
-            if (Mw &lt; 0) {
-                err.push(`Mw${brk(Mw)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
-        }
-
-        break
-    }
-
-    //check noLique
-    if (noLique === true) {
-        err = [] //清除錯誤
-        CRR = '-'
-        CSR = '-'
-        if (!isnum(FS)) {
-            throw new Error(`FS[${FS}]非數字`)
-        }
-        return ret() //無錯誤並結束
-    }
-
-    //check delayErr
-    if (delayErr === true) {
-        return ret() //觸發延遲報錯並結束
-    }
-
-    //MSF, 規模修正因子
-    let MSF = (Mw / 7.5) ** (-3.3)
-
-    //rrd, 應力折減係數
-    let rrd = (1 - 0.4113 * depth ** 0.5 + 0.04052 * depth + 0.001753 * depth ** 1.5) / (1 - 0.4177 * depth ** 0.5 + 0.05729 * depth - 0.006205 * depth ** 1.5 + 0.00121 * depth ** 2)
-    let Vs1 = 1 / Math.sqrt(svpDesign) * Vs
-    console.log('待確認此處svpDesign,Vs的單位')
-    let Vs1Star
-    if (FC &lt;= 5) {
-        Vs1Star = 215
-    }
-    else if (FC &lt;= 35) {
-        Vs1Star = 215 - 0.5 * (FC - 5)
-    }
-    else {
-        Vs1Star = 200
-    }
-
-    //CRR75
-    let a = 0.022
-    let b = 2.8
-    CRR75 = a * (Vs1 / 100) ** 2 + b * (1 / (Vs1Star - Vs1) - 1 / Vs1Star)
-    CRR75 = max(CRR75, 0.1) // CRR75 會出現負值
-
-    //CRR
-    CRR = CRR75 * MSF
-    if (isNumber(CRR)) {
-        CRR = Math.min(CRR, 1e20)
-    }
-
-    //CSR
-    CSR = null
-    if (svpDesign > 0) {
-        CSR = 0.65 * PGA * (sv / svpDesign) * rrd
-    }
-    else {
-        CSR = 1e20
-    }
-    if (isNumber(CSR)) {
-        CSR = Math.min(CSR, 1e20)
-    }
-
-    //FS
-    if (isNumber(CRR) &amp;&amp; isNumber(CSR) &amp;&amp; CSR > 0) {
-        FS = CRR / CSR
-    }
-    if (isNumber(CSR) &amp;&amp; CSR === 0) {
-        if (sv === 0) {
-            stateFS.push(`sv${brk(sv)}=0，FS強制改為${limFSMax}`)
-        }
-        if (PGA === 0) {
-            stateFS.push(`PGA${brk(PGA)}=0，FS強制改為${limFSMax}`)
-        }
-        if (rrd === 0) {
-            stateFS.push(`rrd${brk(rrd)}=0，FS強制改為${limFSMax}`)
-        }
-        FS = limFSMax
-    }
-    if (isNumber(FS) &amp;&amp; FS > limFSMax) { //針對液化土(砂土與粉土但非ML與非MH)要繪製FS至圖內, 圖內FS最大值為3, 故轉設定上限為3
-        stateFS.push(`FS${brk(FS)}>${limFSMax}，強制改為${limFSMax}`)
-        FS = limFSMax
-    }
-
-    //check
-    if (CRR &lt; 0) {
-        err.push(`CRR${brk(CRR)}&lt;0`)
-    }
-    if (CSR &lt;= 0) {
-        err.push(`CSR${brk(CSR)}&lt;=0`)
-    }
-    if (!isNumber(FS)) {
-        err.push(`FS${brk(FS)}非數字`)
-    }
-    else if (FS &lt; 0) {
-        err.push(`FS${brk(FS)}&lt;0，強制改為0`)
-        FS = 0
-    }
-
-    return ret()
+        return { MSF, CRR75, Vs1, Vstar: null, nameVstar: '' }
+    })
 }
 
 
-function vsNCEER({ waterLevelDesign, depth, Vs, FC, svpDesign, sv, PGA, Mw }) {
-    let err = []
-    let CRR75 = ''
-    let CRR = ''
-    let CSR = ''
-    let FS = ''
-    let stateFS = []
+/**
+ * Vs法(vsAndrus)液化分析: Andrus &amp; Stokoe(2000)式, 依Andrus等(2003, NIST GCR 03-854)式2.7至2.11與Youd等(2001)之式22
+ *
+ * 公式(單位: 應力kPa, Vs m/s):
+ *   Vs1 = Cvs*Vs, Cvs = min((100/svpUsual)^0.25, 1.4)(svpUsual為0時取1.4); Vs以現地量測值計, 故以量測時之常時有效應力svpUsual正規化(CSR仍用設計有效應力svpDesign)
+ *   V* = 215(FC&lt;=5)、215-0.5*(FC-5)(5&lt;FC&lt;35)、200(FC>=35)
+ *   CRR7.5 = 0.022*(Vs1/100)^2 + 2.8*(1/(V*-Vs1) - 1/V*), 僅Vs1&lt;V*有定義; Vs1>=V*判為不液化(FS取3, CRR與CSR為'-', stateFS記Vs1>=V*), 但svpDesign為0時依既有慣例CSR=1e20、FS=0(優先於不液化判定)
+ *   CRR75 = CRR7.5(Vs1*)之值, CRR = CRR75*MSF, MSF = (Mw/7.5)^-2.56; CSR = 0.65*PGA*(sv/svpDesign)*rd, rd為Blake有理式; FS = CRR/CSR(上限3)
+ * 與舊版之差異: Vs1正規化(舊版Vs/sqrt(svpDesign))、MSF指數(舊版-3.3)、刪除CRR75之0.1下限(文獻無此下限; 舊版max(CRR75, 0.1)為以兩個引數呼叫lodash max, 回傳undefined, 使CRR75、CRR、FS恆為空字串)、新增Vs1>=V*之不液化判定與svpUsual之輸入
+ *
+ * @memberOf w-geo
+ * @param {Object} row 輸入數據物件
+ * @param {Number} [row.waterLevelDesign=0] 輸入設計地下水位數字，單位m，預設0
+ * @param {Number} [row.depth] 輸入樣本所在中點深度數字，單位m
+ * @param {Number} [row.Vs] 輸入樣本剪力波速數字，單位m/s
+ * @param {Number} [row.FC] 輸入樣本細粒料含量數字，單位%
+ * @param {Number} [row.svpUsual] 輸入樣本中點深度之常時垂直有效應力數字(量測Vs時之應力)，單位(kN/m2)
+ * @param {Number} [row.svpDesign] 輸入樣本中點深度之設計垂直有效應力數字，單位(kN/m2)
+ * @param {Number} [row.sv] 輸入樣本中點深度之垂直總應力數字，單位(kN/m2)
+ * @param {Number} [row.PGA] 輸入設計地表最大水平加速度數字，單位(g)
+ * @param {Number} [row.Mw] 輸入設計地震矩規模數字
+ * @returns {Object} 回傳計算後數據物件
+ * @example
+ * 待補充
+ */
+function vsAndrus(row) {
+    return vsCore(row, true, null, ({ Vs, FC, svpUsual, Mw }) => {
 
-    function ret() {
-        let r = { CRR75, CRR, CSR, FS, stateFS: join(stateFS, '; '), err: join(err, '; ') }
-        each(r, (v, k) => {
-            if (!isestr(v) &amp;&amp; !isnum(v)) {
-                r[k] = ''
-            }
-        })
-        return r
-    }
+        //MSF, 規模修正因子
+        let MSF = (Mw / 7.5) ** (-2.56)
 
-    //check
-    let noLique = false
-    let delayErr = false
-    while (true) {
+        //Vs1, Cvs不大於1.4(svpUsual為0時(100/svpUsual)為Infinity, 取1.4)
+        let Cvs = Math.min((100 / svpUsual) ** 0.25, 1.4)
+        let Vs1 = Cvs * Vs
 
-        //check depth
-        if (!isFinNum(depth)) {
-            err.push(`depth${brk(depth)}非數字`)
-            return ret() //重大錯誤直接報錯結束
+        //V*
+        let Vstar
+        if (FC &lt;= 5) {
+            Vstar = 215
+        }
+        else if (FC &lt; 35) {
+            Vstar = 215 - 0.5 * (FC - 5)
         }
         else {
-
-            //cdbl
-            depth = Number(depth)
-
-            //check
-            if (depth &lt; 0) {
-                err.push(`depth${brk(depth)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
+            Vstar = 200
         }
 
-        //check waterLevelUsual, 不使用故不需檢查
-
-        //check waterLevelDesign
-        if (!isFinNum(waterLevelDesign)) {
-            err.push(`waterLevelDesign${brk(waterLevelDesign)}非數字，強制預設為0(m)`)
-            waterLevelDesign = 0
-        }
-        else {
-
-            //cdbl
-            waterLevelDesign = Number(waterLevelDesign)
-
-            //check
-            if (waterLevelDesign &lt; 0) {
-                err.push(`waterLevelDesign${brk(waterLevelDesign)}&lt;0，強制預設為0(m)`)
-                waterLevelDesign = 0
-            }
-
+        //CRR75, 僅Vs1&lt;V*有定義
+        let CRR75 = null
+        if (Vs1 &lt; Vstar) {
+            let a = 0.022
+            let b = 2.8
+            CRR75 = a * (Vs1 / 100) ** 2 + b * (1 / (Vstar - Vs1) - 1 / Vstar)
         }
 
-        //非液化: 地下水位以上
-        if (depth &lt; waterLevelDesign) {
-            stateFS.push(`depth${brk(depth)}&lt;waterLevelDesign${brk(waterLevelDesign)}`)
-            noLique = true
-            FS = mergeFS(FS, limFSNoliqForBasic)
-        }
+        return { MSF, CRR75, Vs1, Vstar, nameVstar: 'V*' }
+    })
+}
 
-        //非液化: 深度大於20m
-        if (depth > 20) {
-            stateFS.push(`depth${brk(depth)}>20`)
-            noLique = true
-            FS = mergeFS(FS, limFSNoliqForBasic)
-        }
 
-        //check Vs
-        if (!isFinNum(Vs)) {
-            err.push(`Vs${brk(Vs)}非數字`)
-            delayErr = true
+/**
+ * Vs法(vsNCEER)液化分析: NCEER-97-0022(Youd &amp; Idriss 1997, 含Andrus &amp; Stokoe 1997)之1997年版, 非Youd等(2001)之式(2001年版之Vs段已改用vsAndrus之參數)
+ *
+ * 公式(單位: 應力kPa, Vs m/s):
+ *   Vs1 = Cvs*Vs, Cvs = min((100/svpUsual)^0.25, 1.4)(svpUsual為0時取1.4); 以量測時之常時有效應力svpUsual正規化(CSR仍用svpDesign)
+ *   Vs1c = 220(FC&lt;=5)、220-(FC-5)*2/3(5&lt;FC&lt;35)、200(FC>=35): 文獻只給FC小於5%、約20%、大於或等於35%之220、210、200三點, 中間FC之線性內插為本套件之選擇(恰過FC=20時210)
+ *   CRR7.5 = 0.03*(Vs1/100)^2 + 0.9*(1/(Vs1c-Vs1) - 1/Vs1c), 僅Vs1&lt;Vs1c有定義; Vs1>=Vs1c判為不液化(FS取3, CRR與CSR為'-', stateFS記Vs1>=Vs1c), 但svpDesign為0時依既有慣例CSR=1e20、FS=0
+ *   CRR = CRR75*MSF, MSF = (Mw/7.5)^-3.3(Mw&lt;=7.5)、(Mw/7.5)^-2.56(Mw>7.5); CSR = 0.65*PGA*(sv/svpDesign)*rd, rd為Blake有理式; FS = CRR/CSR(上限3)
+ * 與舊版之差異: Vs1正規化(舊版Vs/sqrt(svpDesign))、Vs1c之FC=35取200(舊版210)與中間FC之線性、Mw>7.5之MSF指數、刪除CRR75之0.1下限(舊版max(CRR75, 0.1)為以兩個引數呼叫lodash max, 回傳undefined, 使CRR75、CRR、FS恆為空字串)、新增Vs1>=Vs1c之不液化判定與svpUsual之輸入
+ *
+ * @memberOf w-geo
+ * @param {Object} row 輸入數據物件
+ * @param {Number} [row.waterLevelDesign=0] 輸入設計地下水位數字，單位m，預設0
+ * @param {Number} [row.depth] 輸入樣本所在中點深度數字，單位m
+ * @param {Number} [row.Vs] 輸入樣本剪力波速數字，單位m/s
+ * @param {Number} [row.FC] 輸入樣本細粒料含量數字，單位%
+ * @param {Number} [row.svpUsual] 輸入樣本中點深度之常時垂直有效應力數字(量測Vs時之應力)，單位(kN/m2)
+ * @param {Number} [row.svpDesign] 輸入樣本中點深度之設計垂直有效應力數字，單位(kN/m2)
+ * @param {Number} [row.sv] 輸入樣本中點深度之垂直總應力數字，單位(kN/m2)
+ * @param {Number} [row.PGA] 輸入設計地表最大水平加速度數字，單位(g)
+ * @param {Number} [row.Mw] 輸入設計地震矩規模數字
+ * @returns {Object} 回傳計算後數據物件
+ * @example
+ * 待補充
+ */
+function vsNCEER(row) {
+    return vsCore(row, true, null, ({ Vs, FC, svpUsual, Mw }) => {
+
+        //MSF, 規模修正因子, Mw&lt;=7.5為-3.3, Mw>7.5為-2.56
+        let MSF
+        if (Mw &lt;= 7.5) {
+            MSF = (Mw / 7.5) ** (-3.3)
         }
         else {
-
-            //cdbl
-            Vs = Number(Vs)
-
-            //check
-            if (Vs &lt; 0) {
-                err.push(`Vs${brk(Vs)}&lt;0`)
-                delayErr = true
-            }
-
+            MSF = (Mw / 7.5) ** (-2.56)
         }
 
-        //check FC
-        if (!isFinNum(FC)) {
-            err.push(`FC${brk(FC)}非數字`)
-            delayErr = true
+        //Vs1, Cvs不大於1.4(svpUsual為0時(100/svpUsual)為Infinity, 取1.4)
+        let Cvs = Math.min((100 / svpUsual) ** 0.25, 1.4)
+        let Vs1 = Cvs * Vs
+
+        //Vs1c
+        let Vs1c
+        if (FC &lt;= 5) {
+            Vs1c = 220
+        }
+        else if (FC &lt; 35) {
+            Vs1c = 220 - (FC - 5) * 2 / 3
         }
         else {
-
-            //cdbl
-            FC = Number(FC)
-
-            //check
-            if (FC &lt; 0) {
-                err.push(`FC${brk(FC)}&lt;0`)
-                delayErr = true
-            }
-
+            Vs1c = 200
         }
 
-        // //check svpUsual, 不使用故不需檢查
-        // if (!isnum(svpUsual)) {
-        //     err.push(`svpUsual${brk(svpUsual)}非數字`)
-        //     return ret() //重大錯誤直接報錯結束
-        // }
-        // else {
-
-        //     //cdbl
-        //     svpUsual = cdbl(svpUsual)
-
-        //     //check
-        //     if (svpUsual &lt; 0) {
-        //         err.push(`svpUsual${brk(svpUsual)}&lt;0`)
-        //         return ret() //重大錯誤直接報錯結束
-        //     }
-
-        // }
-
-        //check svpDesign
-        if (!isFinNum(svpDesign)) {
-            err.push(`svpDesign${brk(svpDesign)}非數字`)
-            return ret() //重大錯誤直接報錯結束
-        }
-        else {
-
-            //cdbl
-            svpDesign = Number(svpDesign)
-
-            //check
-            if (svpDesign &lt; 0) {
-                err.push(`svpDesign${brk(svpDesign)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
+        //CRR75, 僅Vs1&lt;Vs1c有定義
+        let CRR75 = null
+        if (Vs1 &lt; Vs1c) {
+            let a = 0.03
+            let b = 0.9
+            CRR75 = a * (Vs1 / 100) ** 2 + b * (1 / (Vs1c - Vs1) - 1 / Vs1c)
         }
 
-        //check sv
-        if (!isFinNum(sv)) {
-            err.push(`sv${brk(sv)}非數字`)
-            return ret() //重大錯誤直接報錯結束
-        }
-        else {
-
-            //cdbl
-            sv = Number(sv)
-
-            //check
-            if (sv &lt; 0) {
-                err.push(`sv${brk(sv)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
-        }
-
-        //check PGA
-        if (!isFinNum(PGA)) {
-            err.push(`PGA${brk(PGA)}非數字`)
-            return ret() //重大錯誤直接報錯結束
-        }
-        else {
-
-            //cdbl
-            PGA = Number(PGA)
-
-            //check
-            if (PGA &lt; 0) {
-                err.push(`PGA${brk(PGA)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
-        }
-
-        //check Mw
-        if (!isFinNum(Mw)) {
-            err.push(`Mw${brk(Mw)}非數字`)
-            return ret() //重大錯誤直接報錯結束
-        }
-        else {
-
-            //cdbl
-            Mw = Number(Mw)
-
-            //check
-            if (Mw &lt; 0) {
-                err.push(`Mw${brk(Mw)}&lt;0`)
-                return ret() //重大錯誤直接報錯結束
-            }
-
-        }
-
-        break
-    }
-
-    //check noLique
-    if (noLique === true) {
-        err = [] //清除錯誤
-        CRR = '-'
-        CSR = '-'
-        if (!isnum(FS)) {
-            throw new Error(`FS[${FS}]非數字`)
-        }
-        return ret() //無錯誤並結束
-    }
-
-    //check delayErr
-    if (delayErr === true) {
-        return ret() //觸發延遲報錯並結束
-    }
-
-    //MSF, 規模修正因子
-    let MSF = (Mw / 7.5) ** (-3.3)
-
-    //rrd, 應力折減係數
-    let rrd = (1 - 0.4113 * depth ** 0.5 + 0.04052 * depth + 0.001753 * depth ** 1.5) / (1 - 0.4177 * depth ** 0.5 + 0.05729 * depth - 0.006205 * depth ** 1.5 + 0.00121 * depth ** 2)
-    let Vs1 = 1 / Math.sqrt(svpDesign) * Vs
-    console.log('待確認此處svpDesign的單位')
-    let Vs1c
-    if (FC &lt;= 5) {
-        Vs1c = 220
-    }
-    else if (FC &lt;= 35) {
-        Vs1c = 210
-    }
-    else {
-        Vs1c = 200
-    }
-
-    //CRR75
-    let a = 0.03
-    let b = 0.9
-    CRR75 = a * (Vs1 / 100) ** 2 + b * (1 / (Vs1c - Vs1) - 1 / Vs1c)
-    CRR75 = max(CRR75, 0.1) // CRR75 會出現負值
-
-    //CRR
-    CRR = CRR75 * MSF
-    if (isNumber(CRR)) {
-        CRR = Math.min(CRR, 1e20)
-    }
-
-    //CSR
-    CSR = null
-    if (svpDesign > 0) {
-        CSR = 0.65 * PGA * (sv / svpDesign) * rrd
-    }
-    else {
-        CSR = 1e20
-    }
-    if (isNumber(CSR)) {
-        CSR = Math.min(CSR, 1e20)
-    }
-
-    //FS
-    if (isNumber(CRR) &amp;&amp; isNumber(CSR) &amp;&amp; CSR > 0) {
-        FS = CRR / CSR
-    }
-    if (isNumber(CSR) &amp;&amp; CSR === 0) {
-        if (sv === 0) {
-            stateFS.push(`sv${brk(sv)}=0，FS強制改為${limFSMax}`)
-        }
-        if (PGA === 0) {
-            stateFS.push(`PGA${brk(PGA)}=0，FS強制改為${limFSMax}`)
-        }
-        if (rrd === 0) {
-            stateFS.push(`rrd${brk(rrd)}=0，FS強制改為${limFSMax}`)
-        }
-        FS = limFSMax
-    }
-    if (isNumber(FS) &amp;&amp; FS > limFSMax) { //針對液化土(砂土與粉土但非ML與非MH)要繪製FS至圖內, 圖內FS最大值為3, 故轉設定上限為3
-        stateFS.push(`FS${brk(FS)}>${limFSMax}，強制改為${limFSMax}`)
-        FS = limFSMax
-    }
-
-    //check
-    if (CRR &lt; 0) {
-        err.push(`CRR${brk(CRR)}&lt;0`)
-    }
-    if (CSR &lt;= 0) {
-        err.push(`CSR${brk(CSR)}&lt;=0`)
-    }
-    if (!isNumber(FS)) {
-        err.push(`FS${brk(FS)}非數字`)
-    }
-    else if (FS &lt; 0) {
-        err.push(`FS${brk(FS)}&lt;0，強制改為0`)
-        FS = 0
-    }
-
-    return ret()
+        return { MSF, CRR75, Vs1, Vstar: Vs1c, nameVstar: 'Vs1c' }
+    })
 }
 
 
@@ -7731,6 +7368,9 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         return r
     }
 
+    //wlGiven, 兩地下水位是否由使用者給定(最上層數據或opt之有效數字; 否則取預設0), 供liqFS於只給sv、svp時判定能否以svp補svpUsual、svpDesign
+    let wlGiven = { usual: false, design: false }
+
     //getWaterLevelUsual, 常時地下水位(m)
     let getWaterLevelUsual = (rows) => {
 
@@ -7741,6 +7381,9 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         if (r === null) {
             r = readOptNum('waterLevelUsual', '0')
         }
+
+        //是否給定
+        wlGiven.usual = r !== null
 
         //預設值
         if (r === null) {
@@ -7760,6 +7403,9 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         if (r === null) {
             r = readOptNum('waterLevelDesign', '0')
         }
+
+        //是否給定
+        wlGiven.design = r !== null
 
         //預設值
         if (r === null) {
@@ -7897,38 +7543,38 @@ function liquefactionCore(kind, rows, opt, ctrl) {
             else {
                 //數據有垂直應力與垂直有效應力
 
-                //unitSvSvp, 此處sv,svp,svpUsual,svpDesign限制用kPa, 故指定輸入為MPa才要轉kPa
+                //unitSvSvp, 此處sv,svp,svpUsual,svpDesign限制用kPa, 故指定輸入為MPa才要轉kPa; 與閘門、上限檢查同以有效數字判定, 以Number轉值後換算(十進位字串與數字之結果逐位相同)
                 if (unitSvSvp === 'MPa') {
                     rows = map(rows, (v, k) => {
-                        if (isNumber(v.sv)) {
-                            v.sv *= 1000
+                        if (isFinNum(v.sv)) {
+                            v.sv = Number(v.sv) * 1000
                         }
-                        if (isNumber(v.svp)) {
-                            v.svp *= 1000
+                        if (isFinNum(v.svp)) {
+                            v.svp = Number(v.svp) * 1000
                         }
-                        if (isNumber(v.svpUsual)) {
-                            v.svpUsual *= 1000
+                        if (isFinNum(v.svpUsual)) {
+                            v.svpUsual = Number(v.svpUsual) * 1000
                         }
-                        if (isNumber(v.svpDesign)) {
-                            v.svpDesign *= 1000
+                        if (isFinNum(v.svpDesign)) {
+                            v.svpDesign = Number(v.svpDesign) * 1000
                         }
                         return v
                     })
                 }
 
-                //check
+                //check, checkVerticalStress內以wsemi之isenum判定並以Number轉值, 與isFinNum判定相同
                 each(rows, (v, k) => {
-                    // console.log(k, v, v[keyDepth], 'isNumber(v[keyDepth])', isNumber(v[keyDepth]))
-                    if (isNumber(v.sv)) {
+                    // console.log(k, v, v[keyDepth], 'isFinNum(v[keyDepth])', isFinNum(v[keyDepth]))
+                    if (isFinNum(v.sv)) {
                         checkVerticalStress(v.sv, v[keyDepth], 'kPa', 'sv')
                     }
-                    if (isNumber(v.svp)) {
+                    if (isFinNum(v.svp)) {
                         checkVerticalStress(v.svp, v[keyDepth], 'kPa', 'svp')
                     }
-                    if (isNumber(v.svpUsual)) {
+                    if (isFinNum(v.svpUsual)) {
                         checkVerticalStress(v.svpUsual, v[keyDepth], 'kPa', 'svpUsual')
                     }
-                    if (isNumber(v.svpDesign)) {
+                    if (isFinNum(v.svpDesign)) {
                         checkVerticalStress(v.svpDesign, v[keyDepth], 'kPa', 'svpDesign')
                     }
                 })
@@ -8016,10 +7662,36 @@ function liquefactionCore(kind, rows, opt, ctrl) {
     }
 
     //liqFS
-    let liqFS = (kind, row) => {
+    let liqFS = (kind, row, k) => {
 
         //cloneDeep, 平面物件且值皆原始型別者走快速路徑, 結果與cloneDeep相同
         row = cloneRowFlat(row)
+
+        //rowFn, 傳入各方法之列(各方法結果仍存入row, 不新增輸出欄); SPT、VS之方法讀svpUsual、svpDesign, 輸入只給sv、svp而svpUsual、svpDesign皆未給(undefined、null、'')時:
+        //  兩水位皆未給(皆取預設0), 或皆給且相等: svp即常時與設計之垂直有效應力, 於副本補svpUsual、svpDesign
+        //  兩水位值不同, 或僅給其一(即使取預設後值相同): svp無法區分常時與設計水位, 不補值而於本列記錄err(各方法因缺svpUsual、svpDesign而不計算FS)
+        //  僅給svpUsual、svpDesign其一或其值無效者維持現行
+        let rowFn = row
+        if (kind === 'SPT' || kind === 'VS') {
+            let isNotGiven = (x) => {
+                return x === undefined || x === null || x === ''
+            }
+            if (isFinNum(row.sv) &amp;&amp; isFinNum(row.svp) &amp;&amp; isNotGiven(row.svpUsual) &amp;&amp; isNotGiven(row.svpDesign)) {
+                if (row.waterLevelUsual === row.waterLevelDesign &amp;&amp; wlGiven.usual === wlGiven.design) {
+                    rowFn = { ...row, svpUsual: Number(row.svp), svpDesign: Number(row.svp) }
+                }
+                else {
+                    let msg = `invalid rows[${k}].svp: must be given together with svpUsual and svpDesign unless waterLevelUsual and waterLevelDesign are both given and equal, or both not given`
+                    let err = get(row, 'err', '')
+                    if (!isestr(err)) {
+                        row.err = msg
+                    }
+                    else if (err.indexOf(msg) &lt; 0) { //若不存在才加入
+                        row.err = `${err}, ${msg}`
+                    }
+                }
+            }
+        }
 
         //ms
         let ms = keys(methodLiques[kind])
@@ -8043,11 +7715,11 @@ function liquefactionCore(kind, rows, opt, ctrl) {
             }
 
             //func
-            let r = func(row)
+            let r = func(rowFn)
             // console.log('func r', r)
 
             //提取各方法特定欄位, 例如CSR,CRR,FS,err
-            if (kind === 'SPT') {
+            if (kind === 'SPT' || kind === 'VS') {
 
                 each(r, (vv, kk) => {
                     row[`${m}-${kk}`] = vv //分方法儲存至row
@@ -8105,6 +7777,7 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
             //sumPL
             let sumPL = 0
+            let unevaluable = false //該方法是否已有無法計算FS(FS非數字)之土層(中點深度20m內), 自該層起累積之PL不完整而無意義, 該層起輸出''(ge1094c)
             rows = map(rows, (v, k) => {
 
                 //液化方法的PL
@@ -8135,9 +7808,26 @@ function liquefactionCore(kind, rows, opt, ctrl) {
                     // console.log('sumPL', sumPL)
                     // console.log('')
                 }
+                else if (!isnum(v[key]) &amp;&amp; !(isFinNum(v[keyDepth]) &amp;&amp; Number(v[keyDepth]) > 20)) {
+                    //無法計算FS之土層: 中點深度大於20m者本即視為非液化(F=0, 不入累積)故不計, 其餘(含中點深度非數字或非有限者, 如起訖深度相加溢位為Infinity)視為無法評估
+                    unevaluable = true
+                }
 
                 //save
-                v[`${method}-PL`] = sumPL
+                if (unevaluable) {
+                    v[`${method}-PL`] = ''
+                    let msg = `invalid ${method}-FS: must be a number in every row within 20 m depth, otherwise ${method}-PL and ${method}-H1PL are empty from that row downward`
+                    let err = get(v, 'err', '')
+                    if (!isestr(err)) {
+                        v.err = msg
+                    }
+                    else if (err.indexOf(msg) &lt; 0) { //若不存在才加入
+                        v.err = `${err}, ${msg}`
+                    }
+                }
+                else {
+                    v[`${method}-PL`] = sumPL
+                }
 
                 return v
             })
@@ -8239,7 +7929,10 @@ function liquefactionCore(kind, rows, opt, ctrl) {
                 //液化方法的H1PL, 若有有效H1與PL就計算判定結果, 越往下
                 // let iH1PL = 0
                 let H1PL = '-' //若無必要參數則給予預設值「-」
-                if (// isnum(v[keyDepthStart]) &amp;&amp;
+                if (v[keyPL] === '') {
+                    H1PL = '' //PL為'': 該層(含)以下有無法計算FS之土層(見liqPL), H1PL亦無法判定
+                }
+                else if (// isnum(v[keyDepthStart]) &amp;&amp;
                     // isnum(v[keyDepthEnd]) &amp;&amp;
                     // isnum(v[keyDepth]) &amp;&amp;
                     isnum(v[keyH1]) &amp;&amp;
@@ -8392,7 +8085,7 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
     //liqFS, 各樣本計算安全係數與沉陷
     rows = map(rows, (row, k) => {
-        return liqFS(kind, row)
+        return liqFS(kind, row, k)
     })
 
     //liqPL, 目前僅SPT法可使用liqPL計算液化潛勢PL, 不適用於CPT
@@ -8506,19 +8199,28 @@ function liquefaction(kind, rows, opt = {}) {
  * calc(kind, rows, opt): kind為'SPT'、'CPT'或'VS'; 各層之數值欄位與opt之數值鍵只認有效數字(有限數或去頭尾空白後為十進位之字串, 見wsemi之isenum), '0x10'、'Infinity'、'1e400'、±Infinity與非數字同
  * opt以wsemi之getOptReader讀取(只讀一般物件之自有屬性); opt.unitSvSvp必給('kPa'或'MPa'), opt.methods為方法名陣列
  * waterLevelUsual、waterLevelDesign、Mw、PGA、vibrationType、coe_a依rows[0] -> opt -> 預設取值: opt之waterLevelUsual、waterLevelDesign、vibrationType、coe_a給了而無效取預設0、0、1、0.8(opt.debug為true時警告); opt.Mw、opt.PGA無預設, 皆無有效值即拋錯
- * 給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算
+ * 給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算; 沿用時十進位字串與數字同以Number轉值並檢查應力上限(單位kPa、MPa皆檢查), unitSvSvp為'MPa'者再乘1000換算; NaN、±Infinity視為無效值而全部改由calcVerticalStress計算(不拋錯)
+ * SPT、VS只給sv、svp(svpUsual、svpDesign皆未給)時: waterLevelUsual與waterLevelDesign皆未給(皆取預設0), 或皆給且相等, 則以svp作為svpUsual與svpDesign(不新增輸出欄); 兩水位值不同, 或只給其一(即使取預設後值相同), 則svp無法區分常時與設計水位, 該列err記錄訊息且各方法因缺svpUsual、svpDesign而FS為空字串(中點深度位於地下水位以上等不使用應力之非液化判定除外); CPT不受影響
+ * 某層無法計算垂直應力(經calcVerticalStress)時, 該層與其下各層之sv、svpUsual、svpDesign為空字串(其上各層不受影響), err保留輸入列既有之err並接上原因, 各方法因缺應力而FS為空字串(不使用應力之非液化判定除外)
+ * calc('VS')輸出各方法欄位'&lt;方法>-CRR75、CRR、CSR、FS、stateFS、err'(形狀同SPT), 不輸出PL、H1、沉陷
  * mLiques[kind][method](row): 各方法可直接呼叫, 數值參數非有效數字時於err記錄「&lt;鍵>[&lt;值>]非數字」
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefaction.test.js Github}
  * @memberOf w-geo
  * @example
  *
- * let rowsIn = `[{"sampleId":"S-1","depthStart":"0","depthEnd":"3.5","depth":"1.75","N60":"8","w":"20.8","GS":"2.7","e":"0.86","LL":"32.5","PI":"11.4","soilClassification":"CL","D50":"","D10":"","FC":"76.09999847","rd":"14.21150662","PGA":"0.612","Mw":"7.6","waterLevelUsual":"0","waterLevelDesign":"0"},...]`
+ * let rowsIn = `[{"sampleId":"S-1","depthStart":"0","depthEnd":"3.5","N60":"8","w":"20.8","GS":"2.7","e":"0.86","LL":"32.5","PI":"11.4","soilClassification":"CL","D50":"","D10":"","FC":"76.09999847","rd":"14.21150662","PGA":"0.612","Mw":"7.6","waterLevelUsual":"0","waterLevelDesign":"0"},{"sampleId":"S-2","depthStart":"3.5","depthEnd":"5","N60":"12","w":"23.1","GS":"2.68","e":"0.72","LL":"","PI":"4","soilClassification":"SM","D50":"0.2","D10":"0.03","FC":"22.5","rd":"15.2","PGA":"0.612","Mw":"7.6","waterLevelUsual":"0","waterLevelDesign":"0"},{"sampleId":"S-3","depthStart":"5","depthEnd":"6.5","N60":"15","w":"21.4","GS":"2.69","e":"0.68","LL":"","PI":"5","soilClassification":"SM","D50":"0.25","D10":"0.04","FC":"18.3","rd":"15.6","PGA":"0.612","Mw":"7.6","waterLevelUsual":"0","waterLevelDesign":"0"}]`
  * rowsIn = JSON.parse(rowsIn)
  * // console.log('rowsIn',rowsIn)
  *
- * let rowsOut = calcLiquefaction.calc('SPT', rowsIn)
+ * let rowsOut = calcLiquefaction.calc('SPT', rowsIn, { unitSvSvp: 'kPa' }) //未給sv、svp，故由rsat、rd經calcVerticalStress計算(kPa)，rsat由rd、GS、e反算
  * // console.log('rowsOut',rowsOut)
+ * // rowsOut[0]['sv'] = 32.858225806451614
+ * // rowsOut[0]['sptHBF2017-FS'] = 10
+ * // rowsOut[1]['svpUsual'] = 38.567846961740436
+ * // rowsOut[1]['sptHBF2017-CRR'] = 0.2977830726921088
+ * // rowsOut[1]['sptHBF2017-FS'] = 0.3756823637904579
+ * // rowsOut[2]['sptHBF2017-FS'] = 0.40549015909399155
  *
  * fs.writeFileSync('./rowsIn.json', JSON.stringify(rowsIn), 'utf8')
  * fs.writeFileSync('./rowsOut.json', JSON.stringify(rowsOut), 'utf8')
@@ -8552,7 +8254,7 @@ export default calcLiquefaction
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sun Dec 13 2026 16:04:03 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 15 2026 12:12:56 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

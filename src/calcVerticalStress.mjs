@@ -24,12 +24,15 @@ function core(ltdt, waterLevel, cfg) {
     //cloneDeep
     ltdt = cloneDeep(ltdt)
 
+    //ces, 各樣本於本次計算所記之錯誤訊息('' 表無錯誤), 由calcVerticalStress合併常時與設計兩次計算之結果
+    let ces = []
+
     //each
     let sv_bottom = 0
     ltdt = map(ltdt, (v, k) => {
 
-        //err
-        let err = get(v, 'err', '')
+        //ce
+        let ce = ''
 
         //ds, de
         let ds = get(v, keyDepthStart, null)
@@ -126,24 +129,30 @@ function core(ltdt, waterLevel, cfg) {
 
         }
         catch (e) {
-            let ce = e.toString()
-            if (err === '') {
-                err = ce
-            }
-            else {
-                if (err.indexOf(ce) < 0) { //若不存在才加入
-                    err += `, ${ce}`
-                }
-            }
+            ce = e.toString()
             v.sv = ''
             v.svp = ''
-            v.err = err
         }
+
+        //save, map依序逐樣本呼叫, 故ces[k]即第k樣本
+        ces.push(ce)
 
         return v
     })
 
-    return ltdt
+    return { ltdt, ces }
+}
+
+
+//addErr, 於err字串之後以', '接上msg(msg已存在者不重複); err非字串視為無
+let addErr = (err, msg) => {
+    if (!isestr(err)) {
+        return msg
+    }
+    if (err.indexOf(msg) >= 0) {
+        return err
+    }
+    return `${err}, ${msg}`
 }
 
 
@@ -160,7 +169,7 @@ function core(ltdt, waterLevel, cfg) {
  * @param {String} [opt.keyDepthEnd='depthEnd'] 輸入結束深度欄位鍵值字串，預設'depthEnd'
  * @param {Number} [opt.waterLevelUsual=0] 輸入常時地下水位數字，單位m，預設0
  * @param {Number} [opt.waterLevelDesign=0] 輸入設計地下水位數字，單位m，預設0
- * @returns {Array} 回傳計算後數據陣列
+ * @returns {Array} 回傳計算後數據陣列；某樣本無法計算(如該樣本需要之rd或rsat非數值)時，該樣本之err欄記錄訊息(輸入已有之err保留於前，常時與設計水位之計算訊息同則僅記一次)，該樣本(首個無法計算之層，常時或設計水位任一計算失敗者)之sv、svpUsual、svpDesign一律為空字串；該樣本以下各層因缺其重量，sv、svpUsual、svpDesign亦一律為空字串，err另加`invalid rows[k]: must be preceded only by layers with calculable vertical stress, but rows[n] is not`(k為該層序號，n為首個無法計算之層序號)；該樣本以上各層不受影響；單位為MPa時空字串維持空字串
  * @example
  *
  * let waterLevelUsual
@@ -547,12 +556,21 @@ function calcVerticalStress(ltdt, opt = {}) {
     let { waterLevelUsual, waterLevelDesign } = readWaterLevels(ro)
 
     //usual
-    let rowsUsual = core(ltdt, waterLevelUsual, { keyDepth, keyDepthStart, keyDepthEnd, keyRd, keyRsat })
+    let { ltdt: rowsUsual, ces: cesUsual } = core(ltdt, waterLevelUsual, { keyDepth, keyDepthStart, keyDepthEnd, keyRd, keyRsat })
     // console.log('rowsUsual[0]', rowsUsual[0])
 
     //design
-    let rowsDesign = core(ltdt, waterLevelDesign, { keyDepth, keyDepthStart, keyDepthEnd, keyRd, keyRsat })
+    let { ltdt: rowsDesign, ces: cesDesign } = core(ltdt, waterLevelDesign, { keyDepth, keyDepthStart, keyDepthEnd, keyRd, keyRsat })
     // console.log('rowsDesign[0]', rowsDesign[0])
+
+    //kBroken, 首個無法計算之層(常時或設計任一計算失敗者, 無則-1); 該層之重量未計入土層底部之垂直總應力, 其下各層之應力皆缺此層之重量, 故其下各層一律視為無法計算
+    let kBroken = -1
+    for (let k = 0; k < size(ltdt); k++) {
+        if (cesUsual[k] !== '' || cesDesign[k] !== '') {
+            kBroken = k
+            break
+        }
+    }
 
     //each
     ltdt = map(ltdt, (v, k) => {
@@ -561,23 +579,53 @@ function calcVerticalStress(ltdt, opt = {}) {
         v.waterLevelUsual = waterLevelUsual
         v.waterLevelDesign = waterLevelDesign
 
+        //bBroken, 是否為首個無法計算之層或其下之層(應力一律為空字串; 該層僅常時或僅設計水位計算失敗者, 另一水位之應力亦不給); bBelow, 是否為其下之層(另記向下傳遞訊息)
+        let bBroken = kBroken >= 0 && k >= kBroken
+        let bBelow = kBroken >= 0 && k > kBroken
+
         //sv, svpUsual, svpDesign(kN/m2)
         let vUsual = rowsUsual[k]
         let vDesign = rowsDesign[k]
-        v.sv = vUsual.sv //地下水位差異僅影響垂直有效應力, 故垂直總應力使用常時資料
-        v.svpUsual = vUsual.svp //主要是給液化分析時CN與CRR使用, 其需使用鑽探時地下水位所計算得垂直有效應力
-        v.svpDesign = vDesign.svp
+        if (bBroken) {
+            v.sv = ''
+            v.svpUsual = ''
+            v.svpDesign = ''
+        }
+        else {
+            v.sv = vUsual.sv //地下水位差異僅影響垂直有效應力, 故垂直總應力使用常時資料
+            v.svpUsual = vUsual.svp //主要是給液化分析時CN與CRR使用, 其需使用鑽探時地下水位所計算得垂直有效應力
+            v.svpDesign = vDesign.svp
+        }
         v[keyDepth] = vUsual[keyDepth] //重算中點深度
+
+        //err, 保留輸入列既有之err, 其後依序接常時, 設計之計算訊息(同訊息不重複)與向下傳遞訊息
+        let msgs = [cesUsual[k], cesDesign[k]]
+        if (bBelow) {
+            msgs.push(`invalid rows[${k}]: must be preceded only by layers with calculable vertical stress, but rows[${kBroken}] is not`)
+        }
+        msgs = msgs.filter((m) => {
+            return m !== ''
+        })
+        if (size(msgs) > 0) {
+            let err = get(v, 'err', '')
+            for (let m of msgs) {
+                err = addErr(err, m)
+            }
+            v.err = err
+        }
 
         return v
     })
 
-    //unitSvSvp, 此處限制用kPa, 故指定為輸出MPa才要轉MPa
+    //unitSvSvp, 此處限制用kPa, 故指定為輸出MPa才要轉MPa, 僅數字換算('' 維持 '', 不被除法轉為0)
     if (unitSvSvp === 'MPa') {
+        let toMPa = (x) => {
+            return typeof x === 'number' ? x / 1000 : x
+        }
         ltdt = map(ltdt, (v) => {
-            v.sv /= 1000
-            v.svpUsual /= 1000
-            v.svpDesign /= 1000
+            v.sv = toMPa(v.sv)
+            v.svpUsual = toMPa(v.svpUsual)
+            v.svpDesign = toMPa(v.svpDesign)
             return v
         })
     }

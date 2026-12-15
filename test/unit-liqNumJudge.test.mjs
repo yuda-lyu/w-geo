@@ -93,11 +93,12 @@ let baseSpt = () => ({ depth: 4, waterLevelDesign: 1, soilClassification: 'SM', 
 let baseNjra = () => ({ ...baseSpt(), FC: 40 }) //FC>35才檢核PI
 let baseCpt = () => ({ depth: 3.025, waterLevelDesign: 1, coe_a: 0.8, qc: 5, fs: 0.05, u2: 0.1, sv: 60, svpUsual: 40, svpDesign: 42, PGA: 0.3, Mw: 7, D50: 0.2, tou_s: 30, su: 40 })
 let baseCptClay = () => ({ ...baseCpt(), qc: 0.5, fs: 0.04 }) //Ic>=2.7才檢核tou_s、su
-let baseVs = () => ({ depth: 4, waterLevelDesign: 1, Vs: 150, FC: 20, sv: 76, svpDesign: 46.57, PGA: 0.3, Mw: 7 })
+let baseVs = () => ({ depth: 4, waterLevelDesign: 1, Vs: 150, FC: 20, sv: 76, svpUsual: 46.57, svpDesign: 46.57, PGA: 0.3, Mw: 7 })
 
 let kSptCommon = ['depth', 'waterLevelDesign', 'N60', 'FC', 'svpUsual', 'svpDesign', 'sv', 'PGA', 'Mw']
 let kCptCommon = ['depth', 'waterLevelDesign', 'coe_a', 'qc', 'fs', 'u2', 'svpUsual', 'svpDesign', 'sv', 'PGA', 'Mw']
 let kVsCommon = ['depth', 'waterLevelDesign', 'Vs', 'FC', 'svpDesign', 'sv', 'PGA', 'Mw']
+let kVsUsual = [...kVsCommon, 'svpUsual'] //vsAndrus、vsNCEER以svpUsual正規化Vs1(ge1094c), 須為有效數字; vsHBF不讀svpUsual
 
 let methodCases = [
     { kind: 'SPT', m: 'sptSeed', base: baseSpt, keys: kSptCommon },
@@ -117,8 +118,8 @@ let methodCases = [
     { kind: 'CPT', m: 'cptOlsen1997', base: baseCpt, keys: kCptCommon, ovKeys: ['svp'] },
     { kind: 'CPT', m: 'cptShibata1988', base: baseCpt, keys: [...kCptCommon, 'D50'], ovKeys: ['svp'] },
     { kind: 'VS', m: 'vsHBF', base: baseVs, keys: kVsCommon },
-    { kind: 'VS', m: 'vsAndrus', base: baseVs, keys: kVsCommon },
-    { kind: 'VS', m: 'vsNCEER', base: baseVs, keys: kVsCommon },
+    { kind: 'VS', m: 'vsAndrus', base: baseVs, keys: kVsUsual },
+    { kind: 'VS', m: 'vsNCEER', base: baseVs, keys: kVsUsual },
 ]
 
 let callMethod = (kind, m, row) => {
@@ -133,7 +134,7 @@ let callMethod = (kind, m, row) => {
 describe(`unit-liqNumJudge: 各液化方法之輸入參數以有效數字判定(N1; 方法經 calcLiquefaction.mLiques 直接呼叫)`, function() {
 
     //前提: 各方法之base之err不含任何受測鍵之訊息(「<鍵>[」), 否則下列「err含<鍵>[<值>]」之案無鑑別力
-    //註: cptShibata1988恆為FS非數字、vsAndrus與vsNCEER恆無FS、vsHBF之FS不隨Vs而變, 皆為既有狀況(新舊版相同, 本輪範圍外), 故前提不要求FS為數值
+    //註: 本前提只檢查err不含受測鍵之訊息, 不要求FS為數值(vsHBF之err恆含固定提示「公式來源未確認」, 不含受測鍵)
     for (let mc of methodCases) {
         it(`${mc.m}: base 有效輸入之 err 不含受測鍵之訊息(前提)`, function() {
             let r = callMethod(mc.kind, mc.m, mc.base())
@@ -354,13 +355,16 @@ describe(`unit-liqNumJudge: calcLiquefaction.calc 之取值三段與閘門(N1、
     }
     it(`SPT 閘門: 各列 sv、svp 皆為有效數字字串時沿用輸入(正向對照)`, function() {
         let opt = { PGA: 0.3, Mw: 7, waterLevelUsual: 1, waterLevelDesign: 1, methods: ['sptHBF2017'] }
+        //各列之應力取各層合理值(依中點深度, 位於 2~25 kN/m3 乘深度之內; 字串之應力亦受上限檢查, 故不可用同一個值於各層)
+        let r0 = calc('SPT', rowsSpt(), opt)
         let rows = rowsSpt()
-        for (let x of rows) {
-            x.sv = ' 60 '
-            x.svp = '4e1'
-        }
+        rows.forEach((x, i) => {
+            x.sv = ` ${r0[i].sv} `
+            x.svp = `${r0[i].svpUsual}`
+        })
         let r = calc('SPT', rows, opt)
-        assert.ok(r.every((x) => x.sv === ' 60 '), 'sv須沿用輸入')
+        assert.ok(r.every((x, i) => x.sv === ` ${r0[i].sv} `), 'sv須沿用輸入')
+        assert.ok(r.every((x, i) => Object.is(x['sptHBF2017-FS'], r0[i]['sptHBF2017-FS'])), '各列FS同由calcVerticalStress計算者')
     })
 
     //V20: 指定不存在之方法時拋錯, 拋錯前不以console回顯輸入(方法名等)
@@ -407,11 +411,17 @@ describe(`unit-liqNumJudge: calcLiquefactionSpt(B13～B17)`, function() {
         })
     }
     it(`B13 對照: 第3列 N60=16(數字)與 '16'、' 16 ' 結果相同且 FS 為數值(正向對照)`, function() {
-        let rows = sptRows()
+        //夾具各層僅給rsat, 首層(0~2.025m)跨水位0.7m而需rd; 缺rd時首層及其下各層之應力無法計算(FS為''), 故補首層之rd使各層可算
+        let sptRowsRd = () => {
+            let rs = sptRows()
+            rs[0].rd = 17
+            return rs
+        }
+        let rows = sptRowsRd()
         rows[2].N60 = 16
         let r = runSpt(rows, sptOpt)
         for (let s of ['16', ' 16 ', '1.6e1']) {
-            let rowsS = sptRows()
+            let rowsS = sptRowsRd()
             rowsS[2].N60 = s
             let rS = runSpt(rowsS, sptOpt)
             assert.deepStrictEqual(rS.ltdt.map((x) => x['sptHBF2017-FS']), r.ltdt.map((x) => x['sptHBF2017-FS']))
@@ -572,7 +582,7 @@ describe(`unit-liqNumJudge: calcVerticalStress 之 rsat、rd 以有效數字判�
     ]
     for (let s of sites) {
         for (let v of NOT_NUM) {
-            //該列於核心記錄「${s.msg}」後sv、svp設為''(輸出不帶err欄, 既有)
+            //該列於核心記錄「${s.msg}」後sv、svp設為''(輸出之err欄記該訊息, 見unit-liqIntegration之D)
             it(`第${s.i}列 ${s.key}=${lab(v)}(${s.msg}) 時該列 sv、svpUsual、svpDesign 為 ''`, function() {
                 let ltdt = rows()
                 ltdt[s.i][s.key] = v
@@ -641,12 +651,12 @@ describe(`unit-liqNumJudge: 改動行上之既有門檻、轉值之下游與閘�
     })
 
     //vsHBF: sv、svpDesign以Number轉值後參與CRR、CSR之運算
-    it(`vsHBF: 有效輸入之 CRR、CSR、FS 為有限數且 err 為空; sv、svpDesign 為十進位字串時結果同數字`, function() {
+    it(`vsHBF: 有效輸入之 CRR、CSR、FS 為有限數且 err 僅為固定提示; sv、svpDesign 為十進位字串時結果同數字`, function() {
         let r0 = callMethod('VS', 'vsHBF', baseVs())
         for (let k of ['CRR', 'CSR', 'FS']) {
             assert.ok(typeof r0[k] === 'number' && Number.isFinite(r0[k]), `${k}須為有限數`)
         }
-        assert.strictEqual(r0.err, '')
+        assert.strictEqual(r0.err, '公式來源未確認') //ge1094c裁示4: vsHBF公式來源未確認之固定提示, 不影響FS
         let rS = callMethod('VS', 'vsHBF', { ...baseVs(), sv: '76', svpDesign: ' 46.57 ' })
         assert.deepStrictEqual(rS, r0)
     })

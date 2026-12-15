@@ -5,7 +5,7 @@
 //  e4: 舊版為批2b以前者, 其state、err、console之訊息文字先經test/tools/liqMsgMap.mjs之mapE4轉為新句型再比對(舊版為批2b以後者不給)
 //  e5: 舊版為批3以前者, 其console先經liqMsgMap.mjs之rmE5去掉V20批3刪除之列再比對(舊版為批3以後者不給)
 //  舊版根取法: git archive <基準commit> src | tar -x -C <暫存夾>(暫存夾須在本套件內, 以解析node_modules); 新版根通常為 .
-//  函數: critical(calcLiquefactionSptForCriticalPga)、criticalNormal(同上, 只取前段可成功者, 半數為100個PGA)、spt(calcLiquefactionSpt)、calcSpt與calcCpt(calcLiquefaction.calc之SPT與CPT)、extractErr(calcLiquefactionExtractErr)、vstress(calcVerticalStress)
+//  函數: critical(calcLiquefactionSptForCriticalPga)、criticalNormal(同上, 只取前段可成功者, 半數為100個PGA)、spt(calcLiquefactionSpt)、calcSpt與calcCpt(calcLiquefaction.calc之SPT與CPT)、extractErr(calcLiquefactionExtractErr)、vstress(calcVerticalStress)、vsDirect(mLiques.VS三法對各列直接呼叫)、calcVs(calc之VS)
 //最後一行: DUEL PASS 或 DUEL FAIL(離開碼 0 / 1)
 import path from 'path'
 import { pathToFileURL } from 'url'
@@ -22,6 +22,9 @@ let defs = {
     calcCpt: { rel: 'src/calcLiquefaction.mjs', gen: G.genCalcCpt, call: (f, a) => f.calc(...a) },
     extractErr: { rel: 'src/calcLiquefactionExtractErr.mjs', gen: G.genExtractErr, call: (f, a) => f(...a) },
     vstress: { rel: 'src/calcVerticalStress.mjs', gen: G.genVerticalStress, call: (f, a) => f(...a) },
+    //vsDirect: mLiques.VS之三法對各列直接呼叫; calcVs: calc('VS')(ge1094c新增, 供共用前處理抽出前後之對拍)
+    vsDirect: { rel: 'src/calcLiquefaction.mjs', gen: G.genVsDirect, call: (f, a) => a[0].map((row) => ['vsHBF', 'vsAndrus', 'vsNCEER'].map((m) => f.mLiques.VS[m](row))) },
+    calcVs: { rel: 'src/calcLiquefaction.mjs', gen: G.genCalcVs, call: (f, a) => f.calc(...a) },
 }
 
 
@@ -52,7 +55,7 @@ async function main() {
         }
         let fOld = await imp(rootOld, d.rel)
         let fNew = await imp(rootNew, d.rel)
-        let s = { n: 0, same: 0, diff: 0, threw: 0, modOld: 0, modNew: 0, logLines: 0, msOld: 0, msNew: 0, feat: {}, outcome: {}, firstDiffs: [] }
+        let s = { n: 0, same: 0, diff: 0, threw: 0, modOld: 0, modNew: 0, logLines: 0, msOld: 0, msNew: 0, feat: {}, outcome: {}, firstDiffs: [], diffSeeds: [] }
         for (let i = 0; i < nPer; i++) {
             let seed = seed0 + i
             let g1 = d.gen(seed)
@@ -76,6 +79,7 @@ async function main() {
             }
             else {
                 s.diff++
+                s.diffSeeds.push(seed)
                 if (s.firstDiffs.length < 3) {
                     let why = ro.state !== rn.state ? 'state ' + firstDiff(ro.state, rn.state) : ro.err !== rn.err ? `err old[${ro.err}] new[${rn.err}]` : ro.logs !== rn.logs ? 'logs ' + firstDiff(ro.logs, rn.logs) : 'modified'
                     s.firstDiffs.push({ seed, why })
@@ -119,6 +123,7 @@ async function main() {
         console.log(`${name}: n=${s.n} same=${s.same} diff=${s.diff} threw=${s.threw} inputModified old/new=${s.modOld}/${s.modNew} logLines=${s.logLines} ms old/new=${Math.round(s.msOld)}/${Math.round(s.msNew)}`)
         console.log(`  feat ${JSON.stringify(s.feat)}`)
         console.log(`  outcome ${JSON.stringify(s.outcome)}`)
+        console.log(`  diffSeeds ${JSON.stringify(s.diffSeeds)}`) //有差異之全部種子, 供逐種子歸因(單項修法鏡像各跑一次, 取其差異種子集合之聯集與全部修法之差異種子集合比對)
         for (let fd of s.firstDiffs) {
             console.log(`  DIFF seed=${fd.seed} ${fd.why}`)
         }

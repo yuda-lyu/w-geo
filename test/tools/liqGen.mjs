@@ -640,3 +640,130 @@ export function genVerticalStress(seed) {
     }
     return { args: [rows, opt], feat }
 }
+
+//VS法(vsHBF、vsAndrus、vsNCEER)之產生器(ge1094c新增: 供抽出共用前處理前後之對拍, 以及公式修正後之歸因; 不動上列既有產生器之任何邏輯與亂數取用)
+let VS_METHODS = ['vsHBF', 'vsAndrus', 'vsNCEER']
+
+//vsBad, 無效值池(型別與格式之各種無效輸入, 供各檢查分支)
+let VS_BAD = ['abc', '', null, undefined, NaN, Infinity, -Infinity, '0x10', '1e400', 'Infinity', -1, -0.5, '-5', {}, [], true]
+
+//vsPick, 以機率給有效值, 否則給無效值; 有效值有時改以十進位字串(含前後空白)給
+function vsPick(r, valid, pBad = 0.12) {
+    if (r.p(pBad)) {
+        return r.pick(VS_BAD)
+    }
+    let v = valid()
+    if (typeof v === 'number' && r.p(0.2)) {
+        return r.p(0.3) ? ` ${v} ` : String(v)
+    }
+    return v
+}
+
+//genVsDirectRow, 供mLiques.VS各方法直接呼叫之列(未經calc前處理); 涵蓋FC分段點(5、10、35)、深度20m界、地下水位界、svpDesign為0、各種無效輸入
+function genVsDirectRow(r, feat) {
+    let row = {}
+    let svpD = r.pick([r.num(5, 300, 2), r.num(5, 300, 2), r.num(5, 120, 3), 0, 1e-9, r.num(0.001, 2, 4), 55.76, 100])
+    let svpU = r.p(0.5) ? svpD : r.pick([r.num(5, 300, 2), r.num(5, 120, 3), 0, 55.76, 100])
+    let depth = r.pick([r.num(0.1, 19.9, 3), r.num(0, 25, 2), r.num(0.5, 12, 2), 20, 20.001, 0, 5, 10])
+    row.depth = vsPick(r, () => depth)
+    let wl = r.pick([0, r.num(0, 10, 2), r.num(0, 25, 2), depth, depth + 0.001, depth - 0.001])
+    row.waterLevelDesign = r.p(0.08) ? undefined : vsPick(r, () => wl, 0.08)
+    row.Vs = vsPick(r, () => r.pick([r.num(60, 400, 1), r.num(100, 260, 2), r.num(120, 220, 3), 0, 1500, r.num(2, 600, 1), 134]))
+    row.FC = vsPick(r, () => r.pick([r.num(0, 70, 2), r.num(0, 40, 3), 0, 5, 5.0001, 10, 10.0001, 35, 35.0001, 20, 24, 100]))
+    row.svpUsual = vsPick(r, () => svpU, 0.06)
+    row.svpDesign = vsPick(r, () => svpD, 0.08)
+    row.sv = vsPick(r, () => r.pick([r.num(10, 600, 2), 0, Number((svpD * r.num(1, 3, 3)).toFixed(4)), 95]), 0.08)
+    row.PGA = vsPick(r, () => r.pick([r.num(0, 1, 3), 0, 0.3, 1e-12, 0.65]), 0.08)
+    row.Mw = vsPick(r, () => r.pick([r.num(5.5, 9, 2), 7.5, 7.51, 7.49, 6, 1, 0, 8, 9.5, 7.0]), 0.08)
+    if (r.p(0.15)) {
+        row.svp = r.num(5, 300, 2) //各方法不讀svp, 供確認其不影響結果
+    }
+    if (r.p(0.1)) {
+        row.meta = [1]
+        feat.nested = true
+    }
+    return row
+}
+
+//genVsDirect, mLiques.VS三法之直接呼叫輸入: args為[rows](每組40列, 各列皆含3法所需之全部鍵)
+export function genVsDirect(seed) {
+    let r = rngOf(seed * 67867979 + 23)
+    let feat = {}
+    let rows = []
+    for (let i = 0; i < 40; i++) {
+        rows.push(genVsDirectRow(r, feat))
+    }
+    feat.rows40 = true
+    return { args: [rows], feat }
+}
+
+//genCalcVs, calcLiquefaction.calc('VS', rows, opt)之輸入(含沿用給定之應力、只給svp、由rd與rsat計算、MPa、各層Vs與FC之無效值)
+export function genCalcVs(seed) {
+    let r = rngOf(seed * 104729 + 29)
+    let feat = {}
+    let n = r.p(0.1) ? 1 : r.int(2, 25)
+    let ds = r.p(0.2) ? r.num(0.2, 1.5, 2) : 0
+    let rows = []
+    let unit = r.pick(['kPa', 'kPa', 'MPa'])
+    let mode = r.pick(['rdrsat', 'rdrsat', 'svsvp', 'svsvpBoth', 'svOnlyDesign', 'svsvpOnly'])
+    feat[mode] = true
+    for (let i = 0; i < n; i++) {
+        let th = r.num(0.3, 3, 2)
+        let de = Number((ds + th).toFixed(4))
+        let v = {}
+        v.depthStart = asMaybeStr(r, ds)
+        v.depthEnd = asMaybeStr(r, de)
+        v.Vs = vsPick(r, () => r.pick([r.num(80, 320, 1), r.num(120, 260, 2), 150, 0, 1500]), 0.06)
+        v.FC = vsPick(r, () => r.pick([r.num(0, 60, 2), 0, 5, 10, 35, 24]), 0.06)
+        if (mode === 'rdrsat') {
+            v.rd = r.num(15, 18, 2)
+            v.rsat = Number((v.rd + 2).toFixed(2))
+        }
+        else {
+            let s = 18 * (ds + de) / 2
+            let k = unit === 'MPa' ? 1000 : 1
+            v.sv = Number((s / k).toFixed(7))
+            if (mode === 'svsvp' || mode === 'svsvpOnly') {
+                v.svp = Number((s * 0.6 / k).toFixed(7))
+            }
+            else if (mode === 'svsvpBoth') {
+                v.svpUsual = Number((s * 0.6 / k).toFixed(7))
+                v.svpDesign = Number((s * 0.5 / k).toFixed(7))
+            }
+            else {
+                v.svpDesign = Number((s * 0.5 / k).toFixed(7)) //只給svpDesign: 不構成沿用, 改由calcVerticalStress計算
+            }
+        }
+        if (r.p(0.05)) {
+            v.meta = [i]
+            feat.nested = true
+        }
+        rows.push(v)
+        ds = de
+    }
+    let opt = {
+        waterLevelUsual: r.pick([0, 0.7, r.num(0, 3, 2)]),
+        PGA: r.num(0.05, 0.8, 3),
+        Mw: r.pick([6.5, 7.0, 7.5, 8.0]),
+        unitSvSvp: unit,
+    }
+    if (mode === 'svsvpOnly') {
+        opt.waterLevelDesign = opt.waterLevelUsual //只給svp時兩水位相等才補值
+    }
+    else {
+        opt.waterLevelDesign = r.p(0.7) ? opt.waterLevelUsual : r.num(0, 3, 2)
+    }
+    if (r.p(0.4)) {
+        let ms = []
+        let k = r.int(1, 2)
+        while (ms.length < k) {
+            let m = r.pick(VS_METHODS)
+            if (ms.indexOf(m) < 0) {
+                ms.push(m)
+            }
+        }
+        opt.methods = ms
+    }
+    feat[opt.methods ? 'methods' + opt.methods.length : 'methodsAll'] = true
+    return { args: ['VS', rows, opt], feat }
+}

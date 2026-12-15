@@ -17,6 +17,10 @@ import cnst from './cnst.mjs'
 let rw = cnst.rw
 
 
+//maxPass, 反算迴圈之次數上限(防線)
+let maxPass = 10
+
+
 function get_rd_from_GS_e(GS, e) {
     let rd = GS * rw / (1 + e)
     return rd
@@ -339,8 +343,10 @@ function relaPorous(rd, rsat, GS, e, opt = {}) {
             }
         }
         if (!isNumber(rd)) {
-            rd = _rd
-            bUpdate = true
+            if (isNumber(_rd)) { //反算得到數字才算更新, 否則反算不出之量每輪皆被視為更新而使迴圈不終止
+                rd = _rd
+                bUpdate = true
+            }
         }
         else {
             // console.log('rd isNumber', Math.abs(rd - _rd) > eps)
@@ -361,8 +367,10 @@ function relaPorous(rd, rsat, GS, e, opt = {}) {
             _rsat = get_rsat_from_rd_GS(rd, GS)
         }
         if (!isNumber(rsat)) {
-            rsat = _rsat
-            bUpdate = true
+            if (isNumber(_rsat)) { //同rd
+                rsat = _rsat
+                bUpdate = true
+            }
         }
         else {
             if (Math.abs(rsat - _rsat) > _rsat / 100 * 5) {
@@ -386,8 +394,10 @@ function relaPorous(rd, rsat, GS, e, opt = {}) {
             }
         }
         if (!isNumber(e)) {
-            e = _e
-            bUpdate = true
+            if (isNumber(_e)) { //同rd
+                e = _e
+                bUpdate = true
+            }
         }
         else {
             if (Math.abs(e - _e) > _e / 100 * 5) {
@@ -409,8 +419,10 @@ function relaPorous(rd, rsat, GS, e, opt = {}) {
             _GS = get_GS_from_rsat_e(rsat, e)
         }
         if (!isNumber(GS)) {
-            GS = _GS
-            bUpdate = true
+            if (isNumber(_GS)) { //同rd
+                GS = _GS
+                bUpdate = true
+            }
         }
         else {
             if (Math.abs(GS - _GS) > _GS / 100 * 5) {
@@ -428,10 +440,19 @@ function relaPorous(rd, rsat, GS, e, opt = {}) {
     ieff += isnum(GS) ? 1 : 0
     ieff += isnum(e) ? 1 : 0
     if (ieff >= 2) {
-        let b = core()
+
+        //有更新之輪必使4個量之一由非數字轉為數字, 故至多5輪(4個量各一輪加最後之無更新輪); 次數上限僅為防線, 達上限即記err並停止(不拋錯、不懸置)
+        let nPass = 0
+        let b = true
         while (b) {
+            if (nPass >= maxPass) {
+                kpErr['loop'] = `反算未收斂，已停止`
+                break
+            }
+            nPass++
             b = core()
         }
+
     }
 
     //r
