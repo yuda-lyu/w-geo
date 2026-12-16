@@ -363,7 +363,9 @@ describe(`unit-liqNumJudge: calcLiquefaction.calc 之取值三段與閘門(N1、
         })
         let r = calc('SPT', rows, opt)
         assert.ok(r.every((x, i) => x.sv === ` ${r0[i].sv} `), 'sv須沿用輸入')
-        assert.ok(r.every((x, i) => Object.is(x['sptHBF2017-FS'], r0[i]['sptHBF2017-FS'])), '各列FS同由calcVerticalStress計算者')
+        //只給sv、svp時不以svp補svpUsual、svpDesign(R-LIQ-OWNER-01), 各列FS為''; 閘門若未沿用輸入而改由calcVerticalStress重算則FS為數值
+        assert.ok(r0.every((x) => typeof x['sptHBF2017-FS'] === 'number'), '前提: 由calcVerticalStress計算者FS為數值')
+        assert.ok(r.every((x) => x['sptHBF2017-FS'] === ''), '各列FS為\'\'')
     })
 
     //V20: 指定不存在之方法時拋錯, 拋錯前不以console回顯輸入(方法名等)

@@ -181,6 +181,7 @@ function calcLiquefactionSptByPrepared(cap, PGA) {
 
 //calcLiquefactionSpt, SPT液化分析; 各列之N60(SPTN)、FC(ctFine、ctSilt+ctClay)、rd(Gt_dry)、rsat(Gt_sat)與opt之數值鍵只認有效數字(有限數或去頭尾空白後為十進位之字串, 見wsemi之isenum), '0x10'、'Infinity'、'1e400'、±Infinity與非數字同
 //opt.PGA(各方法皆需)、opt.Mw(所選方法含非JRA者時需)必給, 未給或非有效數字即拋錯; 各列之PGA、Mw一律以opt之值覆寫(列內之值不採用); opt.waterLevelUsual、opt.waterLevelDesign: 未給或非有效數字取0(opt.debug為true時警告)
+//各法內插(含沉陷之體積應變曲線)失敗時, err之內插訊息為wsemi之interp1之原訊息, 不另改寫
 function calcLiquefactionSpt(ltdt, methods, opt = {}) {
     return calcLiquefactionSptCore(ltdt, methods, opt, null)
 }

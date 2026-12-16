@@ -133,16 +133,16 @@ console.log(wg.relaPorous(null, null, 2.7, 0.86))
 - **`calcLiquefactionSpt`**：各列之 `N60`(及其替代欄 `SPTN`)、`FC`(`ctFine`、`ctSilt`＋`ctClay`)、`rd`(`Gt_dry`)、`rsat`(`Gt_sat`)非有效數字時改取次一欄，皆無則為 `null`(`calcLiquefactionSptAddPropsBasic`)。例：`N60` 為 `'0x10'`、`'Infinity'`、`'1e400'` 之列，安全係數為 `''`、`err` 含 `N60非數字`(舊版 `'0x10'` 以 16 計；`'Infinity'` 得安全係數 3 而 `err` 無 `N60` 之訊息)。`opt.PGA`(各方法皆需)、`opt.Mw`(所選方法含非 JRA 者時需)未給或非有效數字，拋 `use method[<方法>] but PGA is not a number`(`Mw` 同；舊版 `'0x10'` 以 16g 計，`'Infinity'` 照算)；各列之 `PGA`、`Mw` 一律以 `opt` 之值覆寫，列內之 `PGA`、`Mw` 不採用(既有行為)。`opt.waterLevelUsual`、`opt.waterLevelDesign` 非有效數字取 0(舊版 `'0x10'` 以 16 計)，`opt.debug` 為 `true` 時警告；`-0` 現取 0(輸出不變)。
 - **`calcLiquefactionSptForCriticalPga`**：`opt.Mw` 未給(`undefined`、`null`)取 6.8，給了而非有效數字(含 `'abc'`、`''`、`'0x10'`、`'Infinity'`)拋 `rows[0].Mw or opt.Mw is not a number`(舊版非數字一律取 6.8，`'0x10'` 以 16 計)；`opt.unitSvSvp` 之檢查改在 `opt.Mw` 之前(兩者皆無效時拋 `unitSvSvp` 之錯)。水位同 `calcLiquefactionSpt`。
 - **`calcVerticalStress`**：各列之 `rd`、`rsat` 非有效數字之列，`sv`、`svpUsual`、`svpDesign` 為 `''`(舊版 `'0x10'` 以 16 計，`'Infinity'` 得 `Infinity`)；判定後以轉換值運算(該列其下各層之處置與 `err` 見〈液化評估之第 1 階段修正〉)。
-- **天文數字之輸入**：有限輸入大到使前處理之運算溢位為 `Infinity` 時，液化各方法以有效數字判定該算得之值而記非數字，安全係數為 `''`(舊版以最大有限數計而得無意義之安全係數)。例：`rsat`、`rd` 約 `1e306` 以上使算得之應力溢位，該層及其下各層 `err` 記 `svpUsual[Infinity]非數字`；`ctSilt`＋`ctClay` 相加溢位，`err` 記 `FC[Infinity]非數字`；`depthStart`＋`depthEnd` 相加溢位(各約 `1e308`)，`err` 記 `depth[Infinity]非數字`(SPT 之 `PL`、`H1PL` 亦自該層起為 `''`)。實務資料不會到此量級。
+- **天文數字之輸入**：有限輸入大到使前處理之運算溢位為 `Infinity` 時，液化各方法以有效數字判定該算得之值而記非數字，安全係數為 `''`(舊版以最大有限數計而得無意義之安全係數)。例：`rsat`、`rd` 約 `1e306` 以上使算得之應力溢位，該層及其下各層 `err` 記 `svpUsual[Infinity]非數字`；`ctSilt`＋`ctClay` 相加溢位，`err` 記 `FC[Infinity]非數字`；`depthStart`＋`depthEnd` 相加溢位(各約 `1e308`)，`err` 記 `depth[Infinity]非數字`(SPT 之 `PL`、`H1PL` 略過該層，其下照累計)。實務資料不會到此量級。
 - **本輪未改**：`calcLiquefaction` 之 `err` 與拋錯訊息之字面(多數仍含輸入值)。(`unitSvSvp` 為 `'MPa'` 時字串之應力不換算之既有行為，已於下節〈液化評估之第 1 階段修正〉改為換算。)
 
 ### 液化評估之第 1 階段修正(不改公式之缺陷)
 
 本節只處理不改變計算公式、係數與 CRR／CSR／FS 運算式之缺陷；公式之定義(Vs 兩法、Shibata 法)與 `max` 之用法見下節〈液化公式之定義與出處〉，本節未動。CPT 之輸出欄位不變。
 
-- **`calcVerticalStress` 之錯誤列**：某層之 `rd`、`rsat` 無法取得有效數字(且無可反算者)時，該層**與其下各層**之 `sv`、`svpUsual`、`svpDesign` 為 `''`(舊版僅該層為 `''`，其下各層以略過該層重量之累計值照算，得數值偏小之垂直應力，經 `calc` 之各方法得出看似正常之安全係數)；該層之上各層不受影響。`err` 一律保留：該層記原因(常時與設計水位兩次計算之訊息合併、去重，以 `, ` 連接；文字同舊版之 `<錯誤>.toString()`，如 `Error: 第 1 樣本飽和單位重(rsat)非數值: `)，其下各層記 `invalid rows[k]: must be preceded only by layers with calculable vertical stress, but rows[<首個無法計算之層>] is not`(只含索引，不含輸入值；其下之層自身亦無法計算者，先記自身訊息，再以 `, ` 接此訊息，自身訊息沿用既有字面而仍含輸入值)。`opt.unitSvSvp` 為 `'MPa'` 時只換算數字，`''` 維持 `''`(舊版 `'' / 1000` 得 0)。經 `calc`(SPT、CPT、VS)計算垂直應力者，該層與其下各層之 `err` 欄含上述訊息，各方法之安全係數為 `''`(中點深度位於地下水位以上等不使用應力之非液化判定仍得 `10`、`stateFS` 同現行)。呼叫端若把 `''` 之 `sv`、`svp` 視同 0 須同步修改；本套件內之呼叫端(`buildSvsAndSvps`、`calcCptUnitWeight` 之應力、`calcLiquefaction` 之各方法)已核對：前兩者之 `rd`、`rsat` 恆為有限數故不會產生錯誤列，各方法以有效數字判定 `sv`、`svpUsual`、`svpDesign`。
+- **`calcVerticalStress` 之錯誤列**〔本項「其下各層一併無法計算」之處置已撤銷，見下節〈回復原設計之液化分析計算邏輯〉〕：某層之 `rd`、`rsat` 無法取得有效數字(且無可反算者)時，該層之應力為 `''`，該層重量不計入累計，其下各層照累計值計算(原設計)。保留者：該層之 `err` 記原因(常時與設計水位兩次計算之訊息合併、去重，以 `, ` 連接；文字同舊版之 `<錯誤>.toString()`，如 `Error: 第 1 樣本飽和單位重(rsat)非數值: `)；`opt.unitSvSvp` 為 `'MPa'` 時只換算數字，`''` 維持 `''`(更舊版 `'' / 1000` 得 0)。
 - **`calc` 沿用給定之應力**：閘門(各層 `sv`、`svp` 是否有效)、MPa 換算與應力上下限之檢查現以同一個有效數字判定(wsemi `isenum`)。(1) `unitSvSvp` 為 `'MPa'`：字串之應力亦乘 1000(`Number(v) * 1000`，十進位字串與數字之結果逐位相同)；舊版僅型別為數字者才換算，字串之應力卻照常通過閘門而被當 kPa 使用(例：以 MPa 給 `sv: ' 60 '` 之淺層，舊版視為 60 kPa，不換算亦不檢查上限)。(2) **不論 `'kPa'`、`'MPa'`**：字串之應力現與數字同檢查上下限，超出即拋 `invalid <鍵>: must be <= the maximum vertical stress at the depth`(或 `>= the minimum …`)；舊版字串之應力不檢查(例：kPa 之 `sv: '1e2'` 於淺層，舊版照算，現拋)。(3) `number` 型別之 `NaN`、`±Infinity`：舊版之 `svp`、`svpUsual`、`svpDesign` 為此值時於檢查處拋 `invalid v: must be a valid number`；現與字串 `'Infinity'` 同視為無效而不拋錯——`svp` 無效而 `svpUsual`、`svpDesign` 皆有效時照用後二者；`sv`、或 `svp` 與 `svpUsual`／`svpDesign` 兩者皆無效者，全部改由 `calcVerticalStress` 計算。
-- **SPT、VS 只給 `sv`、`svp`**(未給 `svpUsual`、`svpDesign`，或二者為 `undefined`、`null`、`''`；經 `calc` 沿用給定之應力時)：舊版各方法之 `svpUsual` 非數字，安全係數為 `''`。現：`waterLevelUsual` 與 `waterLevelDesign` **皆未給**(最上層數據與 `opt` 皆無有效值，皆取預設 0)，或**皆給且值相等**時，以 `svp` 作為常時與設計之垂直有效應力計算(於內部之副本補值，輸出不新增欄位)；兩者值不同，或**只給其一**(即使其值為 0 而與另一者之預設 0 相同)時，`svp` 無法區分常時與設計水位，該列 `err` 記 `invalid rows[k].svp: must be given together with svpUsual and svpDesign unless waterLevelUsual and waterLevelDesign are both given and equal, or both not given`，安全係數為 `''`(同樣，中點深度位於地下水位以上等不使用應力之判定除外)。只給 `svpUsual`、`svpDesign` 其一者維持現行。CPT 不受影響。
+- **SPT、VS 只給 `sv`、`svp`**〔以 `svp` 補 `svpUsual`、`svpDesign` 之處置及其 `err` 訊息已撤銷，見下節〈回復原設計之液化分析計算邏輯〉〕：未給 `svpUsual`、`svpDesign` 時各方法之安全係數為 `''`(原設計；中點深度位於地下水位以上等不使用應力之非液化判定除外)，不以 `svp` 補值。CPT 不受影響。
 - **`calc` 之 VS**：輸出各方法欄位 `<方法>-CRR75`、`<方法>-CRR`、`<方法>-CSR`、`<方法>-FS`、`<方法>-stateFS`、`<方法>-err`(形狀同 SPT，如 `vsHBF-CRR75`)；舊版不輸出。不輸出 PL、H1、沉陷。VS 各方法每次呼叫之 3 處 `console.log('待確認…')` 已刪除(註解保留)；各方法之計算於本節未動(公式之改動見下節〈液化公式之定義與出處〉與〈vsHBF 之公式改依文獻〉)。
 - **`relaPorous`**：反算結果須為數值(該函數既有之 `isNumber` 判定，`NaN`、`Infinity` 亦屬數值)才算更新，避免反算不出之量每輪皆被視為更新而使迴圈不終止(實測舊版 `relaPorous(null, 9.81, 1, null)` 不終止，現回傳 `{ rd: null, rsat: 9.81, GS: 1, e: null, err: '飽和單位重<=水單位重' }`，反算不出者維持 `null`)；並加迴圈次數上限 10 輪作為防線，達上限即停止、於 `err` 記 `反算未收斂，已停止`，不拋錯。正常輸入至多 5 輪，結果不變。
 
@@ -162,8 +162,8 @@ console.log(wg.relaPorous(null, null, 2.7, 0.86))
   - **輸出欄位**：`CRR` 為 (τ/σ0')l、`CSR` 為 t(舊版 `CSR` 欄為 qc1cr)，皆無因次；`qc1` 單位 kgf/cm²；`qc1cr` 為文獻式 (6) 之臨界值，**單位 kPa**(t≤0.06 時其值無意義，輸出 `'-'`；只隨 t 與 C2 而與 `qc1` 無關，故 `qc1/C2≥250` 判為非液化時亦輸出)。`qc1` 與 `qc1cr` 之單位不同為沿用既有欄位之結果，使用端比較兩欄須先換算(1 kgf/cm² 以 98.1 kPa 計，本套件之 g=9.81)。
   - **`qc1/C2 >= 250` 視為不會液化**：FS 為 3，`CRR`、`CSR` 為 `'-'`，`stateFS` 記 `qc1/C2[<值>]>=250`；`svpDesign` 為 0 時同上為 CSR 1e20、FS 0。t≤0(`PGA`、`sv` 為 0，`Mw`≤1 或 rrd≤0)時依既有慣例 FS 為 3 並於 `stateFS` 記明因子。`D50` 為 0 且 `qc>0` 時 `qc1/C2` 為無限大而判為不會液化，`qc` 為 0 時安全係數為 `''`、`err` 記 `FS[..]非數字`。中點深度大於 20 m 仍先判為非液化(FS 為 10)，原文適用深度 25 m 以內，故 25 m 之提示於本分析不會觸發。
   - 輸出值變化範圍：同一批 CPT 輸入，除 `cptShibata` 之 CRR、CSR、FS、`qc1`、`qc1cr` 與 `stateFS`、`err` 外，其他 CPT 方法逐位相同。
-- **`calcLiquefaction` 之 PL、H1PL**(僅 SPT；`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga` 經它取得)：某方法有安全係數無法計算(`FS` 為 `''` 或非數字，中點深度在 20 m 以內)之土層時，自該層起累積之 PL 不完整而無意義，**該層起(含)之 `<方法>-PL`、`<方法>-H1PL` 改輸出 `''`**(舊版略過該層而得偏小之 PL，並以之判定 H1PL)，該層起各列之 `err` 記 `invalid <方法>-FS: must be a number in every row within 20 m depth, otherwise <方法>-PL and <方法>-H1PL are empty from that row downward`；該層之上各層不變。中點深度大於 20 m 之層本即視為非液化，不算無法評估。`calcLiquefactionSptForCriticalPga` 遇該方法之 PL 非數字時狀態為 `錯誤`，不再以偏小之 PL 判定。
-- **下游影響**：舊版 `cptShibata1988`、`vsAndrus`、`vsNCEER` 之 `FS` 恆為 `''`，現為數值(`CRR`、`CSR` 欄之內容亦改變)，依「FS 為 `''` 即無結果」處理之呼叫端(含取各方法最小 FS 之彙總)須同步；依 `stateFS`、`err` 文字比對之呼叫端須同步(新增 `Vs1[..]>=V*[..]`、`Vs1c`、`qc1/C2[..]>=250` 與上列 `err`)；依 PL 數值判 H1PL 或液化潛勢分級之結果，於無法計算 FS 之土層下方由數值改為 `''`。
+- **`calcLiquefaction` 之 PL、H1PL**〔「自無法計算之層起輸出 `''`」之處置及其 `err` 訊息已撤銷，見下節〈回復原設計之液化分析計算邏輯〉〕(僅 SPT；`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga` 經它取得)：某方法之 `FS` 為 `''` 或非數字之土層不入累積(略過)，其下各層照累計，PL、H1PL 照輸出(原設計)。
+- **下游影響**：舊版 `cptShibata1988`、`vsAndrus`、`vsNCEER` 之 `FS` 恆為 `''`，現為數值(`CRR`、`CSR` 欄之內容亦改變)，依「FS 為 `''` 即無結果」處理之呼叫端(含取各方法最小 FS 之彙總)須同步；依 `stateFS`、`err` 文字比對之呼叫端須同步(新增 `Vs1[..]>=V*[..]`、`Vs1c`、`qc1/C2[..]>=250`)。
 - **本輪未改**：`max` 之用法已逐站清查，函式庫 `lodash-es/max.js` 之匯入因單一陣列用法而保留，另以測試(`test/unit-srcLodashMultiArg.test.mjs`)守住「不得以多引數呼叫 `max`、`min`、`sum`、`mean`」。
 
 ### vsHBF 之公式改依文獻(排程第 1232 項)
@@ -196,6 +196,18 @@ console.log(wg.relaPorous(null, null, 2.7, 0.86))
 
   `Vs` 於 234.9 時 `CRR` 為 40.155(FS 取上限 3)，235 時 (Vs100)cs 恰為 135 而判為不會液化。
 - **下游影響**：`vsHBF-CRR`、`vsHBF-CSR`、`vsHBF-FS`、`vsHBF-stateFS`、`vsHBF-err` 皆可能改變；取各方法最小 FS 之彙總、依 `stateFS` 或 `err` 文字比對之呼叫端須同步；直接呼叫 `mLiques.VS.vsHBF(row)` 者須補 `svpUsual`。
+
+### 回復原設計之液化分析計算邏輯(業主之計算邏輯)
+
+液化分析之計算邏輯屬業主，非業主要求不改；重構等改動之結果至多差浮點末位。1.2.79 之下列三項處置改變了計算邏輯，本版撤銷、回復至 1.2.78 之行為(其他修正與 `vsHBF`、`vsAndrus`、`vsNCEER`、`cptShibata1988` 之公式改動不變)：
+
+1. **PL、H1PL**：某方法 `FS` 無法計算(`''` 或非數字)之土層略過、不累積，其下各層照累計；PL、H1PL 照輸出，不追加 `err` 訊息。
+2. **`calcVerticalStress` 錯誤列之下層**：錯誤層只有以失敗之水位計算之應力欄為 `''`(常時水位失敗者為 `sv`、`svpUsual`，設計水位失敗者為 `svpDesign`)，該層重量不計入累計，其下各層照累計值算出應力；首層即失敗時，其下第一個可計算之層以該層起始深度乘以自身單位重起算其上覆土(同 1.2.78)。錯誤層自身之 `err` 保留，`unitSvSvp` 為 `'MPa'` 時 `''` 維持 `''`。經 `calc` 計算垂直應力者，其下可計算之層之安全係數照算。
+3. **SPT、VS 只給 `sv`、`svp`**：不以 `svp` 補 `svpUsual`、`svpDesign`，各方法之 `FS` 為 `''`(不使用應力之非液化判定除外)。
+
+下游影響：依上述三項之 `''` 或 `invalid …` 訊息判斷者須同步；`PL` 重新輸出數值、`H1PL` 重新輸出分級字串，垂直應力與其下可計算之層之安全係數重新輸出數值。
+
+另：各法內插(含沉陷之體積應變曲線)失敗時，`err` 之內插訊息為 wsemi `interp1` 之原訊息，不另改寫(原改寫條件永不成立，實際輸出不變)；沉陷曲線之訊息由外層方法冠以曲線名(如 `Volumetric Strain(Tokimatsu And Seed): `)。
 
 ### 相依 wsemi 升至 ^1.9.36(`judge`、`dig` 判定改變)
 

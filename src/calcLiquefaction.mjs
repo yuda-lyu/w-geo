@@ -180,6 +180,16 @@ function isSandByUSCS(soilClassification) {
 // }
 
 
+/**
+ * 以vx、vy組成曲線點後內插x
+ *
+ * @private
+ * @param {Array} vx 曲線點之x陣列
+ * @param {Array} vy 曲線點之y陣列, 長度須與vx同
+ * @param {Number} x 內插點
+ * @param {Function} [funInterp=interp1] 內插函數, 預設wsemi之interp1
+ * @returns {Number|Object} 成功回傳內插值; vx、vy不合時回傳本函數之{err}; 內插失敗時原樣回傳funInterp(wsemi之interp1或_interp1DupX)之{err}, err為其原訊息, 不另改寫
+ */
 function interp(vx, vy, x, funInterp = interp1) {
 
     //check
@@ -200,16 +210,8 @@ function interp(vx, vy, x, funInterp = interp1) {
         return { x, y }
     })
 
-    //interp1
+    //interp1, 內插失敗時原樣回傳funInterp(wsemi之interp1或_interp1DupX)之{err}
     let y = funInterp(ps, x)
-
-    //check
-    if (y.err) {
-        // console.log('y', y)
-        if (y.err === 'ps is not effective array') {
-            y.err = '無有效數據'
-        }
-    }
 
     return y
 }
@@ -7331,9 +7333,6 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         return r
     }
 
-    //wlGiven, 兩地下水位是否由使用者給定(最上層數據或opt之有效數字; 否則取預設0), 供liqFS於只給sv、svp時判定能否以svp補svpUsual、svpDesign
-    let wlGiven = { usual: false, design: false }
-
     //getWaterLevelUsual, 常時地下水位(m)
     let getWaterLevelUsual = (rows) => {
 
@@ -7344,9 +7343,6 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         if (r === null) {
             r = readOptNum('waterLevelUsual', '0')
         }
-
-        //是否給定
-        wlGiven.usual = r !== null
 
         //預設值
         if (r === null) {
@@ -7366,9 +7362,6 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         if (r === null) {
             r = readOptNum('waterLevelDesign', '0')
         }
-
-        //是否給定
-        wlGiven.design = r !== null
 
         //預設值
         if (r === null) {
@@ -7625,36 +7618,10 @@ function liquefactionCore(kind, rows, opt, ctrl) {
     }
 
     //liqFS
-    let liqFS = (kind, row, k) => {
+    let liqFS = (kind, row) => {
 
         //cloneDeep, 平面物件且值皆原始型別者走快速路徑, 結果與cloneDeep相同
         row = cloneRowFlat(row)
-
-        //rowFn, 傳入各方法之列(各方法結果仍存入row, 不新增輸出欄); SPT、VS之方法讀svpUsual、svpDesign, 輸入只給sv、svp而svpUsual、svpDesign皆未給(undefined、null、'')時:
-        //  兩水位皆未給(皆取預設0), 或皆給且相等: svp即常時與設計之垂直有效應力, 於副本補svpUsual、svpDesign
-        //  兩水位值不同, 或僅給其一(即使取預設後值相同): svp無法區分常時與設計水位, 不補值而於本列記錄err(各方法因缺svpUsual、svpDesign而不計算FS)
-        //  僅給svpUsual、svpDesign其一或其值無效者維持現行
-        let rowFn = row
-        if (kind === 'SPT' || kind === 'VS') {
-            let isNotGiven = (x) => {
-                return x === undefined || x === null || x === ''
-            }
-            if (isFinNum(row.sv) && isFinNum(row.svp) && isNotGiven(row.svpUsual) && isNotGiven(row.svpDesign)) {
-                if (row.waterLevelUsual === row.waterLevelDesign && wlGiven.usual === wlGiven.design) {
-                    rowFn = { ...row, svpUsual: Number(row.svp), svpDesign: Number(row.svp) }
-                }
-                else {
-                    let msg = `invalid rows[${k}].svp: must be given together with svpUsual and svpDesign unless waterLevelUsual and waterLevelDesign are both given and equal, or both not given`
-                    let err = get(row, 'err', '')
-                    if (!isestr(err)) {
-                        row.err = msg
-                    }
-                    else if (err.indexOf(msg) < 0) { //若不存在才加入
-                        row.err = `${err}, ${msg}`
-                    }
-                }
-            }
-        }
 
         //ms
         let ms = keys(methodLiques[kind])
@@ -7678,7 +7645,7 @@ function liquefactionCore(kind, rows, opt, ctrl) {
             }
 
             //func
-            let r = func(rowFn)
+            let r = func(row)
             // console.log('func r', r)
 
             //提取各方法特定欄位, 例如CSR,CRR,FS,err
@@ -7740,7 +7707,6 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
             //sumPL
             let sumPL = 0
-            let unevaluable = false //該方法是否已有無法計算FS(FS非數字)之土層(中點深度20m內), 自該層起累積之PL不完整而無意義, 該層起輸出''(ge1094c)
             rows = map(rows, (v, k) => {
 
                 //液化方法的PL
@@ -7771,26 +7737,9 @@ function liquefactionCore(kind, rows, opt, ctrl) {
                     // console.log('sumPL', sumPL)
                     // console.log('')
                 }
-                else if (!isnum(v[key]) && !(isFinNum(v[keyDepth]) && Number(v[keyDepth]) > 20)) {
-                    //無法計算FS之土層: 中點深度大於20m者本即視為非液化(F=0, 不入累積)故不計, 其餘(含中點深度非數字或非有限者, 如起訖深度相加溢位為Infinity)視為無法評估
-                    unevaluable = true
-                }
 
                 //save
-                if (unevaluable) {
-                    v[`${method}-PL`] = ''
-                    let msg = `invalid ${method}-FS: must be a number in every row within 20 m depth, otherwise ${method}-PL and ${method}-H1PL are empty from that row downward`
-                    let err = get(v, 'err', '')
-                    if (!isestr(err)) {
-                        v.err = msg
-                    }
-                    else if (err.indexOf(msg) < 0) { //若不存在才加入
-                        v.err = `${err}, ${msg}`
-                    }
-                }
-                else {
-                    v[`${method}-PL`] = sumPL
-                }
+                v[`${method}-PL`] = sumPL
 
                 return v
             })
@@ -7892,10 +7841,7 @@ function liquefactionCore(kind, rows, opt, ctrl) {
                 //液化方法的H1PL, 若有有效H1與PL就計算判定結果, 越往下
                 // let iH1PL = 0
                 let H1PL = '-' //若無必要參數則給予預設值「-」
-                if (v[keyPL] === '') {
-                    H1PL = '' //PL為'': 該層(含)以下有無法計算FS之土層(見liqPL), H1PL亦無法判定
-                }
-                else if (// isnum(v[keyDepthStart]) &&
+                if (// isnum(v[keyDepthStart]) &&
                     // isnum(v[keyDepthEnd]) &&
                     // isnum(v[keyDepth]) &&
                     isnum(v[keyH1]) &&
@@ -8048,7 +7994,7 @@ function liquefactionCore(kind, rows, opt, ctrl) {
 
     //liqFS, 各樣本計算安全係數與沉陷
     rows = map(rows, (row, k) => {
-        return liqFS(kind, row, k)
+        return liqFS(kind, row)
     })
 
     //liqPL, 目前僅SPT法可使用liqPL計算液化潛勢PL, 不適用於CPT
@@ -8163,9 +8109,11 @@ function liquefaction(kind, rows, opt = {}) {
  * opt以wsemi之getOptReader讀取(只讀一般物件之自有屬性); opt.unitSvSvp必給('kPa'或'MPa'), opt.methods為方法名陣列
  * waterLevelUsual、waterLevelDesign、Mw、PGA、vibrationType、coe_a依rows[0] -> opt -> 預設取值: opt之waterLevelUsual、waterLevelDesign、vibrationType、coe_a給了而無效取預設0、0、1、0.8(opt.debug為true時警告); opt.Mw、opt.PGA無預設, 皆無有效值即拋錯
  * 給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算; 沿用時十進位字串與數字同以Number轉值並檢查應力上限(單位kPa、MPa皆檢查), unitSvSvp為'MPa'者再乘1000換算; NaN、±Infinity視為無效值而全部改由calcVerticalStress計算(不拋錯)
- * SPT、VS只給sv、svp(svpUsual、svpDesign皆未給)時: waterLevelUsual與waterLevelDesign皆未給(皆取預設0), 或皆給且相等, 則以svp作為svpUsual與svpDesign(不新增輸出欄); 兩水位值不同, 或只給其一(即使取預設後值相同), 則svp無法區分常時與設計水位, 該列err記錄訊息且各方法因缺svpUsual、svpDesign而FS為空字串(中點深度位於地下水位以上等不使用應力之非液化判定除外); CPT不受影響
- * 某層無法計算垂直應力(經calcVerticalStress)時, 該層與其下各層之sv、svpUsual、svpDesign為空字串(其上各層不受影響), err保留輸入列既有之err並接上原因, 各方法因缺應力而FS為空字串(不使用應力之非液化判定除外)
+ * SPT、VS之方法讀svpUsual、svpDesign, 只給sv、svp(svpUsual、svpDesign皆未給)時不以svp補值, 各方法因缺svpUsual、svpDesign而FS為空字串(中點深度位於地下水位以上等不使用應力之非液化判定除外)
+ * 某層無法計算垂直應力(經calcVerticalStress)時, 該層無法計算之應力欄(常時水位計算失敗者為sv、svpUsual, 設計水位計算失敗者為svpDesign)為空字串, 該層之重量不計入其下各層之累計垂直總應力, 其下各層照累計值計算; err保留輸入列既有之err並接上原因, 因缺應力之方法FS為空字串(不使用應力之非液化判定除外)
  * calc('VS')輸出各方法欄位'<方法>-CRR75、CRR、CSR、FS、stateFS、err'(形狀同SPT), 不輸出PL、H1、沉陷
+ * 各方法內插(含沉陷之體積應變曲線)失敗時, err之內插訊息為wsemi之interp1之原訊息(如'invalid ps: …'), 不另改寫
+ * SPT之PL依各層FS累積, FS非數字之層跳過、不累積; H1PL依各層之H1與PL判定
  * mLiques[kind][method](row): 各方法可直接呼叫, 數值參數非有效數字時於err記錄「<鍵>[<值>]非數字」
  *
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefaction.test.js Github}

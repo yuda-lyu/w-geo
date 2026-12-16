@@ -268,6 +268,7 @@ function calcCriticalPga(ltdt, PGA, methods, cfg, cap) {
 
 //calcLiquefactionSptForCriticalPga, SPT液化分析之臨界PGA; 資料欄與opt數值鍵之判定同calcLiquefactionSpt
 //opt.Mw: 未給(undefined、null)取6.8, 給了而非有效數字即拋錯; opt.waterLevelUsual、opt.waterLevelDesign: 未給或非有效數字取0(opt.debug為true時警告)
+//各法內插(含沉陷之體積應變曲線)失敗時, err之內插訊息為wsemi之interp1之原訊息, 不另改寫
 function calcLiquefactionSptForCriticalPga(ltdt, methods, opt = {}) {
 
     //check

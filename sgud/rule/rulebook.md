@@ -6,17 +6,56 @@
 
 | 條目 | 內容 | 位置 |
 | --- | --- | --- |
+| **R-LIQ-OWNER-01** | **液化計算邏輯屬業主,非業主要求不改**:判定條件與次序、門檻、公式、預設值、缺值與算不出時之處置(PL 跳過、應力缺單位重之層其下照累計)、彙總規則;重構等改動之結果至多差浮點末位,以逐版對拍(含仿實務資料)證明,不得改測試輸入或期望值掩蓋差異(使用者 2026-12-16 裁示;**本帳本之其他條目與之衝突時以本條為準**) | 本檔 |
 | R-JUDGE-FINITE-01 | 送入 wsemi `judge` 之運算元須為有限數:取自資料之值先以有效數字判定,非有效數字走非數字分支(2026-10-31,wsemi 1.9.35～1.9.36 `judge` 改以 `isenum` 判定且容差改 12 位有效數字;2026-12-12 規則 1 由「先 `cdbl`」改) | 本檔 |
 | R-NUM-JUDGE-01 | 位置參數與資料欄以有效數字(`isenum`)判定;計算所得值刻意不套(2026-12-12,排程第 1070 項 b 輪批 2a 非液化函數;同日批 3 擴及液化:方法參數、`calc` 之三段取值與應力閘門、SPT 液化之資料欄與 `PGA`/`Mw`/水位、`calcVerticalStress` 之 `rd`/`rsat`,熱路徑以 `isFinNum`) | 本檔 |
 | R-MSG-V19-01 | 非液化函數之錯誤訊息固定句型 `invalid <名>: must be <條件>` 且不帶輸入值、拋錯前不回顯輸入;計算所得值之診斷訊息刻意不改;液化輸出內之傳遞文字以 `mapE4` 導出期望(2026-12-12,排程第 1070 項 b 輪批 2b) | 本檔 |
 | R-LIQ-CLONE-01 | 液化分析內部函數之複製與共用計算:公開入口複製一次、內部不重複複製、較快之複製須與 `cloneDeep` 同結果、與 PGA 無關之前段於多 PGA 間只算一次;輸出須與 1.2.49 逐字相同(2026-11-28,Gitea #232) | 本檔 |
-| R-LIQ-INTEG-01 | 液化評估整合路徑之垂直應力、應力補值與輸出一致(不改公式):`calcVerticalStress` 錯誤列保留 `err` 且其下各層應力為 `''`、沿用應力之閘門／換算／上限檢查同一判定、SPT／VS 只給 `sv`／`svp` 之補值、`calc('VS')` 之輸出欄、`relaPorous` 反算只在得數字時更新且有次數上限(2026-12-15,排程第 1094 項) | 本檔 |
-| R-LIQ-LIT-01 | 液化公式之定義與出處:`vsAndrus`／`vsNCEER` 之 Vs1 取 `svpUsual` 正規化(Cvs≤1.4)、CRR 不加下限、`Vs1>=V*` 判不液化、MSF 指數與 V* 依文獻;`vsHBF` 依李柏毅(2011)論文式(2-31)～(2-45)(Vs1 取 `svpUsual` 之 0.25 次方、Kv 於 FC=10 連續、`(Vs100)cs>=135` 判不液化、CRR75 雙曲線、MSF 指數 -2.56;原文為 2005 年之文獻,本套件未取得,不再記固定提示;2026-12-15,排程第 1232 項);`cptShibata1988` 依 1988／1987 文獻;PL／H1PL 遇無法評估之層自該層起為 `''`;`src` 不得以多引數呼叫 lodash `max`／`min`／`sum`／`mean`(2026-12-15,排程第 1094 項) | 本檔 |
+| R-LIQ-INTEG-01 | 液化評估整合路徑之垂直應力與輸出一致(不改公式):`calcVerticalStress` 錯誤列保留 `err`(其下各層照累計值計算)、沿用應力之閘門／換算／上限檢查同一判定、`calc('VS')` 之輸出欄、`relaPorous` 反算只在得數字時更新且有次數上限(2026-12-15,排程第 1094 項;其中「其下各層應力為 `''`」與「SPT／VS 只給 `sv`／`svp` 之補值」兩項 2026-12-16 撤銷) | 本檔 |
+| R-LIQ-LIT-01 | 液化公式之定義與出處:`vsAndrus`／`vsNCEER` 之 Vs1 取 `svpUsual` 正規化(Cvs≤1.4)、CRR 不加下限、`Vs1>=V*` 判不液化、MSF 指數與 V* 依文獻;`vsHBF` 依李柏毅(2011)論文式(2-31)～(2-45)(Vs1 取 `svpUsual` 之 0.25 次方、Kv 於 FC=10 連續、`(Vs100)cs>=135` 判不液化、CRR75 雙曲線、MSF 指數 -2.56;原文為 2005 年之文獻,本套件未取得,不再記固定提示;2026-12-15,排程第 1232 項);`cptShibata1988` 依 1988／1987 文獻;PL／H1PL 之 `''` 規則〔2026-12-16 撤銷,回復 1.2.78 之略過算不出之層〕;`src` 不得以多引數呼叫 lodash `max`／`min`／`sum`／`mean`(2026-12-15,排程第 1094 項) | 本檔 |
 | R-INTERP1-DUPX-01 | 交給 wsemi `interp1` 之資料不得含相鄰重複 x;重複 x 沿用舊版之取值(2026-12-08,排程第 1009 項之下游) | 本檔 |
 | R-OPT-KEY-01 | 給了 opt 之鍵名或選項即須生效:讀欄位用鍵名變數、往深度工具函數轉傳鍵名、傳給被呼叫函數之選項名須存在(2026-12-11,排程第 1070 項) | 本檔 |
 | R-OPT-READ-01 | 使用者之 opt 一律以 wsemi `getOptReader` 讀取:只讀自有屬性、每鍵一次、無效取預設(K3),決定資料口徑之鍵無效即拋(2026-12-11,排程第 1070 項 b 輪批 1;2026-12-12 批 3 含 `calcLiquefaction`,無預設之 `Mw`/`PGA` 給了而無效即拋) | 本檔 |
 | R-SMOOTH-WIN-01 | `smoothDepthByKey` 窗形之優先序(點數窗 > 深度窗 > 預設點數窗 5)與不改呼叫端物件(2026-12-11,排程第 1070 項) | 本檔 |
 | R-INPUT-CLEAR-01 | 參數檢測與自動清除:必要參數無效即拒絕且訊息固定不含值、標記先去頭尾空白再比對、訊息寫「自動清除」者確實清為 `null`(2026-12-11,排程第 1070 項) | 本檔 |
+
+## R-LIQ-OWNER-01 液化計算邏輯屬業主,非業主要求不改
+
+**來源**:使用者 2026-12-16 裁示(「之前液化分析之調整, 應該頂多是數值小數位之差異, 而不是有根本上的變化…那就得要恢復之前的方式 避免動到業主與大業主的計算邏輯 除非是業主與大業主要改 我會再通知專案方或你」;「之前針對各土層會盡量補參數, 但還是有極限, 真的算不出液化FS, PL就跳過該層不累積」).跨套件之原則見管控專案之處理要點〈原則〉第 20 條.**本帳本之其他條目與本條衝突時,以本條為準.**
+
+### 範圍
+
+`calcLiquefaction`(SPT、CPT、VS 各法、`calc`)、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga`,及其所用之 `calcVerticalStress`、體積應變與沉陷、PL、H1、H1PL.
+
+### 規則
+
+1. **計算邏輯**＝判定條件與其次序(各法之非液化條件:地下水位以上、深度、N60≥50、PI、FC、N160cs、D50、D10、USCS 分類等,任一成立即非液化,且先於缺資料之判斷)、門檻、公式與係數、預設值、缺值與算不出時之處置、彙總規則.只有使用者告知業主要改才改;審計、重構、規格統一、外審、專案方之提案皆不得作為改變之理由,涉及者交使用者.
+2. **原設計(盡量算,算不出者跳過)**:
+   - PL／H1PL:FS 非數字之層跳過、不累積,PL 為截至該層之累積值(1.2.78 以前之算法).
+   - 垂直應力:某層之 `rd`／`rsat` 無法取得時,該層之應力為 `''`,其下各層照累計值計算(1.2.78 以前之算法).
+   - 只給 `sv`、`svp` 而未給 `svpUsual`、`svpDesign`:各法之 FS 為 `''`(1.2.78 以前之算法).
+   - 1.2.79 曾改為「自該層起留空」與「依水位以 svp 補值」,皆非業主要求,已撤銷(排程第 1276 項回復).
+3. **重構、效能、輸入檢測、訊息統一等改動**:有效輸入之數值輸出與 `''` 之位置須與改前逐位相同,至多浮點末位(相對誤差 ≤1e-9).訊息(`err`、`stateFS`)之字面可改,但不得改變數值與 `''` 之位置.
+4. **證明方式**:發布前以發布包之 dist 逐版對拍(基準為最近一個業主認可之版本),輸入須含仿實務資料(有效值為主,含缺 FC、缺 rd、缺 N60、回填、岩石、空白分類等常見缺值),不得只用合成之對抗輸入.**不得以修改測試輸入(如補 `rd`)、重產期望值或為凍結測試開例外來掩蓋差異**;確有業主要求之改變,於本條〈已裁示之例外〉登記後才改期望值.
+5. 疑似公式錯誤:記證據交使用者,未獲指示前不改.
+
+### 已裁示之例外(使用者裁示,結果與 1.2.49 不同者)
+
+- `vsHBF` 依李柏毅(2011)修正(使用者 2026-12-15 提供文獻並裁示;第 1232 項,1.2.81).
+- `vsAndrus`、`vsNCEER`、`cptShibata1988` 依文獻定義(1.2.79;改前為空值或結果錯):使用者 2026-12-16 裁示保留.
+- 沿用給定應力之閘門、換算、上限檢查同一判定(R-LIQ-INTEG-01 規則 3,裁示 D2;1.2.79;字串型 MPa 應力改前未換算):使用者 2026-12-16 裁示保留.
+- `calc('VS')` 輸出各方法欄位(R-LIQ-INTEG-01 規則 5,裁示 C;1.2.79):使用者 2026-12-16 裁示保留.
+- `relaPorous` 反算只在得數值時更新、次數上限 10(R-LIQ-INTEG-01 規則 6,裁示 F;1.2.79):使用者 2026-12-16 裁示保留.
+- `calcVerticalStress` 以 MPa 輸出時,算不出之層之 sv、svpUsual、svpDesign 為 `''`(同 kPa;1.2.79 起;1.2.78 以 `'' / 1000` 隱式轉為 0):使用者 2026-12-16 裁示保留 `''`.液化分析內部以 kPa 呼叫、`calcCptUnitWeight` 之 MPa 呼叫不產生錯誤層,FS、PL 不受影響;`test/tools/liqKeptVs.mjs` 之 MPa 段與 nKept 第 2 欄即此項之守門.
+- 不做:回填、岩石層之非液化補判(Gitea #340):使用者 2026-12-16 裁示先不做,屬計算邏輯,待業主要求.
+
+### 盤點與驗證
+
+- 逐版對拍:管控專案之對拍工具(以 Verdaccio 之 1.2.49～最新各版 dist 對同一組輸入,分欄統計差異類別);本套件之 `test/unit-liquefactionFrozen.test.mjs`(1.2.49 凍結值)不得再新增例外.
+- 本套件之測試對應(第 1276 項):
+  - `test/unit-liqOwnerFrozen.test.mjs`(86 案):仿實務資料(有效值為主;含缺 `rd`、缺 `rsat`、缺 `N60`、回填、岩石、空白分類)之 40 孔含 `rd`、40 孔缺 `rd`、5 孔臨界 PGA,各法之 FS、PL、H1PL、H1、stlTS、stlIY、CRR、CSR 與 `sv`、`svpUsual`、`svpDesign` 與 `test/unit-liqOwnerFrozen.json` 比對(凍結值取 12 位有效數字,相對誤差 ≤1e-9);另 1 案守門資料之鑑別力(缺 `rsat` 而 `sv` 為 `''` 且其下仍有應力之孔、20 m 內 `FS` 為 `''` 之層之 PL 沿用其上之值而其下再增加者,各須達下限).期望值由 `test/tools/liqOwnerFrozenMake.mjs` 以**業主認可之版本(現為 1.2.78)之發布包 dist** 產生(孔之產生器為 `test/tools/liqGenReal.mjs`),該檔頭聲明:業主要求改變時,先於本條〈已裁示之例外〉登記.
+  - `test/unit-liquefactionFrozen.test.mjs` 之比對:凍結值(1.2.49)不重產、不新增例外;僅以 `test/tools/liqKeptVs.mjs` 於比對前移除已保留之項(錯誤層之 `err`、`MPa` 之 `''`)造成之差異,逐項列明於該檔;各案還原之筆數於該測試之 `nKept` 逐案釘住,未列之案須為 0.
+  - 撤銷之三項另由 `test/unit-liqIntegration.test.mjs`(D、E)、`test/unit-liqPlUnevaluable.test.mjs`、`test/unit-liqNumJudge.test.mjs` 之 SPT 閘門案、`test/calcLiquefactionSpt.test.mjs` 鎖住;期望值為 1.2.78 之行為,改期望值須先依本條〈已裁示之例外〉登記.
 
 ## R-JUDGE-FINITE-01 送入 `judge` 之運算元須為有限數
 
@@ -159,10 +198,10 @@
 
 ### 規則
 
-1. **垂直應力之錯誤列(裁示 D)**:`calcVerticalStress` 某層之 `rd`／`rsat` 無法取得有效數字時,**該層與其下各層**之 `sv`、`svpUsual`、`svpDesign` 皆為 `''`(其上各層不受影響;該層僅常時或僅設計水位之計算失敗者,另一水位之應力亦不給);`err` 一律保留(常時與設計水位兩次計算之訊息合併、去重,以 `, ` 連接),錯誤層記原因(文字沿用 `e.toString()`),其下各層記 V19 句型 `invalid rows[k]: must be preceded only by layers with calculable vertical stress, but rows[<首個錯誤層>] is not`(只含索引;其下之層自身亦無法計算者,先記自身訊息〔沿用既有字面,仍含輸入值〕再以 `, ` 接此訊息).`opt.unitSvSvp` 為 `'MPa'` 時換算只對數字,`''` 維持 `''`.
+1. **〔已撤銷,使用者 2026-12-16;依 R-LIQ-OWNER-01 規則 2 回復 1.2.78 之「該層留空、其下照累計」,第 1276 項實作;下段為撤銷前之內容,只留紀錄〕** **垂直應力之錯誤列(裁示 D)**:`calcVerticalStress` 某層之 `rd`／`rsat` 無法取得有效數字時,**該層與其下各層**之 `sv`、`svpUsual`、`svpDesign` 皆為 `''`(其上各層不受影響;該層僅常時或僅設計水位之計算失敗者,另一水位之應力亦不給);`err` 一律保留(常時與設計水位兩次計算之訊息合併、去重,以 `, ` 連接),錯誤層記原因(文字沿用 `e.toString()`),其下各層記 V19 句型 `invalid rows[k]: must be preceded only by layers with calculable vertical stress, but rows[<首個錯誤層>] is not`(只含索引;其下之層自身亦無法計算者,先記自身訊息〔沿用既有字面,仍含輸入值〕再以 `, ` 接此訊息).`opt.unitSvSvp` 為 `'MPa'` 時換算只對數字,`''` 維持 `''`.
 2. **`''` 之應力一律視為無法計算**:所有讀 `sv`、`svp`、`svpUsual`、`svpDesign` 之處以有效數字判定(`isFinNum`),不得把 `''` 當 0.呼叫端全集:`liqParams`(閘門、換算、上限檢查)、各 SPT／CPT／VS 方法(`ret()` 前之數值檢查)、`buildSvsAndSvps` 與 `calcCptUnitWeight.stress`(其 `rd`、`rsat` 恆為有限數,不會產生錯誤列,以 fuzz 測試守住).
 3. **沿用給定應力之閘門、換算與上限檢查同一判定(裁示 D2)**:`liqParams` 之三處皆用 `isFinNum`,換算為 `Number(v) * 1000`,字串與數字之結果逐位相同;不得再有「閘門認為有效、換算與檢查卻略過」之字串.由此,不論單位字串之應力一律檢查上下限(舊版不檢查),`number` 型別之 `NaN`、`±Infinity` 視為無效而不拋錯(舊版於檢查處拋 `invalid v: must be a valid number`);二者皆已記 README.
-4. **SPT、VS 只給 `sv`、`svp`(裁示 E)**:於 `liqFS` 之列副本處理,不新增輸出欄、CPT 不受影響.`svpUsual`、`svpDesign` 皆未給(`undefined`、`null`、`''`)且 `sv`、`svp` 皆有效時:兩水位**皆未給**(`rows[0]` 與 `opt` 皆無有效值,皆取預設 0),或**皆給且值相等** → 副本之 `svpUsual`、`svpDesign` 取 `svp`;值不同,或**只給其一**(含其值為 0 而與另一者之預設相同;閉包 `wlGiven` 於 `getWaterLevelUsual`／`getWaterLevelDesign` 記是否給定)→ 該列 `err` 記 V19 句型 `invalid rows[k].svp: must be given together with svpUsual and svpDesign unless waterLevelUsual and waterLevelDesign are both given and equal, or both not given`,各方法因缺應力而 FS 為 `''`.只給 `svpUsual`、`svpDesign` 其一者維持現行.`sv` 無效者(含 `calcVerticalStress` 之錯誤列)不補值.
+4. **〔已撤銷,使用者 2026-12-16;依 R-LIQ-OWNER-01 規則 2 回復 1.2.78 之「FS 為 `''`」,第 1276 項實作;下段為撤銷前之內容,只留紀錄〕** **SPT、VS 只給 `sv`、`svp`(裁示 E)**:於 `liqFS` 之列副本處理,不新增輸出欄、CPT 不受影響.`svpUsual`、`svpDesign` 皆未給(`undefined`、`null`、`''`)且 `sv`、`svp` 皆有效時:兩水位**皆未給**(`rows[0]` 與 `opt` 皆無有效值,皆取預設 0),或**皆給且值相等** → 副本之 `svpUsual`、`svpDesign` 取 `svp`;值不同,或**只給其一**(含其值為 0 而與另一者之預設相同;閉包 `wlGiven` 於 `getWaterLevelUsual`／`getWaterLevelDesign` 記是否給定)→ 該列 `err` 記 V19 句型 `invalid rows[k].svp: must be given together with svpUsual and svpDesign unless waterLevelUsual and waterLevelDesign are both given and equal, or both not given`,各方法因缺應力而 FS 為 `''`.只給 `svpUsual`、`svpDesign` 其一者維持現行.`sv` 無效者(含 `calcVerticalStress` 之錯誤列)不補值.
 5. **`calc('VS')` 輸出各方法欄位(裁示 C)**:`<方法>-CRR75`、`-CRR`、`-CSR`、`-FS`、`-stateFS`、`-err`(形狀同 SPT),不輸出 PL、H1、沉陷;各方法不得 `console.log`(原 3 站已改為註解).
 6. **`relaPorous` 之反算迴圈(裁示 F)**:反算結果須為數值(既有之 lodash `isNumber`,`NaN`、`Infinity` 亦屬數值)才算更新(`bUpdate`);迴圈設次數上限 `maxPass = 10`,達上限記 `err`(`反算未收斂，已停止`)並停止,不拋錯、不懸置.
 
@@ -175,11 +214,11 @@
 
 ### 測試對應
 
-- `test/unit-liqIntegration.test.mjs`(C、D、D 其他呼叫端、D2、E、F、JSDoc 範例;先紅後綠:對 HEAD 鏡像紅、修後綠;F 之次數上限以鏡像複本把 4 道防護改為 `if (true) {` 驗).懸置之呼叫經 `test/tools/probeHangSafe.mjs` 於子行程加逾時.
+- `test/unit-liqIntegration.test.mjs`(C、D、D 其他呼叫端、D2、E、F、JSDoc 範例;87 案.D 與 E 兩段自第 1276 項起期望 1.2.78 之行為〔D:錯誤列保留 `err`、其下照累計;E:只給 `sv`、`svp` 之 FS 為 `''`、不追加列訊息〕;先紅後綠:對 HEAD 鏡像紅、修後綠;F 之次數上限以鏡像複本把 4 道防護改為 `if (true) {` 驗).懸置之呼叫經 `test/tools/probeHangSafe.mjs` 於子行程加逾時.
 - `test/unit-liqNumJudge.test.mjs`(淺層字串應力改取合理之應力值;B13 對照)、`test/unit-messages.test.mjs`(`relaPorous.mjs` 之訊息站數 11).
-- 凍結測試 `test/unit-liquefactionFrozen.test.mjs` 之例外 E6(D;11 案:spt 3 案、calcSpt 2 案、vstress 6 案):凍結 json 不重產;`e6` 表逐案列明「首個無法計算之層」與現行輸出之 sha256,由 `test/tools/liqFrozenE6.mjs` 之 `checkE6` 以結構核對(該層之上逐鍵同凍結值;該層與其下只有應力、`err`、各方法輸出欄可不同,且三種應力為 `''`、FS 為 `''` 或同凍結值;`err` 含原因與向下傳遞訊息),並要求拋錯、console、輸入是否被修改同凍結值,且輸出確實與凍結值不同(例外不得虛設);不在表內之案仍須逐字相同.凍結值之合成輸入未觸及 E(SPT、VS 只給 `sv`、`svp`)、C、D2、F,此四者由 `unit-liqIntegration` 涵蓋.對拍 `test/tools/liqDuel.mjs` 逐種子歸因(`diffSeeds`);結構核對之剖析器為 `test/tools/liqSerParse.mjs`.
+- 凍結測試 `test/unit-liquefactionFrozen.test.mjs`:原例外 E6(D;11 案)隨裁示 D 撤銷,第 1276 項刪除(該檔 `liqFrozenE6.mjs` 與其剖析器 `liqSerParse.mjs` 一併刪除),此 11 案回到逐字比對凍結值;僅以 `test/tools/liqKeptVs.mjs` 先移除保留項(錯誤層之 `err`、`MPa` 之 `''`)之差異,還原筆數由 `nKept` 逐案釘住(即原 E6 之 11 案).凍結值之合成輸入未觸及 E(SPT、VS 只給 `sv`、`svp`)、C、D2、F,此四者由 `unit-liqIntegration` 涵蓋.對拍 `test/tools/liqDuel.mjs` 逐種子歸因(`diffSeeds`).
 
-## R-LIQ-LIT-01 液化公式之定義與出處(Vs 三法、Shibata 法、PL／H1PL 之完整性、lodash 多引數)
+## R-LIQ-LIT-01 液化公式之定義與出處(Vs 三法、Shibata 法、PL／H1PL 之完整性〔規則 8,2026-12-16 撤銷〕、lodash 多引數)
 
 **背景**(2026-12-15,排程第 1094 項,ge1094c;承 R-LIQ-INTEG-01 之第 1 階段):稽核指出 `vsAndrus`、`vsNCEER`、`cptShibata1988` 之公式與文獻不符,且三處 `max(x, 0.1)` 為以兩個引數呼叫 lodash `max`(該函數只取單一陣列,對數字回傳 `undefined`),使三法之 CRR75／qc1cr、CRR、FS 恆為 `''`.本條以文獻為準逐式定義;**SPT 各方法與其他 CPT 方法之輸出逐位不變**,`vsHBF` 之 CRR／CSR／FS 亦不變.符號與單位:`Vs` m/s、應力 kPa、`PGA` g、`depth` m、`qc` MPa(輸入)、`D50` mm.
 
@@ -200,7 +239,7 @@
 5. **三個 Vs 法共用 `vsCore`**(輸入檢查、rd、CRR、CSR、FS 之共同本文;各法只提供 `fnCrr75`);抽出前後以對拍工具證明逐位相同(`vsDirect`、`calcVs` 兩組,見 `liqDuel` 之函數清單),其後才改公式.
 6. **`cptShibata1988`**(Shibata & Teparaksa 1988 + 1987 之 FS 定義):`qc1 = 1.7/(σ0'+0.7)·qc`(kgf/cm²,`σ0'=svpUsual`,`qc` 為輸入而非 `qt`);`t = 0.1(Mw-1)·PGA·(sv/svpDesign)(1-0.015·depth)`,**無 MSF**;`C2 = 1`(D50≥0.25)或 D50/0.25;`CRR = 0.1 + 0.2((qc1/C2-50)/(250-qc1/C2))`、`CSR = t`、`FS = CRR/CSR`(上限 3);`qc1/C2 >= 250` → 不液化(同規則 3 之 FS、CRR/CSR `'-'`、`stateFS` 記 `qc1/C2[<值>]>=250`、`svpDesign=0` 優先);`t≤0` 依「PGA 為 0」慣例(FS 3,`stateFS` 記明因子);輸出 `qc1`(kgf/cm²)與 `qc1cr`(式(6),**kPa**,`t≤0.06` 為 `'-'`;只隨 `t` 與 `C2`、與 `qc1` 無關,故 `qc1/C2>=250` 之非液化列亦輸出,`svpDesign=0` 時取 `250·C2` 之 kPa 值〔`t=1e20` 之極限〕;外審指出,2026-12-15 修正)之單位不同為沿用既有欄位之結果(裁示,README 註明);`depth>20` 先判非液化(原式適用深度<25 m 之提示因此不可達,以案釘住);`D50=0`:`qc>0` 為 `qc1/C2=Infinity`(不液化、FS 3),`qc=0` 為 FS `''` 且 `err` 記 `FS[NaN]非數字`(以案釘住).kgf/cm² 與 kPa 之換算沿用 `cvru`(`g=9.81`,與定義值 98.0665 相差 0.034%).
 7. **lodash 多引數守門**:`src/` 內不得以 ≥2 個引數呼叫 lodash 之 `max`、`min`、`sum`、`mean`(該族函數只取單一陣列);**`import max from 'lodash-es/max.js'` 因 3 處合法之單一陣列用法而保留**(排程裁示「移除 `max` 匯入」之字面不可行,以守門測試替代並回報).守門之掃描器 `test/tools/srcScanLodashMultiArg.mjs`(用 `acorn`,由自有套件 `w-package-tools` 帶入而免宣告;盲區見其檔頭:動態 `import`／`require`、多層別名、無作用域分析〔只會多報〕、Vue 模板)與其測試以植入變異驗證.
-8. **PL／H1PL 之完整性(裁示 8,僅 SPT)**:某方法於中點深度≤20 m 之任一層 `FS` 非數字(`''` 等)時,自該層起(含)`<方法>-PL`、`<方法>-H1PL` 為 `''`,該層起各列 `err` 記 `invalid <方法>-FS: must be a number in every row within 20 m depth, otherwise <方法>-PL and <方法>-H1PL are empty from that row downward`;其上各層不變;中點深度>20 m 者本即視為非液化,不算無法評估(判準以中點深度,恰為 20 m 者算無法評估;中點深度非有限數〔起訖深度相加溢位為 `Infinity`〕者亦算無法評估,不當成「大於 20 m」;外審指出,2026-12-15 修正).`calcLiquefactionSptForCriticalPga` 之 `ckPL`、`ckH1PL` 讀最下列,故該方法之 PL／H1PL 狀態為 `錯誤`.
+8. **〔已撤銷,使用者 2026-12-16;依 R-LIQ-OWNER-01 規則 2 回復 1.2.78 之「FS 非數字之層跳過、不累積」,第 1276 項實作;下段為撤銷前之內容,只留紀錄〕** **PL／H1PL 之完整性(裁示 8,僅 SPT)**:某方法於中點深度≤20 m 之任一層 `FS` 非數字(`''` 等)時,自該層起(含)`<方法>-PL`、`<方法>-H1PL` 為 `''`,該層起各列 `err` 記 `invalid <方法>-FS: must be a number in every row within 20 m depth, otherwise <方法>-PL and <方法>-H1PL are empty from that row downward`;其上各層不變;中點深度>20 m 者本即視為非液化,不算無法評估(判準以中點深度,恰為 20 m 者算無法評估;中點深度非有限數〔起訖深度相加溢位為 `Infinity`〕者亦算無法評估,不當成「大於 20 m」;外審指出,2026-12-15 修正).`calcLiquefactionSptForCriticalPga` 之 `ckPL`、`ckH1PL` 讀最下列,故該方法之 PL／H1PL 狀態為 `錯誤`.
 
 ### 盤點指令與判準
 
@@ -213,8 +252,8 @@
 - `test/unit-liqLit.test.mjs`(73 案〔第 1232 項起;原 52 案〕。第 1232 項新增 `vsHBF` 之案(含外審後補之浮點恰 135 之邊界〔FS 皆為 3〕、`Vs=-0` 與極小之 `svpUsual` 配極小之 `Vs` 共 3 案):手算值〔Vs1≤100、恰 Vs1=100、FC≤10 第二支與 FC>10、0.25 次方〔σ'v=0.0625 與 16〕、單位〔98.1 kPa＝1 kgf/cm²〕、MSF〔Mw 6〕、不封頂〔Vs 234.9 → CRR75 40.1553〕〕、`(Vs100)cs=135` 等號與下緣、FC=30 之 Kv 邊界、`svpDesign=0` 優先、`depth>20` 與水位先後、`svpUsual=0`〔Vs1=Infinity;`Vs=0` 不得 NaN〕與極端值、Kv 於 FC=10 連續且 FC>10 恆≥1、格點逐式比對〔`refHbf`,含各類格數之前提斷言〕、應力角色〔只改 `svpUsual` 變 CRR 不變 CSR;只改 `svpDesign` 反之〕與 FS 隨 Vs 單調。其餘為原有之案:文獻值〔GCR 03-854 §3.1、Youd 2001 CRR(Vs1=100)=0.033、NCEER 手算〕、`vsAndrus`／`vsNCEER` 20160 格逐式比對〔含非液化、封頂、低、中四類格數之前提斷言〕、斷點(V* 於 FC 5／20／35 兩側、`Vs1=V*` 含等號、MSF 指數於 Mw 7.5 兩側)、應力角色與 Cvs 上限、非液化／`svpDesign=0`／`depth>20` 先後、FS 隨 Vs 單調、`cptShibata1988` 手算 FS(Mw 6／7／8)、單位與欄位、格點逐式比對、Table 1 29 列〔≥28 列判定相符〕、250 斷點、`svpDesign=0`、`t≤0`、`qc1cr` 於 t=0.06 兩側、C2、單調、應力角色、`svp` 複寫、`depth>20`、`D50=0`;含恰 `qc1/C2=250`、`t=0.06` 兩個斷點等號案).先紅後綠:第 1094 項以當時開工前之工作樹為基準之鏡像,46 案紅、6 案為守門綠(`svp` 複寫、`depth>20` 先判非液化等本輪不應改變者);第 1232 項(`vsHBF`)以改前之 `src` 對 4 檔(`unit-liqLit`、`unit-liqVsInput`、`unit-liqNumJudge`、`unit-liqIntegration`)45 案紅(18／22／5／0)、改後 1360 案綠;外審後補 3 案,4 檔共 1363 案綠(極小之 `svpUsual` 案於 `Vs1` 改寫前之鏡像為紅〔倒數溢位而誤判不液化〕,另兩案為守門,其變異鑑別力見 mutcheck 輪).
 - `test/unit-liqShibataInput.test.mjs`(85 案)、`test/unit-liqVsInput.test.mjs`(105 案〔第 1232 項起;原 96 案〕):`cptShibata1988` 與 Vs 三法(經 `vsCore`)之**輸入檢查與訊息**——`cptShibata1988`:重大錯誤(非數字與負值之固定訊息)、延遲錯誤(`qc`、`fs`、`u2`、`D50`)累積且其後重大錯誤仍先結束、數字字串與數字逐位相同、`coe_a`／`waterLevelDesign` 無效時強制預設並記 `err`、CPT 共通輸出欄位、`t` 之 1e20 上限與 `svpDesign` 邊界、`t≤0` 時 `stateFS` 只記實際成因(`sv`／`PGA`／`Mw`)、`svp` 有給時複寫;Vs 三法:重大錯誤、延遲錯誤(`Vs`、`FC`)、`waterLevelDesign` 無效、數字字串、`Vs1>=V*` 非液化與 `svpDesign` 邊界、`Vs1` 恰等 V\*(或 `Vs1c`)、`vsHBF` 之 `svpUsual` 檢查(同另兩法)與 `(Vs100)cs`、Kv 於分段邊界(234.9／235、FC 30／40 之 216／217／215)對獨立參考解以相對差 <1e-12 比對(非逐位)、`vsHBF` 不再記固定提示(三法有效輸入之 `err` 皆為空).`test/unit-liqNumJudge.test.mjs`(1094 案)與 `test/unit-liqIntegration.test.mjs`(91 案)亦涵蓋 `vsHBF` 之 `svpUsual`(字串與數字逐位相同;VS 只給 `sv`、`svp` 之整合案改用 Vs 較低之列以維持「CRR 有數值」之前提).由變異測試(`mutcheck`)之存活清單回補而得:對基準鏡像 22(Shibata)＋19(Vs)案紅,其餘為守門.變異存活之等價證據為可重跑之腳本(見該輪報告之證據夾).
 - `test/unit-srcLodashMultiArg.test.mjs`(29 案:夾具之正反例、真實 `src` 掃描 ≥60 檔且皆 `.mjs`、違規 0、各檔合法站數釘住;對 HEAD 鏡像紅〔3 處 `max(a,b)`〕;對本輪開工前之工作樹鏡像 2 紅／27 綠〔26 為掃描器自測〕).
-- `test/unit-liqPlUnevaluable.test.mjs`(16 案:規則 8 之(i)～(iv)——無法評估層之 PL／H1PL 為 `''`、其上不變、`err` 固定句型、`ckPL`／`ckH1PL` 之 `錯誤`、中點深度 20 m 之邊界與 20 m 以下各列之 `err` 延續、中點深度非有限;對基準鏡像 10 紅／6 綠);凍結測試 `unit-liquefactionFrozen.test.mjs` 之例外 E7(規則 8 使凍結值中之 PL／H1PL 與 `err` 不同者;逐案列明,由 `test/tools/liqFrozenE7.mjs` 之 `checkE7Critical` 結構核對,凍結 json 不重產).
-- 對拍 `liqDuel`:`calcCpt` 之差異種子**只**屬 `cptShibata1988`(單項鏡像比對)、`critical`、`criticalNormal`、`spt`、`calcSpt` 之差異**只**屬規則 8(PL／H1PL 欄與 `err`)、`vsDirect`、`calcVs` 之差異**只**屬 Vs 區塊(`vsHBF` 之 `err` 固定提示與兩法公式)、`extractErr`、`vstress` 0 不同;逐種子歸因表見該輪回報.第 1232 項(`vsHBF`)以同一工具對改前之 `src`(500 種子,種子 1 起):`spt`、`calcSpt`、`calcCpt`、`critical`、`criticalNormal`、`extractErr`、`vstress` 0 不同;`vsDirect` 500／500 種子不同、`calcVs` 383／500 種子不同,逐格歸因皆屬 `vsHBF`(`vsDirect` 之 20000 個 `vsHBF` 格中 6575 格之 `CRR75`／`CRR`／`CSR`／`FS`／`stateFS`／`err` 不同,`vsAndrus`、`vsNCEER` 0 格不同);歸因腳本另以自比 0 不同、植入 `vsAndrus` 或 `vsNCEER`(含共用之 `vsCore`)單點變異各被判出、植入 `vsHBF` 單點變異不波及另兩法驗過.
+- `test/unit-liqPlUnevaluable.test.mjs`(15 案;自第 1276 項起鎖住 1.2.78 之行為:FS 非數字之層跳過不累積、PL 為截至該層之累積值、不追加 `err`、中點深度 20 m 之邊界、中點深度非有限〔PL 0、H1PL 'B3'〕、臨界 PGA 之 `ckPL`／`ckH1PL` 照跳過後之值判定;參考解 `test/tools/liqRefPl.mjs`);原例外 E7(規則 8)與 `test/tools/liqFrozenE7.mjs` 於第 1276 項刪除,`critical`／`spt` 之凍結值回到逐字比對.
+- 對拍 `liqDuel`(第 1094 項當時之紀錄;其中規則 8 之差異已隨第 1276 項撤銷而消失):`calcCpt` 之差異種子**只**屬 `cptShibata1988`(單項鏡像比對)、`critical`、`criticalNormal`、`spt`、`calcSpt` 之差異**只**屬規則 8(PL／H1PL 欄與 `err`)、`vsDirect`、`calcVs` 之差異**只**屬 Vs 區塊(`vsHBF` 之 `err` 固定提示與兩法公式)、`extractErr`、`vstress` 0 不同;逐種子歸因表見該輪回報.第 1232 項(`vsHBF`)以同一工具對改前之 `src`(500 種子,種子 1 起):`spt`、`calcSpt`、`calcCpt`、`critical`、`criticalNormal`、`extractErr`、`vstress` 0 不同;`vsDirect` 500／500 種子不同、`calcVs` 383／500 種子不同,逐格歸因皆屬 `vsHBF`(`vsDirect` 之 20000 個 `vsHBF` 格中 6575 格之 `CRR75`／`CRR`／`CSR`／`FS`／`stateFS`／`err` 不同,`vsAndrus`、`vsNCEER` 0 格不同);歸因腳本另以自比 0 不同、植入 `vsAndrus` 或 `vsNCEER`(含共用之 `vsCore`)單點變異各被判出、植入 `vsHBF` 單點變異不波及另兩法驗過.
 
 ## R-INTERP1-DUPX-01 交給 wsemi `interp1` 之資料不得含相鄰重複 x,重複 x 沿用舊版之取值
 
