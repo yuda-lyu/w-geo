@@ -176,9 +176,11 @@
 opt以wsemi之getOptReader讀取(只讀一般物件之自有屬性); opt.unitSvSvp必給('kPa'或'MPa'), opt.methods為方法名陣列
 waterLevelUsual、waterLevelDesign、Mw、PGA、vibrationType、coe_a依rows[0] -&gt; opt -&gt; 預設取值: opt之waterLevelUsual、waterLevelDesign、vibrationType、coe_a給了而無效取預設0、0、1、0.8(opt.debug為true時警告); opt.Mw、opt.PGA無預設, 皆無有效值即拋錯
 給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算; 沿用時十進位字串與數字同以Number轉值並檢查應力上限(單位kPa、MPa皆檢查), unitSvSvp為'MPa'者再乘1000換算; NaN、±Infinity視為無效值而全部改由calcVerticalStress計算(不拋錯)
-SPT、VS只給sv、svp(svpUsual、svpDesign皆未給)時: waterLevelUsual與waterLevelDesign皆未給(皆取預設0), 或皆給且相等, 則以svp作為svpUsual與svpDesign(不新增輸出欄); 兩水位值不同, 或只給其一(即使取預設後值相同), 則svp無法區分常時與設計水位, 該列err記錄訊息且各方法因缺svpUsual、svpDesign而FS為空字串(中點深度位於地下水位以上等不使用應力之非液化判定除外); CPT不受影響
-某層無法計算垂直應力(經calcVerticalStress)時, 該層與其下各層之sv、svpUsual、svpDesign為空字串(其上各層不受影響), err保留輸入列既有之err並接上原因, 各方法因缺應力而FS為空字串(不使用應力之非液化判定除外)
+SPT、VS之方法讀svpUsual、svpDesign, 只給sv、svp(svpUsual、svpDesign皆未給)時不以svp補值, 各方法因缺svpUsual、svpDesign而FS為空字串(中點深度位於地下水位以上等不使用應力之非液化判定除外)
+某層無法計算垂直應力(經calcVerticalStress)時, 該層無法計算之應力欄(常時水位計算失敗者為sv、svpUsual, 設計水位計算失敗者為svpDesign)為空字串, 該層之重量不計入其下各層之累計垂直總應力, 其下各層照累計值計算; err保留輸入列既有之err並接上原因, 因缺應力之方法FS為空字串(不使用應力之非液化判定除外)
 calc('VS')輸出各方法欄位'&lt;方法&gt;-CRR75、CRR、CSR、FS、stateFS、err'(形狀同SPT), 不輸出PL、H1、沉陷
+各方法內插(含沉陷之體積應變曲線)失敗時, err之內插訊息為wsemi之interp1之原訊息(如'invalid ps: …'), 不另改寫
+SPT之PL依各層FS累積, FS非數字之層跳過、不累積; H1PL依各層之H1與PL判定
 mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非有效數字時於err記錄「&lt;鍵&gt;[&lt;值&gt;]非數字」</p>
 <p>Unit Test: <a href="https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefaction.test.js">Github</a></p></li></ul></dd>
     
@@ -186,7 +188,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line8195">line 8195</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line8143">line 8143</a>
     </li></ul></dd>
     
 
@@ -231,9 +233,11 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
 opt以wsemi之getOptReader讀取(只讀一般物件之自有屬性); opt.unitSvSvp必給('kPa'或'MPa'), opt.methods為方法名陣列
 waterLevelUsual、waterLevelDesign、Mw、PGA、vibrationType、coe_a依rows[0] -&gt; opt -&gt; 預設取值: opt之waterLevelUsual、waterLevelDesign、vibrationType、coe_a給了而無效取預設0、0、1、0.8(opt.debug為true時警告); opt.Mw、opt.PGA無預設, 皆無有效值即拋錯
 給定之應力於各層之sv皆有效, 且各層之svp有效或svpUsual與svpDesign皆有效時沿用(各方法另判其所用之svpUsual、svpDesign), 否則全部改由calcVerticalStress計算; 沿用時十進位字串與數字同以Number轉值並檢查應力上限(單位kPa、MPa皆檢查), unitSvSvp為'MPa'者再乘1000換算; NaN、±Infinity視為無效值而全部改由calcVerticalStress計算(不拋錯)
-SPT、VS只給sv、svp(svpUsual、svpDesign皆未給)時: waterLevelUsual與waterLevelDesign皆未給(皆取預設0), 或皆給且相等, 則以svp作為svpUsual與svpDesign(不新增輸出欄); 兩水位值不同, 或只給其一(即使取預設後值相同), 則svp無法區分常時與設計水位, 該列err記錄訊息且各方法因缺svpUsual、svpDesign而FS為空字串(中點深度位於地下水位以上等不使用應力之非液化判定除外); CPT不受影響
-某層無法計算垂直應力(經calcVerticalStress)時, 該層與其下各層之sv、svpUsual、svpDesign為空字串(其上各層不受影響), err保留輸入列既有之err並接上原因, 各方法因缺應力而FS為空字串(不使用應力之非液化判定除外)
+SPT、VS之方法讀svpUsual、svpDesign, 只給sv、svp(svpUsual、svpDesign皆未給)時不以svp補值, 各方法因缺svpUsual、svpDesign而FS為空字串(中點深度位於地下水位以上等不使用應力之非液化判定除外)
+某層無法計算垂直應力(經calcVerticalStress)時, 該層無法計算之應力欄(常時水位計算失敗者為sv、svpUsual, 設計水位計算失敗者為svpDesign)為空字串, 該層之重量不計入其下各層之累計垂直總應力, 其下各層照累計值計算; err保留輸入列既有之err並接上原因, 因缺應力之方法FS為空字串(不使用應力之非液化判定除外)
 calc('VS')輸出各方法欄位'&lt;方法&gt;-CRR75、CRR、CSR、FS、stateFS、err'(形狀同SPT), 不輸出PL、H1、沉陷
+各方法內插(含沉陷之體積應變曲線)失敗時, err之內插訊息為wsemi之interp1之原訊息(如'invalid ps: …'), 不另改寫
+SPT之PL依各層FS累積, FS非數字之層跳過、不累積; H1PL依各層之H1與PL判定
 mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非有效數字時於err記錄「&lt;鍵&gt;[&lt;值&gt;]非數字」</p>
 <p>Unit Test: <a href="https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefaction.test.js">Github</a></p>
 </div>
@@ -3474,7 +3478,7 @@ mLiques[kind]<a href="row">method</a>: 各方法可直接呼叫, 數值參數非
 
         
 <div class="param-desc">
-    <p>回傳計算後數據陣列；某樣本無法計算(如該樣本需要之rd或rsat非數值)時，該樣本之err欄記錄訊息(輸入已有之err保留於前，常時與設計水位之計算訊息同則僅記一次)，該樣本(首個無法計算之層，常時或設計水位任一計算失敗者)之sv、svpUsual、svpDesign一律為空字串；該樣本以下各層因缺其重量，sv、svpUsual、svpDesign亦一律為空字串，err另加<code>invalid rows[k]: must be preceded only by layers with calculable vertical stress, but rows[n] is not</code>(k為該層序號，n為首個無法計算之層序號)；該樣本以上各層不受影響；單位為MPa時空字串維持空字串</p>
+    <p>回傳計算後數據陣列；某樣本無法計算(如該樣本需要之rd或rsat非數值)時，該樣本之err欄記錄訊息(輸入已有之err保留於前，常時與設計水位之計算訊息同則僅記一次)，該樣本之應力中由失敗之水位計算者為空字串(常時水位失敗者為sv與svpUsual，設計水位失敗者為svpDesign)，該樣本重量不計入累計垂直總應力，其下各層照累計值計算；單位為MPa時空字串維持空字串</p>
 </div>
 
 
@@ -4665,7 +4669,7 @@ t&lt;=0(PGA、sv為0, Mw&lt;=1, rrd&lt;=0)時依既有慣例FS取3並於stateFS�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6094">line 6094</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6096">line 6096</a>
     </li></ul></dd>
     
 
@@ -8017,7 +8021,7 @@ t&lt;=0(PGA、sv為0, Mw&lt;=1, rrd&lt;=0)時依既有慣例FS取3並於stateFS�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line1497">line 1497</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line1499">line 1499</a>
     </li></ul></dd>
     
 
@@ -8710,7 +8714,7 @@ t&lt;=0(PGA、sv為0, Mw&lt;=1, rrd&lt;=0)時依既有慣例FS取3並於stateFS�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line1910">line 1910</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line1912">line 1912</a>
     </li></ul></dd>
     
 
@@ -9363,7 +9367,7 @@ t&lt;=0(PGA、sv為0, Mw&lt;=1, rrd&lt;=0)時依既有慣例FS取3並於stateFS�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line2310">line 2310</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line2312">line 2312</a>
     </li></ul></dd>
     
 
@@ -10130,7 +10134,7 @@ t&lt;=0(PGA、sv為0, Mw&lt;=1, rrd&lt;=0)時依既有慣例FS取3並於stateFS�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line936">line 936</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line938">line 938</a>
     </li></ul></dd>
     
 
@@ -10747,7 +10751,7 @@ t&lt;=0(PGA、sv為0, Mw&lt;=1, rrd&lt;=0)時依既有慣例FS取3並於stateFS�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line2894">line 2894</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line2896">line 2896</a>
     </li></ul></dd>
     
 
@@ -11610,7 +11614,7 @@ CRR75 = CRR7.5(Vs1*)之值, CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-2.56; CSR = 0.65
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6921">line 6921</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6923">line 6923</a>
     </li></ul></dd>
     
 
@@ -12159,7 +12163,7 @@ CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-2.56; CSR = 0.65</em>PGA*(sv/svpDesign)<em>r
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6857">line 6857</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6859">line 6859</a>
     </li></ul></dd>
     
 
@@ -12702,7 +12706,7 @@ CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-3.3(Mw&lt;=7.5)、(Mw/7.5)^-2.56(Mw&gt;7.5);
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6981">line 6981</a>
+        <a href="calcLiquefaction.mjs.html">calcLiquefaction.mjs</a>, <a href="calcLiquefaction.mjs.html#line6983">line 6983</a>
     </li></ul></dd>
     
 
@@ -13238,7 +13242,7 @@ CRR = CRR75<em>MSF, MSF = (Mw/7.5)^-3.3(Mw&lt;=7.5)、(Mw/7.5)^-2.56(Mw&gt;7.5);
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 15 2026 14:39:06 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Wed Dec 16 2026 21:13:17 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
