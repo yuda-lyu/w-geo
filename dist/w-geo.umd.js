@@ -1,5 +1,5 @@
 /*!
- * w-geo v1.2.87
+ * w-geo v1.2.88
  * (c) 2018-2021 yuda-lyu(semisphere)
  * Released under the MIT License.
  */
