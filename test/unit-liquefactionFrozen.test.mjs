@@ -9,6 +9,8 @@ import calcVerticalStress from '../src/calcVerticalStress.mjs'
 import { runOne, firstDiff } from './tools/liqSer.mjs'
 import { mapE4, rmE5 } from './tools/liqMsgMap.mjs'
 import { restoreVsKept } from './tools/liqKeptVs.mjs'
+import { stripDupState, takeErrLayers, isShortPga, withoutLastPga } from './tools/liqKeptOwner.mjs'
+import { takeErrCalc, checkErrCalc } from './tools/liqErrCalc.mjs'
 import * as G from './tools/liqGen.mjs'
 
 
@@ -26,6 +28,9 @@ import * as G from './tools/liqGen.mjs'
 //  E4(V19/V20, 排程第1070項b輪批2b) 非液化函數之錯誤訊息改為固定句型且不帶輸入值, 其文字傳遞進液化之輸出(state、err、console)隨之改變, 數值與其餘文字不變; 期望由凍結值依test/tools/liqMsgMap.mjs之mapE4導出(對應之訊息見該檔檔頭), json不重產
 //  E5(V20, 排程第1070項b輪批3) calcLiquefaction指定不存在之方法時, 拋錯前不再console.log回顯分析種類與方法名: 期望console=凍結值經liqMsgMap.mjs之rmE5去掉該列(拋錯本身不變); pgaBad種子12之console雜湊同此改為去列後之值(見下)
 //比對前之還原(非例外, 全部案一律適用): calcVerticalStress無法計算之層, 本版保留其err且MPa輸出之''維持'', 此兩項以test/tools/liqKeptVs.mjs自現行輸出還原後, 與凍結值逐字比對(數值與''之位置同1.2.49); 各案還原之筆數以下列nKept釘住
+//使用者2026-12-26核准之改動(帳本R-LIQ-OWNER-01〈已裁示之例外〉, json不重產): dtRes新增errLayers、臨界PGA之提示不重複加註深度、臨界PGA之上限, 以test/tools/liqKeptOwner.mjs還原或由凍結值導出後逐字比對; 各案筆數以下列nOwner釘住
+
+//臨界PGA之新增鍵err(使用者2026-12-26, 帳本R-LIQ-OWNER-01〈已裁示之例外〉; 1.2.49無此鍵, json不重產): ltdtRes各列與ltdtResp之err以test/tools/liqErrCalc.mjs核對其值後移除, 其餘仍與凍結值逐字比對
 
 
 let rmV20 = (s) => s.split('\n').filter((l) => !/^log:('rows\[0\]\.PGA' |'opt\.PGA' |'rows\[0\]\.Mw' |'opt\.Mw' )/.test(l)).join('\n')
@@ -71,6 +76,17 @@ let nKept = {
 }
 
 
+//臨界PGA各案[凍結值去除重複深度之筆數, 是否以略小之上限執行]; 未列之案須為[0, false]
+let nOwner = {
+    2: [0, true],
+    5: [2, false],
+    9: [6, false],
+    15: [2, true],
+    16: [0, true],
+    29: [0, true],
+}
+
+
 describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
 
     let fz = JSON.parse(fs.readFileSync('./test/unit-liquefactionFrozen.json', 'utf8'))
@@ -103,21 +119,42 @@ describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
             if (c.fn === 'critical' && pgaBad[c.seed]) {
                 let e = pgaBad[c.seed]
                 assert.ok(!(Number(g.args[2][e.key]) > 0) && g.args[2][e.key] !== undefined, `seed ${c.seed} 之${e.key}不是非正值, pgaBad清單失效`)
+                let errs = null
                 let r = runOne(d.f, (f, a) => {
                     let out = f(...a)
                     delete a[2][e.key]
+                    errs = takeErrCalc(out)
                     return out
                 }, g.args)
                 assert.ok(r.err === null, `不應拋錯: ${r.err}`)
+                checkErrCalc(errs, d.gen(c.seed).args)
                 assert.ok(sha(r.state) === e.state, `輸出或呼叫後之輸入與1.2.49(刪鍵後)不同`)
                 assert.ok(sha(r.logs) === e.logs, `console輸出與1.2.49(刪鍵後)不同`)
                 return
             }
 
-            let tally = { err: 0, zero: 0 }
-            let r = runOne(d.f, (f, a) => restoreVsKept(c.fn, a, d.call(f, a), tally), g.args)
+            let tally = { err: 0, zero: 0, dup: 0 }
+            let short = c.fn === 'critical' && isShortPga(g.args[2].pgaMax, g.args[2].pgaSlice)
+            let errs = null
+            let r = runOne(d.f, (f, a) => {
+                let out = short ? withoutLastPga((t) => d.call(f, t), a) : d.call(f, a)
+                if (c.fn === 'spt') {
+                    assert.ok(typeof takeErrLayers(out.dtRes) === 'string', `dtRes須有errLayers`)
+                }
+                if (c.fn === 'critical') {
+                    errs = takeErrCalc(out)
+                }
+                return restoreVsKept(c.fn, a, out, tally)
+            }, g.args)
+            if (errs !== null) {
+                checkErrCalc(errs, d.gen(c.seed).args)
+            }
             let logs = mapE4(rmE5(rmV20(c.logs)))
             let cstate = mapE4(c.state)
+            if (c.fn === 'critical') {
+                cstate = stripDupState(cstate, r.state, tally)
+                assert.deepStrictEqual([tally.dup, short], nOwner[c.seed] || [0, false], `導出之筆數不符: dup=${tally.dup} short=${short}`)
+            }
             let cerr = mapE4(c.err)
 
             //S1: 輸出(與呼叫後之輸入)逐字相同(E4之訊息文字除外)

@@ -8,7 +8,7 @@ import isestr from 'wsemi/src/isestr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import dig from 'wsemi/src/dig.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import { readUnitSvSvp } from './lib/_num.mjs'
+import { cvMpaToKpa, readUnitSvSvp } from './lib/_num.mjs'
 import cnst from './cnst.mjs'
 import { intrpDefPp } from './intrpDefParam.mjs'
 import calcVerticalStress from './calcVerticalStress.mjs'
@@ -395,6 +395,7 @@ function estUnitWeight(ltdt, opt = {}, rsatIni) {
 }
 
 
+//calcCptUnitWeight, 由CPT推估單位重與應力; 輸出之sv、svp、u0單位皆為opt.unitSvSvp(必給), 算不出者為null; qc、fs、u2恆為MPa
 function calcCptUnitWeight(ltdt, opt = {}) {
 
     //ro
@@ -484,13 +485,14 @@ function calcCptUnitWeight(ltdt, opt = {}) {
     //unitSvSvp, 此處為MPa, 故指定為kPa才要轉
     if (unitSvSvp === 'kPa') {
         ltdt = map(ltdt, (v) => {
-            v.sv *= 1000
-            v.svp *= 1000
+            v.sv = cvMpaToKpa(v.sv)
+            v.svp = cvMpaToKpa(v.svp)
+            v.u0 = cvMpaToKpa(v.u0)
             return v
         })
     }
 
-    return ltdt //qc,fs,u0,u2單位為(MPa)
+    return ltdt //sv,svp,u0單位為unitSvSvp, qc,fs,u2單位為(MPa)
 }
 
 

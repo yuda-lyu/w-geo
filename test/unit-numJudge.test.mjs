@@ -609,12 +609,13 @@ describe(`unit-numJudge: 資料欄位(N1)`, function() {
         sameAsText((v) => calcEstmVerticalStress([{ depth: 1, rd: 16, rsat: 19, sv: v, svp: 5 }, ok]))
         sameAsText((v) => calcEstmVerticalStress([{ depth: 1, rd: 16, rsat: 19, sv: 20, svp: v }, ok]))
         sameAsText((v) => calcEstmVerticalStress([{ depth: v }, ok]))
-        //sv、svp任一側非有效數字: 該列sv、svp由深度內插(與兩者皆未給同); 兩者皆有效則保留給定值
+        //sv、svp僅一側為有效數字: 保留該側之值, 另一側以靜水壓(水位0、深度1m為9.81kPa)補足, 其餘同內插(帳本R-LIQ-OWNER-01〈已裁示之例外〉); 兩側皆非有效數字: 由深度內插; 兩側皆有效: 保留給定值
         let expectIntrp = calcEstmVerticalStress([{ depth: 1, rd: 16, rsat: 19 }, ok])[0]
         for (let bad of ['abc', ...NOT_NUM]) {
-            for (let dt of [{ sv: 20, svp: bad }, { sv: bad, svp: 5 }]) {
-                assert.deepStrictEqual(calcEstmVerticalStress([{ depth: 1, rd: 16, rsat: 19, ...dt }, ok])[0], expectIntrp, JSON.stringify(dt))
-            }
+            let of = (dt) => calcEstmVerticalStress([{ depth: 1, rd: 16, rsat: 19, ...dt }, ok])[0]
+            assert.deepStrictEqual(of({ sv: 20, svp: bad }), { ...expectIntrp, sv: 20, svp: 20 - 9.81 }, `svp[${bad}]`)
+            assert.deepStrictEqual(of({ sv: bad, svp: 5 }), { ...expectIntrp, sv: 5 + 9.81, svp: 5 }, `sv[${bad}]`)
+            assert.deepStrictEqual(of({ sv: bad, svp: bad }), expectIntrp, `sv、svp[${bad}]`)
         }
         let kept = calcEstmVerticalStress([{ depth: 1, rd: 16, rsat: 19, sv: 999, svp: 888 }, ok])[0]
         assert.deepStrictEqual([kept.sv, kept.svp], [999, 888])

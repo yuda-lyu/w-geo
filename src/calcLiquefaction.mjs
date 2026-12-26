@@ -20,6 +20,7 @@ import replace from 'wsemi/src/replace.mjs'
 import sep from 'wsemi/src/sep.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
+import isstr from 'wsemi/src/isstr.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import interp1 from 'wsemi/src/interp1.mjs'
@@ -7233,8 +7234,12 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         //map
         rows = map(rows, (v, k) => {
 
-            //err
+            //err, 非文字且非陣列者(如資料庫之null、數字、布林、物件)視為空字串, 陣列維持以文字附加之行為(帳本R-LIQ-OWNER-01〈已裁示之例外〉)
             let err = get(v, 'err', '')
+            if (!isstr(err) && !Array.isArray(err)) {
+                err = ''
+                v.err = err //該層無其他提示者亦須寫回, 否則數字會原樣輸出
+            }
 
             //save waterLevelUsual,waterLevelDesign
             v.waterLevelUsual = waterLevelUsual

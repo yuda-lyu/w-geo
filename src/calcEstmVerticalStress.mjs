@@ -8,6 +8,7 @@ import isfun from 'wsemi/src/isfun.mjs'
 import interp1 from 'wsemi/src/interp1.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { readWaterLevels } from './lib/_num.mjs'
+import cnst from './cnst.mjs'
 import buildSvsAndSvps from './buildSvsAndSvps.mjs'
 import { intrpDefSvSvp } from './intrpDefParam.mjs'
 
@@ -73,6 +74,36 @@ function buildIntrpSvSvp(ed, depth) {
 }
 
 
+/**
+ * 推估各樣本中點深度之垂直總應力(sv)與垂直有效應力(svp)，單位為kPa
+ *
+ * sv與svp皆給者照用；皆未給者由各樣本之乾、飽和單位重推估(全部樣本皆無單位重時以預設單位重推估)
+ *
+ * 只給sv或只給svp者，保留所給之值(轉為數字)，另一值以靜水壓補足：u = max(depth - min(waterLevelUsual, waterLevelDesign), 0) * 9.81，svp = max(sv - u, 0)或sv = svp + u。水位取常時與設計之較淺者，是與皆未給時之推估(取兩水位所得有效應力之較小者)一致。補出之有效應力較小，但液化分析之安全係數不一定較小(有效應力較小時打擊數之修正倍率較大)；須採用特定水位之有效應力者，請sv與svp皆給
+ *
+ * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcEstmVerticalStress.test.mjs Github}
+ * @memberOf w-geo
+ * @param {Array} ltdt 輸入數據陣列，各數據為物件，可含中點深度(depth，單位m)、乾單位重(rd，單位kN/m3)、飽和單位重(rsat，單位kN/m3)、垂直總應力(sv，單位kPa)與垂直有效應力(svp，單位kPa)；sv、svp非有效數字者視為未給，中點深度非有效數字之樣本不推估亦不補足
+ * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {String} [opt.keyDepth='depth'] 輸入中點深度欄位鍵值字串，預設'depth'
+ * @param {String} [opt.keyDepthStart='depthStart'] 輸入推估時內部所用之起始深度欄位鍵值字串，預設'depthStart'
+ * @param {String} [opt.keyDepthEnd='depthEnd'] 輸入推估時內部所用之結束深度欄位鍵值字串，預設'depthEnd'
+ * @param {String} [opt.keyRd='rd'] 輸入乾單位重欄位鍵值字串，預設'rd'
+ * @param {String} [opt.keyRsat='rsat'] 輸入飽和單位重欄位鍵值字串，預設'rsat'
+ * @param {Number} [opt.waterLevelUsual=0] 輸入常時地下水位數字，單位m，負值為地表以上，預設0
+ * @param {Number} [opt.waterLevelDesign=0] 輸入設計地下水位數字，單位m，負值為地表以上，預設0
+ * @returns {Array} 回傳數據陣列，各數據加入或更新sv、svp與乾、飽和單位重
+ * @example
+ *
+ * let rows = [
+ *     { depth: 1, rd: 17.5, rsat: 18.5 },
+ *     { depth: 3, rd: 18, rsat: 19, sv: 60 },
+ * ]
+ *
+ * console.log(calcEstmVerticalStress(rows, { waterLevelUsual: 2, waterLevelDesign: 1 })[1])
+ * // => { depth: 3, rd: 18, rsat: 19, sv: 60, svp: 40.379999999999995 }
+ *
+ */
 function calcEstmVerticalStress(ltdt, opt = {}) {
 
     //ro
@@ -127,6 +158,11 @@ function calcEstmVerticalStress(ltdt, opt = {}) {
     //bIntrpSvSvp
     let bIntrpSvSvp = isfun(intrp)
 
+    //calcPp, 靜水壓(kPa), 供只給sv或只給svp者補足另一值; 水位取常時與設計之較淺者, 與buildSvsAndSvps取兩水位所得有效應力之較小者一致(帳本R-LIQ-OWNER-01〈已裁示之例外〉)
+    let calcPp = (depth) => {
+        return Math.max(depth - Math.min(waterLevelUsual, waterLevelDesign), 0) * cnst.rw
+    }
+
     //rs
     let rs = map(ltdt, (dt) => {
 
@@ -156,8 +192,18 @@ function calcEstmVerticalStress(ltdt, opt = {}) {
 
                 //intrp
                 let r = intrp(depth)
-                sv = r.sv
-                svp = r.svp
+                if (isenum(sv)) { //只給sv
+                    sv = Number(sv)
+                    svp = Math.max(sv - calcPp(depth), 0)
+                }
+                else if (isenum(svp)) { //只給svp
+                    svp = Number(svp)
+                    sv = svp + calcPp(depth)
+                }
+                else {
+                    sv = r.sv
+                    svp = r.svp
+                }
                 rd = r.rd
                 rsat = r.rsat
 

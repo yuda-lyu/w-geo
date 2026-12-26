@@ -8,8 +8,25 @@ import { liquefactionCore } from './calcLiquefaction.mjs'
 import calcLiquefactionClearStress from './calcLiquefactionClearStress.mjs'
 import calcLiquefactionSptAddPropsBasic from './calcLiquefactionSptAddPropsBasic.mjs'
 import calcLiquefactionSptAddPropsAdv from './calcLiquefactionSptAddPropsAdv.mjs'
-import { calcLiquefactionExtractErrLastone } from './calcLiquefactionExtractErr.mjs'
+import { calcLiquefactionExtractErrLastone, joinErrLayers } from './calcLiquefactionExtractErr.mjs'
 import calcLiquefactionAddErr from './calcLiquefactionAddErr.mjs'
+
+
+//buildDtRes, 由液化分析後之各列組成彙總列dtRes: 最下列加上各層錯誤欄位之合併
+//dtRes.errLayers: 各層提示(各列之err, 含輸入所帶者)加註深度後之彙總, 無提示則為空字串; dtRes.err: 只於計算過程有錯(errTemp非空字串)時有內容, 為各層提示與該錯誤之合併, 否則為空字串
+function buildDtRes(ltdt, errTemp) {
+
+    //calcLiquefactionExtractErr, 合併各液化方法的err
+    let dtRes = calcLiquefactionExtractErrLastone(ltdt)
+
+    //calcLiquefactionAddErr, 若液化運算有非預期錯誤也要合併err
+    dtRes = calcLiquefactionAddErr(dtRes, errTemp)
+
+    //errLayers
+    dtRes.errLayers = joinErrLayers(ltdt)
+
+    return dtRes
+}
 
 
 //calcLiquefactionSptCore, cap為內部用(不對外): 給予物件時擷取與PGA無關之中間結果供calcLiquefactionSptByPrepared重算其他PGA, 公開之calcLiquefactionSpt固定cap為null
@@ -120,11 +137,8 @@ function calcLiquefactionSptCore(ltdt, methods, opt, cap) {
         errTemp = e.toString()
     }
 
-    //calcLiquefactionExtractErr, 合併各液化方法的err
-    let dtRes = calcLiquefactionExtractErrLastone(ltdt)
-
-    //calcLiquefactionAddErr, 若液化運算有非預期錯誤也要合併err
-    dtRes = calcLiquefactionAddErr(dtRes, errTemp)
+    //buildDtRes
+    let dtRes = buildDtRes(ltdt, errTemp)
 
     return {
         ltdt,
@@ -166,11 +180,8 @@ function calcLiquefactionSptByPrepared(cap, PGA) {
 
     }
 
-    //calcLiquefactionExtractErr, 合併各液化方法的err
-    let dtRes = calcLiquefactionExtractErrLastone(ltdt)
-
-    //calcLiquefactionAddErr, 若液化運算有非預期錯誤也要合併err
-    dtRes = calcLiquefactionAddErr(dtRes, errTemp)
+    //buildDtRes
+    let dtRes = buildDtRes(ltdt, errTemp)
 
     return {
         ltdt,
@@ -179,9 +190,27 @@ function calcLiquefactionSptByPrepared(cap, PGA) {
 }
 
 
-//calcLiquefactionSpt, SPT液化分析; 各列之N60(SPTN)、FC(ctFine、ctSilt+ctClay)、rd(Gt_dry)、rsat(Gt_sat)與opt之數值鍵只認有效數字(有限數或去頭尾空白後為十進位之字串, 見wsemi之isenum), '0x10'、'Infinity'、'1e400'、±Infinity與非數字同
-//opt.PGA(各方法皆需)、opt.Mw(所選方法含非JRA者時需)必給, 未給或非有效數字即拋錯; 各列之PGA、Mw一律以opt之值覆寫(列內之值不採用); opt.waterLevelUsual、opt.waterLevelDesign: 未給或非有效數字取0(opt.debug為true時警告)
-//各法內插(含沉陷之體積應變曲線)失敗時, err之內插訊息為wsemi之interp1之原訊息, 不另改寫
+/**
+ * SPT液化分析
+ *
+ * 各層之N60(SPTN)、FC(ctFine、ctSilt+ctClay)、rd(Gt_dry)、rsat(Gt_sat)與設定之數值鍵只認有效數字(有限數或去頭尾空白後為十進位之字串)，'0x10'、'Infinity'、'1e400'、±Infinity與非數字同；各層之PGA、Mw一律以設定之值覆寫，層內之值不採用
+ *
+ * 各層輸入之err為文字者，該層之提示以', '附加於後，為陣列者於該層另有提示時以其內容之文字附加、否則視為空字串，其他型別(null、數字、布林、物件)視為空字串。各法內插(含沉陷之體積應變曲線)失敗時，提示為wsemi之interp1之原訊息
+ *
+ * 回傳之dtRes內錯誤與提示分三種：err只於計算過程有錯時有內容(各層提示與該錯誤之合併)，為空字串即計算未出錯；errLayers為各層err之彙總，不論計算是否出錯，無提示為空字串，計算出錯者只含輸入所帶之文字(前處理之提示隨該次計算中止而不存在)；'<方法>-err'為該方法於各層之提示之彙總。各層提示皆加註所屬層之深度'depth[起始-結束]: '
+ *
+ * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefactionSpt.test.mjs Github}
+ * @memberOf w-geo
+ * @param {Array} ltdt 輸入各土層數據陣列，各數據為物件，可含起始深度(depthStart，單位m)、結束深度(depthEnd，單位m)、土壤分類(soilClassification)、N60、FC、PI、D50、D10、乾單位重(rd，單位kN/m3)、飽和單位重(rsat，單位kN/m3)等；不修改輸入
+ * @param {Array} methods 輸入方法名稱字串陣列，例如['sptHBF2017','sptNJRA2017']
+ * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Number} opt.PGA 輸入設計地表最大水平加速度數字，單位g，必給，未給或非有效數字即拋錯
+ * @param {Number} [opt.Mw=''] 輸入地震矩規模數字，所選方法含非JRA者時必給，未給或非有效數字即拋錯，預設''
+ * @param {Number} [opt.waterLevelUsual=0] 輸入常時地下水位數字，單位m，未給或非有效數字取0，預設0
+ * @param {Number} [opt.waterLevelDesign=0] 輸入設計地下水位數字，單位m，未給或非有效數字取0，預設0
+ * @param {String} [opt.unitSvSvp='kPa'] 輸入應力單位字串，可選'kPa'或'MPa'，給了其他值即拋錯，預設'kPa'
+ * @returns {Object} 回傳物件，ltdt為各土層之計算結果陣列，dtRes為彙總物件(最下層之結果加上err、errLayers與各'<方法>-err'；errLayers與'<方法>-err'逾1000字截斷)
+ */
 function calcLiquefactionSpt(ltdt, methods, opt = {}) {
     return calcLiquefactionSptCore(ltdt, methods, opt, null)
 }

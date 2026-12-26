@@ -30,6 +30,9 @@ A tool for geotech analysis.
 | calcDepthStartEndByConnect | rows, [opt], [opt.keyDepthStart], [opt.keyDepthEnd], [opt.depthEndMax] | 調整各樣本起訖深度成為各層互相接續狀態 |
 | calcDepthStartEndByDepth | rows, [opt], [opt.keyDepth], [opt.keyDepthStart], [opt.keyDepthEnd], [opt.depthEndMax] | 由樣本中點深度反算各樣本起訖深度，注意樣本添加起訖深度可能因最淺樣本起始深度最大為0，以及最深樣本可被修改為depthEndMax，故各樣本中點深度不一定是起訖深度之平均值 |
 | calcDepthStartEndByGroup | rows, [opt], [opt.keyDepth], [opt.keyGroup], [opt.keyDepthStart], [opt.keyDepthEnd], [opt.depthEndMax] | 由樣本指定鍵值作為群組代號，並依照樣本中點深度提取各群組之起訖深度 |
+| calcEstmVerticalStress | ltdt, [opt], [opt.keyDepth], [opt.keyDepthStart], [opt.keyDepthEnd], [opt.keyRd], [opt.keyRsat], [opt.waterLevelUsual], [opt.waterLevelDesign] | 推估各樣本中點深度之垂直總應力(sv)與垂直有效應力(svp)，單位為kPa |
+| calcLiquefactionSpt | ltdt, methods, [opt], opt.PGA, [opt.Mw], [opt.waterLevelUsual], [opt.waterLevelDesign], [opt.unitSvSvp] | SPT液化分析 |
+| calcLiquefactionSptForCriticalPga | ltdt, methods, [opt], [opt.Mw], [opt.waterLevelUsual], [opt.waterLevelDesign], [opt.unitSvSvp], [opt.pgaMax], [opt.pgaSlice], [opt.useFS], [opt.usePL], [opt.useStl], [opt.stlLims], [opt.useH1PL], [opt.keysPick], [opt.returnLtdtForEachPga] | SPT液化分析之臨界PGA：自pgaSlice起逐次增加pgaSlice計算至不超過pgaMax者(pgaMax為pgaSlice之整數倍時含pgaMax；兩者之比值低於整數不到相對1e-9者視為整數倍，故最後一個PGA可因浮點末位而略大於pgaMax)，求各方法首次達到各判定條件之PGA |
 | calcPropInterfaceFrictionAngle | ltdt, xMeanTarget, [opt], [opt.keyX], [opt.keyY], [opt.useRegIntercept] | 以線性迴歸計算界面摩擦角之最佳估計(BE)與95%信賴上下界(UE、LE) |
 | calcVerticalStress | ltdt, [opt], opt.unitSvSvp, [opt.keyDepth], [opt.keyDepthStart], [opt.keyDepthEnd], [opt.waterLevelUsual], [opt.waterLevelDesign] | 計算樣本數據垂直總應力與有效應力 |
 | checkDepth | rows, [opt], [opt.keyDepth] | 檢核樣本數據內深度是否有效與連續 |
@@ -208,6 +211,29 @@ console.log(wg.relaPorous(null, null, 2.7, 0.86))
 下游影響：依上述三項之 `''` 或 `invalid …` 訊息判斷者須同步；`PL` 重新輸出數值、`H1PL` 重新輸出分級字串，垂直應力與其下可計算之層之安全係數重新輸出數值。
 
 另：各法內插(含沉陷之體積應變曲線)失敗時，`err` 之內插訊息為 wsemi `interp1` 之原訊息，不另改寫(原改寫條件永不成立，實際輸出不變)；沉陷曲線之訊息由外層方法冠以曲線名(如 `Volumetric Strain(Tokimatsu And Seed): `)。
+
+### CPT 之 kPa 單位、只給一個應力之補足、臨界 PGA 之上限與計算錯誤、各層提示(1.2.89 之後之版本)
+
+下列七項之外，液化、應力與 CPT 之結果逐位不變。
+
+1. **CPT 之 `unitSvSvp: 'kPa'`(破壞性)**：`calcCpt.calcCpt`、`calcCpt.calcCptCore`、`calcCpt.stress`、`calcCptUnitWeight` 之 `sv`、`svp`、`u0` 現皆以 `unitSvSvp` 為單位，計算前換為 MPa，輸出再換回；非數字者為 `null`，不變成 0。舊版 `u0` 不論單位恆為 MPa，預設推估之 `sv` 亦恆為 MPa，故給 `'kPa'` 時 `Bq`、`Ic` 與土壤分類錯誤。`qc`、`fs`、`u2`、`qt`、`qnet` 恆為 MPa，不受影響。直接呼叫 `stress` 而自訂之 `intrpSv`、`intrpU0` 回傳非數字者照原樣帶出，經 `calcCpt` 者才為 `null`。`'MPa'` 之結果逐位不變；`stress` 未給單位者仍為 MPa，給了而非 `'kPa'`、`'MPa'` 即拋 `invalid opt.unitSvSvp: must be one of 'kPa', 'MPa'`(舊版不讀此鍵)。給 `'kPa'` 者須改：
+   - 直接呼叫 `calcCptCore` 而 `u0` 以 MPa 給者，改以 kPa 給。
+   - 自行把 `calcCptUnitWeight` 輸出之 `u0` 乘以 1,000 者，移除該換算。
+   - `calcCpt`、`stress` 之自訂 `opt.intrpSv`、`opt.intrpU0` 以 MPa 回傳者，改以 kPa 回傳。
+2. **`calcEstmVerticalStress` 只給 `sv` 或只給 `svp`**：保留所給之值(轉為數字)，另一值以靜水壓補足：`u = max(depth - min(waterLevelUsual, waterLevelDesign), 0) * 9.81`，`svp = max(sv - u, 0)` 或 `sv = svp + u`(kPa、m)。舊版兩者皆改用由單位重推估之值，所給之值不被採用。水位取常時與設計之較淺者，是與兩者皆未給而有單位重可推估時一致(無任何單位重可用時，該推估以地表為水位)；如此補出之有效應力較小，但用於液化分析時安全係數不一定較小(有效應力較小時，打擊數之修正倍率較大)，須採用特定水位之有效應力者請 `sv`、`svp` 皆給。兩者皆給或皆未給者不變。
+3. **`intrpDefParam.intrpDefSvSvp` 之 `'MPa'`**：`svp` 現與 `sv`、`svdry` 同除以 1,000(舊版漏換算，回傳 kPa 之值)；自行換算者須移除。`'kPa'` 與未給者不變。
+4. **`calcLiquefactionSptForCriticalPga` 之計算上限**：`pgaMax` 為 `pgaSlice` 之整數倍時，現一律計算到 `pgaMax`。舊版於相除之浮點值略小於整數時少算上限那一次(如 0.6／0.2、0.3／0.1)，該次才達門檻者被判為未達。其他組合(含預設之 2／0.02)不變。兩者之比值低於整數不到相對 1e-9 者(如 0.5999999999／0.2)視為整數倍，故最後一個 PGA 可因浮點末位而略大於 `pgaMax`。
+5. **各層提示之彙總**：`calcLiquefactionSpt` 之 `dtRes` 新增 `errLayers`，為各層 `err` 加註深度後之彙總(無提示為 `''`，逾 1,000 字截斷；計算出錯者只含輸入所帶之文字)；`dtRes.err` 仍只於計算過程有錯時有內容，可據以判斷是否出錯。`calcLiquefactionSptForCriticalPga` 給 `keysPick: ['errLayers']` 即可於 `ltdtRes`、`ltdtResp` 取得。`calcLiquefactionExtractErr` 遇已以深度標示 `depth[起始-結束]: ` 起首之提示不再重複加註，故臨界 PGA 之 `<方法>-err` 不再於實際深度前多出最末層之深度。
+6. **各層之 `err`**：輸入列之 `err` 為 `null`、數字、布林、物件等非文字且非陣列者視為 `''`(SPT、CPT、VS)。舊版於該層另有提示時拋錯，`calcLiquefactionSpt` 與臨界 PGA 之整孔無結果；該層無提示時，數字會原樣輸出於該列之 `err`。文字、陣列與未給者不變。
+7. **臨界 PGA 之計算錯誤**：`calcLiquefactionSptForCriticalPga` 之 `ltdtRes` 各列與 `ltdtResp` 新增 `err` 欄，語意同 `calcLiquefactionSpt` 之 `dtRes.err`，為 `''` 即計算未出錯。舊版於計算出錯時(如層間深度不連續)各判定與訊息皆為 `''`，看不出原因。`ltdtRes` 各列為該 PGA 之錯誤，`ltdtResp` 為各 PGA 之錯誤去重後以 `'; '` 合併；計算過程之錯誤不屬任何一層，不加註深度(舊版以 `keysPick: ['err']` 取用時，`ltdtRes` 最後一列與 `ltdtResp` 會多出最末層之深度)。`pgaMax` 小於 `pgaSlice` 而無任何 PGA 可計算者，`ltdtRes` 仍為 `[]`，`ltdtResp` 由 `[{}]` 改為各欄皆為 `''` 之一列。其餘欄位不變；逐鍵比對整個結果者須納入此欄。輸入列若已帶前次分析之 `<方法>-FS` 等結果欄位而計算出錯，判定會取自該等舊值(舊版亦同)，重新分析前須先移除，並以 `err` 判斷是否出錯。
+
+SPT 液化之錯誤與提示分三種欄位，`calcLiquefactionSpt` 於 `dtRes`，`calcLiquefactionSptForCriticalPga` 於 `ltdtRes` 各列與 `ltdtResp`：
+
+| 欄位 | 內容 | 臨界 PGA 之取得 |
+| --- | --- | --- |
+| `err` | 計算過程之錯誤，為 `''` 即計算未出錯；出錯時，輸入各層 `err` 之文字以所屬層之深度標示列於其前 | 恆有 |
+| `errLayers` | 各層 `err`(輸入所帶之文字與前處理之提示)加註深度後之彙總，各層之文字整段保留；計算出錯者只含輸入所帶之文字 | 以 `keysPick: ['errLayers']` 取出 |
+| `<方法>-err` | 該方法於各層之提示加註深度後之彙總 | 恆有 |
 
 ### 相依 wsemi 升至 ^1.9.36(`judge`、`dig` 判定改變)
 

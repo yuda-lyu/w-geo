@@ -38,14 +38,23 @@ function toNumOrMarker(v) {
 }
 
 
-//readUnitSvSvp, 讀opt.unitSvSvp(決定資料口徑之鍵): 給了而無效一律拋錯; 未給時required為true則拋錯, 否則取'kPa'
-function readUnitSvSvp(ro, { required }) {
+//cvKpaToMpa、cvMpaToKpa, 應力sv、svp與孔隙水壓u0之單位換算: 非數字(null、'')原樣回傳, 避免乘除後變成0
+function cvKpaToMpa(v) {
+    return typeof v === 'number' ? v / 1000 : v
+}
+function cvMpaToKpa(v) {
+    return typeof v === 'number' ? v * 1000 : v
+}
+
+
+//readUnitSvSvp, 讀opt.unitSvSvp(決定資料口徑之鍵): 給了而無效一律拋錯; 未給時required為true則拋錯, 否則取def(預設'kPa')
+function readUnitSvSvp(ro, { required, def = 'kPa' }) {
     let unitSvSvp = ro.strict('unitSvSvp', null, isUnitSvSvp, `one of 'kPa', 'MPa'`)
     if (unitSvSvp === null) {
         if (required) {
             throw new Error(MSG_UNIT_SVSVP)
         }
-        return 'kPa'
+        return def
     }
     return unitSvSvp
 }
@@ -66,6 +75,8 @@ export {
     isFinNum,
     toFinNum,
     toNumOrMarker,
+    cvKpaToMpa,
+    cvMpaToKpa,
     readUnitSvSvp,
     readWaterLevels
 }

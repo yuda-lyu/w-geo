@@ -57,7 +57,7 @@ function intrpDefSvSvp(depth, unit = 'kPa') {
     //unit
     if (unit === 'MPa') {
         sv /= 1000
-        pp /= 1000
+        svp /= 1000
         svdry /= 1000
     }
 

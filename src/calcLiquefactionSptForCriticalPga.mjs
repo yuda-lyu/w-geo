@@ -6,6 +6,7 @@ import keys from 'lodash-es/keys.js'
 import filter from 'lodash-es/filter.js'
 import size from 'lodash-es/size.js'
 import times from 'lodash-es/times.js'
+import uniq from 'lodash-es/uniq.js'
 import pull from 'lodash-es/pull.js'
 import isNumber from 'lodash-es/isNumber.js'
 import cloneDeep from 'lodash-es/cloneDeep.js'
@@ -266,9 +267,45 @@ function calcCriticalPga(ltdt, PGA, methods, cfg, cap) {
 }
 
 
-//calcLiquefactionSptForCriticalPga, SPT液化分析之臨界PGA; 資料欄與opt數值鍵之判定同calcLiquefactionSpt
-//opt.Mw: 未給(undefined、null)取6.8, 給了而非有效數字即拋錯; opt.waterLevelUsual、opt.waterLevelDesign: 未給或非有效數字取0(opt.debug為true時警告)
-//各法內插(含沉陷之體積應變曲線)失敗時, err之內插訊息為wsemi之interp1之原訊息, 不另改寫
+//mergeErrsCalc, 合併各PGA之計算錯誤(calcLiquefactionSpt之dtRes.err, 以'; '分隔), 依次序去重; 不屬任何一層故不加註深度, 且不截斷以免失去錯誤原因
+function mergeErrsCalc(errs) {
+    let es = []
+    each(errs, (err) => {
+        if (isestr(err)) {
+            es.push(...err.split('; '))
+        }
+    })
+    return uniq(es).join('; ')
+}
+
+
+/**
+ * SPT液化分析之臨界PGA：自pgaSlice起逐次增加pgaSlice計算至不超過pgaMax者(pgaMax為pgaSlice之整數倍時含pgaMax；兩者之比值低於整數不到相對1e-9者視為整數倍，故最後一個PGA可因浮點末位而略大於pgaMax)，求各方法首次達到各判定條件之PGA
+ *
+ * 資料欄與設定之數值鍵之判定、各法內插失敗時之訊息皆同calcLiquefactionSpt
+ *
+ * 回傳之錯誤與提示分三種：err為計算過程之錯誤，為空字串即計算未出錯，計算出錯之PGA無各判定結果(空字串)而原因見此欄(輸入列若已帶前次分析之'<方法>-FS'等結果欄位，出錯時之判定會取自該等舊值，重新分析前須先移除)；pgaMax小於pgaSlice而無任何PGA可計算者，ltdtRes為空陣列，ltdtResp各欄皆為空字串；errLayers為各層提示之彙總，須以keysPick取出；'<方法>-err'為該方法於各層之提示。三者皆只加註提示所屬層之深度，計算過程之錯誤不屬任何一層，不加註深度
+ *
+ * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefactionSptForCriticalPga.test.mjs Github}
+ * @memberOf w-geo
+ * @param {Array} ltdt 輸入各土層數據陣列，各數據為物件，欄位同calcLiquefactionSpt；會就地補齊FC、rd、rsat、N60、soilClassification
+ * @param {Array} methods 輸入方法名稱字串陣列，例如['sptHBF2017','sptNJRA2017']
+ * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Number} [opt.Mw=6.8] 輸入地震矩規模數字，未給取6.8，給了而非有效數字即拋錯，預設6.8
+ * @param {Number} [opt.waterLevelUsual=0] 輸入常時地下水位數字，單位m，未給或非有效數字取0，預設0
+ * @param {Number} [opt.waterLevelDesign=0] 輸入設計地下水位數字，單位m，未給或非有效數字取0，預設0
+ * @param {String} [opt.unitSvSvp='kPa'] 輸入應力單位字串，可選'kPa'或'MPa'，給了其他值即拋錯，預設'kPa'
+ * @param {Number} [opt.pgaMax=2] 輸入PGA上限數字，單位g，須為正數，預設2
+ * @param {Number} [opt.pgaSlice=0.02] 輸入PGA間隔數字，單位g，須為正數，預設0.02
+ * @param {Boolean} [opt.useFS=true] 輸入是否以安全係數判定布林值，預設true
+ * @param {Boolean} [opt.usePL=true] 輸入是否以液化潛勢值判定布林值，預設true
+ * @param {Boolean} [opt.useStl=true] 輸入是否以沉陷判定布林值，預設true
+ * @param {Array} [opt.stlLims=[0.3]] 輸入容許沉陷量正數陣列，單位m，預設[0.3]
+ * @param {Boolean} [opt.useH1PL=true] 輸入是否以顯著液化破壞之可能性判定布林值，預設true
+ * @param {Array} [opt.keysPick=[]] 輸入另自各PGA之calcLiquefactionSpt之dtRes取出之欄位名稱陣列，可含'errLayers'(各層提示之彙總)，ltdtResp者取自最後一個PGA，預設[]
+ * @param {Boolean} [opt.returnLtdtForEachPga=false] 輸入是否另回傳各PGA之各層結果布林值，預設false
+ * @returns {Object} 回傳物件，ltdt為輸入之各土層數據，ltdtRes為各PGA之結果陣列(inputPGA為該次之PGA，err為該次計算過程之錯誤，同calcLiquefactionSpt之dtRes.err)，ltdtResp為彙整後之結果陣列(僅1筆，err為各PGA之計算錯誤去重後以'; '合併)；returnLtdtForEachPga為true時另有pgasLtdt
+ */
 function calcLiquefactionSptForCriticalPga(ltdt, methods, opt = {}) {
 
     //check
@@ -331,8 +368,8 @@ function calcLiquefactionSptForCriticalPga(ltdt, methods, opt = {}) {
     ltdt = calcLiquefactionSptAddPropsBasic(ltdt)
     // console.log('calcLiquefactionSptAddPropsBasic layers', layers)
 
-    //pgaTests
-    let pgaTests = times(pgaMax / pgaSlice)
+    //pgaTests, 乘(1 + 1e-9)使pgaMax為pgaSlice整數倍而相除之浮點值略小於整數者(如0.6/0.2)仍計入上限; 比值低於整數不到相對1e-9者皆視為整數倍, 其他組合次數不變(帳本R-LIQ-OWNER-01〈已裁示之例外〉)
+    let pgaTests = times(pgaMax / pgaSlice * (1 + 1e-9))
     // console.log('pgaTests', pgaTests)
 
     //cap, 供各PGA共用與PGA無關之液化分析中間結果(見calcCriticalPga)
@@ -381,11 +418,22 @@ function calcLiquefactionSptForCriticalPga(ltdt, methods, opt = {}) {
     // console.log('pgasLtdt', pgasLtdt)
     // console.log('ltdtRes', ltdtRes)
 
+    //errsCalc, 各PGA之計算錯誤, 未出錯者為空字串
+    let errsCalc = map(ltdtRes, 'err')
+
     //calcLiquefactionExtractErr, 合併各PGA下各液化方法的err
     ltdtRes = calcLiquefactionExtractErr(ltdtRes, { mergeTo: 'last', returnLastone: false })
 
-    //取最後1個
-    let res = cloneDeep(get(ltdtRes, size(ltdtRes) - 1))
+    //還原各PGA之計算錯誤, 其不屬任何一層, 不採用上列加註最下層深度並併入最後1個PGA之結果
+    each(ltdtRes, (dtRes, k) => {
+        dtRes.err = errsCalc[k]
+    })
+
+    //取最後1個, 無任何PGA可計算(pgaMax小於pgaSlice)時為空物件, 其後各欄位皆為空字串
+    let res = cloneDeep(get(ltdtRes, size(ltdtRes) - 1, {}))
+
+    //save err
+    res.err = mergeErrsCalc(errsCalc)
 
     //searchLimit
     let searchLimit = (ksState, stateTar) => {
@@ -490,6 +538,7 @@ function calcLiquefactionSptForCriticalPga(ltdt, methods, opt = {}) {
         })
         ks.push(`${m}-err`) //儲存各液化方法的(各層累計提取)err, 代表各液化方法於全部分層所出現的錯誤
     })
+    ks.push('err') //計算過程之錯誤, 為空字串即計算未出錯
 
     //重排欄位 ltdtRes
     ltdtRes = map(ltdtRes, (v, k) => {

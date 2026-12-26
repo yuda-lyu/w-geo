@@ -13,7 +13,7 @@ import isenum from 'wsemi/src/isenum.mjs'
 import isint from 'wsemi/src/isint.mjs'
 import cint from 'wsemi/src/cint.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import { readUnitSvSvp, toFinNum } from './lib/_num.mjs'
+import { cvKpaToMpa, cvMpaToKpa, readUnitSvSvp, toFinNum } from './lib/_num.mjs'
 import binarySearch from 'w-optimization/src/binarySearch.mjs'
 import { pickData } from './_share.mjs'
 import cnst from './cnst.mjs'
@@ -92,19 +92,23 @@ function smooth(ltdt, opt = {}) {
 }
 
 
+//stress, 加入sv、svp、u0, 三者單位皆為opt.unitSvSvp(未給取'MPa', 給了而無效拋錯); 自訂之opt.intrpSv(回傳{ sv })與opt.intrpU0(回傳數值), 其回傳值之單位亦須為opt.unitSvSvp; qc、fs、u2恆為MPa
 function stress(ltdt, opt = {}) {
 
     //ro
     let ro = getOptReader('w-geo stress', opt)
 
+    //unitSvSvp
+    let unitSvSvp = readUnitSvSvp(ro, { required: false, def: 'MPa' })
+
     //intrpSv
     let intrpSv = ro('intrpSv', (depth) => {
-        return intrpDefSvSvp(depth, 'MPa')
+        return intrpDefSvSvp(depth, unitSvSvp)
     }, isfun)
 
     //intrpU0
     let intrpU0 = ro('intrpU0', (depth) => {
-        return intrpDefPp(depth, 'MPa')
+        return intrpDefPp(depth, unitSvSvp)
     }, isfun)
 
     //rs
@@ -114,15 +118,15 @@ function stress(ltdt, opt = {}) {
         //depth(m)
         let depth = pickData(v, 'depth')
 
-        //sv(MPa), 總覆土應力(根據海床水平計算)
+        //sv(unitSvSvp), 總覆土應力(根據海床水平計算)
         let svsvp = intrpSv(depth, k, v, ltdt)
-        let sv = get(svsvp, 'sv', null) //MPa, 只取內插的垂直總應力(垂直有效應力是扣靜止水壓), 後續扣掉CPT的超額孔隙水壓u2與靜止水壓u0才能得到垂直有效應力, 深度無效時內插函數回null, 此時sv取null
+        let sv = get(svsvp, 'sv', null) //只取內插的垂直總應力(垂直有效應力是扣靜止水壓), 後續扣掉CPT的超額孔隙水壓u2與靜止水壓u0才能得到垂直有效應力, 深度無效時內插函數回null, 此時sv取null
         if (isenum(sv)) {
             sv = Number(sv)
         }
         // console.log('sv', sv)
 
-        //u0(MPa), 現地孔隙壓力(根據海床水平計算)
+        //u0(unitSvSvp), 現地孔隙壓力(根據海床水平計算)
         let u0 = intrpU0(depth, k, v, ltdt)
         if (isenum(u0)) {
             u0 = Number(u0)
@@ -140,7 +144,7 @@ function stress(ltdt, opt = {}) {
             }
         }
 
-        //svp(MPa), 有效覆土應力(根據海床水平計算)
+        //svp(unitSvSvp), 有效覆土應力(根據海床水平計算)
         let svp = null
         if (isenum(sv) && isenum(u0)) {
             svp = sv - u0 //svp是基於sv與u0計算而不是基於u2
@@ -365,6 +369,7 @@ function calcRobQtnAndIcn(svp, qnet, Qt, Fr, Ic, cfg = {}) {
 }
 
 
+//calcCptCore, 單點CPT分析; dt與回傳之sv、svp、u0單位皆為opt.unitSvSvp(必給), 非有效數字者為null; qc、fs、u2、qt、qnet恆為MPa
 function calcCptCore(dt, opt = {}) {
 
     //ro
@@ -405,20 +410,21 @@ function calcCptCore(dt, opt = {}) {
         }
     }
 
-    //sv, svp(MPa), 後續sv, svp採MPa進行分析
-    if (unitSvSvp === 'kPa') {
-        sv /= 1000
-        svp /= 1000
-    }
-
     //qc(MPa)
     let qc = toFinNum(get(dt, 'qc'))
 
     //fs(MPa)
     let fs = toFinNum(get(dt, 'fs'))
 
-    //u0(MPa)
+    //u0
     let u0 = toFinNum(get(dt, 'u0'))
+
+    //sv, svp, u0(MPa), 後續採MPa進行分析
+    if (unitSvSvp === 'kPa') {
+        sv = cvKpaToMpa(sv)
+        svp = cvKpaToMpa(svp)
+        u0 = cvKpaToMpa(u0)
+    }
 
     //u2(MPa), 一般是孔隙水壓, 非超額孔隙水壓, 但因為數據已扣掉初始值(若初始值為靜水壓), 視為基於海床面的孔隙水壓
     let u2 = toFinNum(get(dt, 'u2'))
@@ -566,14 +572,16 @@ function calcCptCore(dt, opt = {}) {
 
     //unitSvSvp, 此處為MPa, 故指定為kPa才要轉
     if (unitSvSvp === 'kPa') {
-        r.sv *= 1000
-        r.svp *= 1000
+        r.sv = cvMpaToKpa(r.sv)
+        r.svp = cvMpaToKpa(r.svp)
+        r.u0 = cvMpaToKpa(r.u0)
     }
 
     return r
 }
 
 
+//calcCpt, 各點CPT分析; opt.unitSvSvp(必給)為輸出之sv、svp、u0及自訂之opt.intrpSv、opt.intrpU0回傳值之單位; 輸入各列之qc、fs、u2恆為MPa, 輸入所帶之sv、svp、u0不採用(須採用者以opt.intrpSv、opt.intrpU0給)
 function calcCpt(ltdt, opt = {}) {
 
     //ro
@@ -599,7 +607,7 @@ function calcCpt(ltdt, opt = {}) {
         return calcCptCore(v, opt)
     })
 
-    //unitSvSvp已於calcCptCore處理轉換
+    //unitSvSvp已於stress與calcCptCore處理轉換
 
     return ltdt
 }

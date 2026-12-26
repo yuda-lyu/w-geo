@@ -47,6 +47,14 @@
 - `calc('VS')` 輸出各方法欄位(R-LIQ-INTEG-01 規則 5,裁示 C;1.2.79):使用者 2026-12-16 裁示保留.
 - `relaPorous` 反算只在得數值時更新、次數上限 10(R-LIQ-INTEG-01 規則 6,裁示 F;1.2.79):使用者 2026-12-16 裁示保留.
 - `calcVerticalStress` 以 MPa 輸出時,算不出之層之 sv、svpUsual、svpDesign 為 `''`(同 kPa;1.2.79 起;1.2.78 以 `'' / 1000` 隱式轉為 0):使用者 2026-12-16 裁示保留 `''`.液化分析內部以 kPa 呼叫、`calcCptUnitWeight` 之 MPa 呼叫不產生錯誤層,FS、PL 不受影響;`test/tools/liqKeptVs.mjs` 之 MPa 段與 nKept 第 2 欄即此項之守門.
+- 下列七項為 2026-12-26 核定(1.2.89 之後之版本;前六項使用者核准,第七項不改變任何計算結果);七項以外之結果逐位不變.測試為 `test/unit-liqErrLayers.test.mjs`(前三項與第七項)、`test/unit-stressUnit.test.mjs`(第四至六項):
+  - **`err` 非文字**:輸入列之 `err` 為 `null`、數字、布林、物件等非文字且非陣列者視為空字串;文字、陣列、未給者不變.站點 2 處皆已套:`calcLiquefaction.mjs` `addDepthAndPorousParams`(SPT、CPT、VS 共用)、`calcLiquefactionAddErr.mjs`;`calcVerticalStress` 之 `addErr` 與 `mergeErrs` 本即以 `isestr` 判定.前者於該層無其他提示時亦須寫回空字串:輸出端之清除只管非文字且非數字者,數字會原樣流出.
+  - **臨界 PGA 之上限**:計算次數為 `pgaMax / pgaSlice * (1 + 1e-9)` 取整;只有比值低於整數不到相對 1e-9 者(即上限為間隔整數倍而相除之浮點值略小於整數者;真正之比值恰落於此範圍者同視為整數倍)多計算一次,其他組合不變.
+  - **各層提示之彙總**:`dtRes.errLayers` 恆存在(無提示為 `''`),`dtRes.err` 只於計算過程有錯時有內容,不得把提示留於其內.各層之 `err` 整段保留(`joinErrLayers`),不得如 `mergeErrs` 以 `'; '` 切開去重:一層可有多則提示,兩層相同者會只留第一層.計算出錯時該次之前處理結果不存在,故只含輸入所帶之文字.深度標示以整個 `depth[起始-結束]: ` 判定,不得只看 `depth[` 起首(方法訊息亦有以 `depth[-1]<0` 起首者,會漏加註深度).分層彙總(`calcLiquefactionExtractErrLastone`)只有以本層之標示起首者不重複加註,輸入之 `err` 以他層標示起首者仍加註本層;再次合併已彙總之結果(公開之 `calcLiquefactionExtractErr`,臨界 PGA 所用)者凡有標示皆原樣合併.
+  - **`calcEstmVerticalStress` 只給一個應力**:保留所給之值,另一值以靜水壓補足(`u = max(depth − min(常時水位, 設計水位), 0) × rw`;`svp = max(sv − u, 0)` 或 `sv = svp + u`);兩者皆給或皆未給者不變.取較淺水位是與現行推估(有單位重可建表者;無任何單位重時以地表為水位)一致,文件不得寫成偏於安全:有效應力較小時打擊數之修正倍率較大,安全係數不一定較小.
+  - **CPT 之 kPa**:`calcCpt`、`calcCptCore`、`stress`、`calcCptUnitWeight` 之 `sv`、`svp`、`u0`(含自訂 `intrpSv`、`intrpU0` 之回傳值)單位皆為 `unitSvSvp`,內部以 MPa 計算;換算一律經 `src/lib/_num.mjs` 之 `cvKpaToMpa`、`cvMpaToKpa`(非數字原樣回傳,`null` 不變成 0);`qc`、`fs`、`u2` 恆為 MPa;`stress` 未給單位取 `'MPa'`.`'MPa'` 與未給者逐位不變,液化之 CPT 各法固定以 MPa 呼叫 `calcCptCore`,不受影響.
+  - **`intrpDefSvSvp` 之 MPa**:`svp` 一併除以 1,000.
+  - **臨界 PGA 之計算錯誤**:`ltdtRes` 各列與 `ltdtResp` 恆有 `err`(未以 `keysPick` 指定時置於最後),只於計算過程有錯時有內容;無任何 PGA 可計算者 `ltdtResp` 為各欄皆為空字串之一列.`ltdtRes` 各列為該 PGA 之 `calcLiquefactionSpt` 之 `dtRes.err`,不得把其他 PGA 之錯誤併入;`ltdtResp` 為各 PGA 者依次序去重合併,不截斷(各層註記逾長時截斷會失去錯誤原因).計算過程之錯誤不屬任何一層,不得經 `calcLiquefactionExtractErr` 加註深度.既有期望值(無此鍵)之比對以 `test/tools/liqErrCalc.mjs` 核對其值後移除,其餘欄位逐一比對.
 - 不做:回填、岩石層之非液化補判(Gitea #340):使用者 2026-12-16 裁示先不做,屬計算邏輯,待業主要求.
 
 ### 盤點與驗證
@@ -160,7 +168,7 @@
 
 1. **公開函數之入口複製一次且保留**(呼叫端之輸入不被修改):`calcLiquefactionSpt`、`calcLiquefaction.calc`(`liquefactionCore` 非 `usePrepared` 時)、`calcVerticalStress`、`calcLiquefactionExtractErr`.不得為加速而移除.
 2. **內部串接之函數不重複複製**:只有輸入為「本流程剛複製出、無他處引用」之列時,才可原地修改(`liqPL`、`liqSett`、`liqH1`、`liqH1PL` 之輸入為 `liqFS` 逐列新複製者).仍被他處引用者必須複製:`liqParams` 之結果於多個 PGA 共用(`liqFS` 先複製才寫入)、`calcVerticalStress` 之 `core` 兩次讀同一 `ltdt`、`calcLiquefactionSptByPrepared` 拋錯時之 `cap.preCalc`(首個 PGA 拋錯時即其回傳之 `ltdt`).
-3. **較快之複製須與 `cloneDeep` 同結果**:`cloneRowFlat` 只對「原型為 `Object.prototype`、無自有 symbol 鍵、無 `__proto__` 鍵、各值皆原始型別(含 `null`、`undefined`)」之列逐鍵指派,其餘一律交 `cloneDeep`(巢狀值、類別實例、陣列等).只回傳末列者以 `calcLiquefactionExtractErrLastone` 只複製末列(與整體複製後取末列同結果).
+3. **較快之複製須與 `cloneDeep` 同結果**:`cloneRowFlat` 只對「原型為 `Object.prototype`、無自有 symbol 鍵、無 `__proto__` 鍵、各值皆原始型別(含 `null`、`undefined`)」之列逐鍵指派,其餘一律交 `cloneDeep`(巢狀值、類別實例、陣列等).只回傳末列者以 `calcLiquefactionExtractErrLastone` 只複製末列(與整體複製後取末列同結果;唯一不同處為已加註深度之判定,見 R-LIQ-OWNER-01〈已裁示之例外〉之「各層提示之彙總」).
 4. **與 PGA 無關之前段只算一次**:`calcLiquefactionSptForCriticalPga` 之首個 PGA 照原流程計算(`calcLiquefactionSptCore`),以 `cap` 擷取 `preCalc`(液化分析前之各列)與 `prepared`(`liqParams` 之結果);其後之 PGA 以 `calcLiquefactionSptByPrepared` 只改寫各列 `PGA` 再接續 `liqFS` 以後各步.前段(複製、清除應力、`AddPropsBasic`、`AddPropsAdv`、深度檢查、排序、`liqParams` 之地下水位、深度與孔隙參數、垂直應力、`Mw`、振動形式)皆不讀 PGA,唯 `getPGA` 讀各列之 `PGA` 而寫回,即改寫之值.**前段任何一步改為讀 PGA(新增欄位、改公式)時,本共用即不成立**,須把該步移到 `liqFS` 之後或改回逐 PGA 計算.前段拋錯者(`cap.prepared` 不存在)其後各 PGA 皆照原流程(含 console 輸出次數).
 5. **熱路徑上與 wsemi 函數等價之字串判斷可改原生寫法**,註解寫明等價依據:`isStrStartWith(k, t)` ≡ `strleft(k, size(t)) === t`、`isStrEndWith(k, t)` ≡ `strright(k, size(t)) === t`(`t` 為非空 ASCII 字串).排序欄位每列只以 `each` 取一次鍵值(`kvs`)供各次遍歷共用.
 6. **浮點運算之次序不得改變**;不改 PGA 之掃描方式(不二分、不提前結束,`ltdtRes` 保留完整筆數).
@@ -322,7 +330,7 @@
 
 1. 使用者傳入之 opt 一律以 `getOptReader`(變數名 `ro`)讀取,不用 lodash `get`、解構或點號.
 2. `ro(key, def, check, desc)` **必帶 check**(不給 check 一律回 def,等於該鍵永遠失效).數值鍵 `ro.num`(`isenum`,`'0x10'`、`Infinity` 無效),整數鍵 `ro.int`(`iseint`);字串、函數、布林、列舉、陣列各給對應之 check(陣列連元素一起判).
-3. 決定資料口徑之鍵(`unitSvSvp`)經 `src/lib/_num.mjs` 之 `readUnitSvSvp(ro, { required })`(`ro.strict`);CPT 與垂直應力 `required: true`,SPT 液化 `required: false`(取 `'kPa'`).
+3. 決定資料口徑之鍵(`unitSvSvp`)經 `src/lib/_num.mjs` 之 `readUnitSvSvp(ro, { required, def })`(`ro.strict`);CPT 與垂直應力 `required: true`,SPT 液化 `required: false`(取 `'kPa'`),`calcCpt` 之 `stress` 為 `required: false`、`def: 'MPa'`.
 4. 同一讀取器同一鍵只讀一次;無效時另取預設之鍵須沿用同一取值者(如 `rsatIni`)於入口讀一次再傳入,不在下層重讀.迭代(`calcCptUnitWeight`)與逐列(`calcCpt`)之處各自建讀取器重讀,同舊版.
 5. 向下展開整份 opt 時,只在 `ro.opt === 'object'` 時展開(`{ ...(ro.opt === 'object' ? opt : {}), … }`),否則非一般物件之鍵經展開復活.
 6. 套件內部建構之 cfg 若以解構讀且鍵可能缺,先鋪預設(`{ …預設, ...cfg }`),使解構只讀自有屬性.

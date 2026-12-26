@@ -60,6 +60,7 @@ describe(`calcLiquefactionSpt`, function() {
         let r = calcLiquefactionSpt(rowsIn1, methods, opt)
         let rr = JSON.parse(JSON.stringify(resOut1))
         rr.ltdt[0].err = 'Error: 第 0 樣本乾單位重(rd)非數值: '
+        rr.dtRes.errLayers = 'depth[0.000-2.025]: Error: 第 0 樣本乾單位重(rd)非數值:' //各層提示之彙總(帳本R-LIQ-OWNER-01〈已裁示之例外〉)
         // r = gv(r)
         // rr = gv(rr)
         assert.strict.deepStrictEqual(r, rr)
@@ -67,7 +68,8 @@ describe(`calcLiquefactionSpt`, function() {
 
     it(`should return resOut2 when calcLiquefactionSpt(rowsIn2, ${JSON.stringify(methods)}), ${JSON.stringify(opt)})`, function() {
         let r = calcLiquefactionSpt(rowsIn2, methods, opt)
-        let rr = resOut2
+        let rr = JSON.parse(JSON.stringify(resOut2))
+        rr.dtRes.errLayers = '' //各層提示之彙總(帳本R-LIQ-OWNER-01〈已裁示之例外〉)
         // r = gv(r)
         // rr = gv(rr)
         assert.strict.deepStrictEqual(r, rr)

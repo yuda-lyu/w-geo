@@ -148,7 +148,7 @@ function buildSvsAndSvps(ltdt, opt = {}) {
 
         //sv, svp(kN/m2)
         svs.push([v[keyDepth], v.sv])
-        svps.push([v[keyDepth], Math.min(v.svpUsual, v.svpDesign)]) //選svpUsual與svpDesign較小值, 偏保守
+        svps.push([v[keyDepth], Math.min(v.svpUsual, v.svpDesign)]) //選svpUsual與svpDesign較小值(液化分析之安全係數不一定因此較小)
 
         //rd, rsat(kN/m3)
         let vv = get(rs, k)
