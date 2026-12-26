@@ -49,7 +49,7 @@
 - `calcDepthStartEndByGroup` 兩相鄰樣本深度皆約 `1e308` 以上時內部 `(dc0 + dc1) / 2` 溢位為 `Infinity` 使 `judge` throw:刻意不修(無實務意義),已記 README〈Breaking changes〉(R-JUDGE-FINITE-01 已知限制 1).
 - 舊命名之測試檔(無 `unit-`／`api-` 前綴)與部分函數無獨立測試檔(見上表):未動,屬既有狀況.
 - 未發布:`dist/`、`docs/` 為發布時自動產製,本輪未重編.
-- 液化分析改後之耗時以各方法之實際計算為主(`sptNJRA`、`sptSettlement`,其內 wsemi `interp1` 約占 1/4),屬 wsemi 之部分已記 `sgud/feedback/feedback.md`,未改.
+- 液化分析改後之耗時以各方法之實際計算為主(`sptJRA`、`sptSettlement`,其內 wsemi `interp1` 約占 1/4),屬 wsemi 之部分已記 `sgud/feedback/feedback.md`,未改.
 - `calcLiquefactionSptForCriticalPga` 會就地補齊呼叫端層物件之 `FC`、`rd`、`rsat`、`N60`、`soilClassification`,且回傳之 `ltdt` 即呼叫端之物件:1.2.49 即如此,刻意不改(語意不變);其餘液化相關公開函數不修改輸入.
 - 排程第 1070 項第 b 輪:批 1(opt 讀取統一)已發布(1.2.75);批 2a(非液化函數之位置參數與資料欄由 `isnum`→`isenum`)、批 2b(訊息固定句型等)已提交(`55088d6`,version 1.2.76);批 3(液化分析之數值判定與 opt 讀取)已提交(`f9bac6b`).
 - 批 3 改檔時看到、未修之既有狀況(範圍外):`cptShibata1988` 於有效輸入亦得 `FS非數字`;`vsAndrus`、`vsNCEER` 之安全係數為 `''`;`vsHBF` 之安全係數與 `Vs` 無關;`calc` 之某層 `rd` 與 `rsat` 同為約 `1e308` 時不終止(當時新舊版皆然;已由 ge1094b 之 `relaPorous` 次數上限解除,現回傳且該層及其下安全係數為 `''`,`unit-liqIntegration` F 有案).上列之 `cptShibata1988`、`vsAndrus`、`vsNCEER` 已於 2026-12-15 ge1094c 依文獻定義修正(R-LIQ-LIT-01;原因為以兩個引數呼叫 lodash `max`),`vsHBF` 之 FS 與 `Vs` 無關已於 2026-12-15 vh1232 依論文改正(見 R-LIQ-LIT-01 規則 4);原列之「VS 不輸出各方法欄位」「VS 各方法每次 `console.log`」「`calcVerticalStress` 之錯誤列不保留 `err`」「MPa 時字串應力不換算」「SPT 只給 `sv`、`svp`」已於 2026-12-15 ge1094b 處理(見 R-LIQ-INTEG-01;其中「SPT 只給 `sv`、`svp`」之補值已於 2026-12-16 撤銷).
@@ -66,6 +66,8 @@
 - 2026-12-26 改檔時看到、未修之既有狀況(範圍外):`calcCptUnitWeight` 之 `u0` 以輸入之 `depth` 計算而輸出之 `depth` 為起訖中點,兩者深度可不同;CPT 液化輸出之 `u0` 恆為 MPa,而 `unitSvSvp` 為 `kPa` 時 `sv`、`svp` 為 kPa;`calcCptVelocityShear` 之 `_svp` 固定當 MPa;`calcEstmVerticalStress` 全部無單位重且自訂 `keyRd`、`keyRsat` 時兩欄為 `undefined`.
 
 ## 最近一次驗證
+
+2026-12-26(方法更名,在 1.2.90 之上):R-LIQ-METHOD-01;`sptNJRA1996`、`sptNJRA2017` 更名為 `sptJRA1996`、`sptJRA2017`,新增 `unit-liqMethods` 8 案;全套(`quiet-run --lock`,平行)8007 通過/0 失敗/0 略過;凍結檔未重產,讀入時以固定對照換名並釘住換名筆數(`test/tools/liqOldNames.mjs`);與 1.2.90 以合成資料對拍 3700 次,換名後 0 處不同.
 
 2026-12-26(核定之七項,在 1.2.89 之上):R-LIQ-OWNER-01〈已裁示之例外〉;新增 `unit-liqErrLayers` 45 案、`unit-stressUnit` 35 案(對改前之 `src` 59 紅/14 綠,綠者為不變之對照;改後 73 綠),`unit-numJudge` 1 案依新規格改寫;全套(`quiet-run --lock`,平行)7999 通過/0 失敗/0 略過;凍結檔未重產:`unit-liquefactionFrozen`、`calcLiquefactionSpt`、`calcLiquefactionSptForCriticalPga` 共 19 案之期望由凍結值導出(`test/tools/liqKeptOwner.mjs`),各案筆數以 `nOwner` 釘住;逐點改回或改錯 45 項皆轉紅;新舊對拍(仿實務合成資料,另以 `liqDuel` 之對抗輸入):不應改變之範圍 0 處不同,有改變者皆屬核定之七項;臨界 PGA 對拍 500 組(有計算者 392 組),`err` 與 `calcLiquefactionSpt` 逐 PGA 之 `dtRes.err` 相符,其餘欄位逐位不變;獨立算式核對只給一個應力 20,000 組、CPT 之 `kPa` 30,000 點,0 處不符;eslint 改動檔 0 問題.
 

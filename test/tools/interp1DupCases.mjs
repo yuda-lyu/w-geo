@@ -44,10 +44,10 @@ let rowsPga0 = () => [
     { depthStart: 0, depthEnd: 2, depth: 1, soilClassification: 'SM', N60: 8, FC: 20, rsat: 19.5, PI: 0, D50: 0.2, D10: 0.02, PGA: 0, Mw: 7.5, waterLevelUsual: 0, waterLevelDesign: 0 },
     { depthStart: 2, depthEnd: 4, depth: 3, soilClassification: 'SP', N60: 15, FC: 2, rsat: 20, PI: 0, D50: 0.2, D10: 0.02, PGA: 0, Mw: 7.5, waterLevelUsual: 0, waterLevelDesign: 0 },
 ]
-let methods = ['sptSeed', 'sptHBF2012', 'sptHBF2017', 'sptNCEER', 'sptNJRA1996', 'sptNJRA2017', 'sptTY']
+let methods = ['sptSeed', 'sptHBF2012', 'sptHBF2017', 'sptNCEER', 'sptJRA1996', 'sptJRA2017', 'sptTY']
 let msgTS = (N160) => `CSR[0]<=0; Volumetric Strain(Tokimatsu And Seed): 出現外插情形 N160=${N160} > N160Max=0，依照CSR=0並給予最小體積應變vstr=0.1%`
 let expPga0 = (stl, N160Std, N160Jp, errSeed = '') => Object.fromEntries(methods.map((m) => {
-    let N160 = m.startsWith('sptNJRA') || m === 'sptTY' ? N160Jp : N160Std
+    let N160 = m.startsWith('sptJRA') || m === 'sptTY' ? N160Jp : N160Std
     return [m, [0.1, stl, (m === 'sptSeed' ? errSeed : '') + msgTS(N160)]]
 }))
 

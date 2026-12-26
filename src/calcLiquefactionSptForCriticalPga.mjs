@@ -193,8 +193,8 @@ function calcCriticalPga(ltdt, PGA, methods, cfg, cap) {
     }
     let ltdtTemp = r.ltdt
     let dtRes = r.dtRes
-    // console.log('r.ltdt[sptNJRA2017-FS]', map(r.ltdt, 'sptNJRA2017-FS'))
-    // console.log('ltdt[sptNJRA2017-FS]', map(ltdt, 'sptNJRA2017-FS')) //測試calcLiq無法修改原始ltdt, 裡面會沒有液化分析結果, 故無法使用記憶體共享加速
+    // console.log('r.ltdt[sptJRA2017-FS]', map(r.ltdt, 'sptJRA2017-FS'))
+    // console.log('ltdt[sptJRA2017-FS]', map(ltdt, 'sptJRA2017-FS')) //測試calcLiq無法修改原始ltdt, 裡面會沒有液化分析結果, 故無法使用記憶體共享加速
     // console.log('r.dtRes', r.dtRes)
 
     //要等液化分析完才有欄位
@@ -289,7 +289,7 @@ function mergeErrsCalc(errs) {
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefactionSptForCriticalPga.test.mjs Github}
  * @memberOf w-geo
  * @param {Array} ltdt 輸入各土層數據陣列，各數據為物件，欄位同calcLiquefactionSpt；會就地補齊FC、rd、rsat、N60、soilClassification
- * @param {Array} methods 輸入方法名稱字串陣列，例如['sptHBF2017','sptNJRA2017']
+ * @param {Array} methods 輸入方法名稱字串陣列，例如['sptHBF2017','sptJRA2017']
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {Number} [opt.Mw=6.8] 輸入地震矩規模數字，未給取6.8，給了而非有效數字即拋錯，預設6.8
  * @param {Number} [opt.waterLevelUsual=0] 輸入常時地下水位數字，單位m，未給或非有效數字取0，預設0

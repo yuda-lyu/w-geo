@@ -23,7 +23,7 @@ export function rngOf(seed) {
 }
 
 let USCS = ['SM', 'SP', 'ML', 'CL', 'SC', 'GP', 'GW', 'SW', 'MH', 'CH', 'OL', 'SP-SM', 'SM-ML', 'CL-ML', '']
-let SPT_METHODS = ['sptSeed', 'sptHBF2012', 'sptHBF2017', 'sptNCEER', 'sptNJRA1996', 'sptNJRA2017', 'sptTY']
+let SPT_METHODS = ['sptSeed', 'sptHBF2012', 'sptHBF2017', 'sptNCEER', 'sptJRA1996', 'sptJRA2017', 'sptTY']
 let CPT_METHODS = ['cptHBF2012', 'cptHBF2017', 'cptHBF2021', 'cptNCEER1997', 'cptRobertson2009', 'cptJuang2002', 'cptKuAndJuang2012', 'cptOlsen1997', 'cptShibata1988']
 
 //asStr, 部分數值以數字字串給(實務資料常見)
@@ -171,7 +171,7 @@ function genSptRow(r, i, ds, de, feat) {
         feat.sptKey = true
     }
     if (r.p(0.03)) {
-        v['sptNJRA2017-errNote'] = `備註${i}` //以方法名開頭且'-err'不在末尾之鍵
+        v['sptJRA2017-errNote'] = `備註${i}` //以方法名開頭且'-err'不在末尾之鍵
         feat.methodKey = true
     }
     if (r.p(0.02)) {
@@ -267,7 +267,7 @@ function genMethodsSpt(r, feat) {
     let ms = []
     let k = r.pick([1, 1, 1, 2, 3])
     if (r.p(0.4)) {
-        ms.push('sptNJRA2017')
+        ms.push('sptJRA2017')
     }
     while (ms.length < k) {
         let m = r.pick(SPT_METHODS)
@@ -578,7 +578,7 @@ export function genExtractErr(seed) {
     let r = rngOf(seed * 49979687 + 5)
     let feat = {}
     let n = r.pick([0, 1, r.int(2, 8), r.int(2, 30)])
-    let kErrs = ['sptNJRA2017-err', 'sptHBF2017-err', 'cptHBF2012-err']
+    let kErrs = ['sptJRA2017-err', 'sptHBF2017-err', 'cptHBF2012-err']
     let rows = []
     let ds = 0
     for (let i = 0; i < n; i++) {

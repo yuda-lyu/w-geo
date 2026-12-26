@@ -2310,8 +2310,8 @@ function sptNCEER({ noLiqueMode = 'new', waterLevelDesign, soilClassification, d
  * @example
  * 待補充
  */
-function sptNJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClassification, vibrationType, depth, N60, FC, PI, D50, D10, sv, svpUsual, svpDesign, PGA }) {
-    //NJRA(ver=1996,2017)
+function sptJRA({ ver = '1996', noLiqueMode = 'new', waterLevelDesign, soilClassification, vibrationType, depth, N60, FC, PI, D50, D10, sv, svpUsual, svpDesign, PGA }) {
+    //JRA(ver=1996,2017)
     let err = []
     let rrd = ''
     let N72 = ''
@@ -7035,14 +7035,14 @@ let methodLiques = {
             return sptHBF(row)
         },
         sptNCEER,
-        // sptNJRA,
-        sptNJRA1996: (row) => {
+        // sptJRA,
+        sptJRA1996: (row) => {
             row = { ...row, ver: '1996' }
-            return sptNJRA(row)
+            return sptJRA(row)
         },
-        sptNJRA2017: (row) => {
+        sptJRA2017: (row) => {
             row = { ...row, ver: '2017' }
-            return sptNJRA(row)
+            return sptJRA(row)
         },
         sptTY,
     },
@@ -7635,19 +7635,16 @@ function liquefactionCore(kind, rows, opt, ctrl) {
         }
 
         //各種液化方法
-        each(ms, (m) => {
+        each(ms, (m, im) => {
 
-            //kpMethod
-            let kpMethod = get(methodLiques, kind, {})
+            //check, 只認自有鍵; 訊息以序號指出是哪一個, 不回顯輸入之方法名(V20)
+            let kpMethod = methodLiques[kind]
+            if (!Object.hasOwn(kpMethod, m)) {
+                throw new Error(`invalid methods[${im}]: must be one of ${map(keys(kpMethod), (k) => `'${k}'`).join(', ')}`)
+            }
 
             //func
-            let func = get(kpMethod, m, null) //methodLiques[kind][m]
-
-            //check
-            if (!isfun(func)) {
-                //拋錯前不回顯輸入之方法名(V20, 排程第1070項b輪批3); 訊息字面本輪不改
-                throw new Error(`func is not a function`)
-            }
+            let func = kpMethod[m]
 
             //func
             let r = func(row)

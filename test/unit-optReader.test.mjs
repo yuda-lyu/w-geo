@@ -1007,9 +1007,9 @@ describe(`opt reading(getOptReader)`, function() {
             }
         })
 
-        it(`calcLiquefactionSpt: without Mw, the NJRA rows carry an empty Mw`, function() {
+        it(`calcLiquefactionSpt: without Mw, the JRA rows carry an empty Mw`, function() {
             let rows = readJson('calcLiquefactionSpt-rowsIn1.json').slice(0, 5).map((v) => ({ ...v, Mw: undefined, PGA: undefined }))
-            let r = silentSync(() => calcLiquefactionSpt(rows, ['sptNJRA2017'], { PGA: 0.3 }))
+            let r = silentSync(() => calcLiquefactionSpt(rows, ['sptJRA2017'], { PGA: 0.3 }))
             assert.ok(r.ltdt.length === 5 && r.ltdt.every((v) => v.Mw === ''), 'Mw must be an empty string')
         })
 

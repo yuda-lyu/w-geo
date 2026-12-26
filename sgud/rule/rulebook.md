@@ -7,6 +7,7 @@
 | 條目 | 內容 | 位置 |
 | --- | --- | --- |
 | **R-LIQ-OWNER-01** | **液化計算邏輯屬業主,非業主要求不改**:判定條件與次序、門檻、公式、預設值、缺值與算不出時之處置(PL 跳過、應力缺單位重之層其下照累計)、彙總規則;重構等改動之結果至多差浮點末位,以逐版對拍(含仿實務資料)證明,不得改測試輸入或期望值掩蓋差異(使用者 2026-12-16 裁示;**本帳本之其他條目與之衝突時以本條為準**) | 本檔 |
+| R-LIQ-METHOD-01 | 液化方法之名稱固定,更名即破壞性變更;不認得之方法名指出序號並列出可用者;依方法名分流以明確清單比對 | 本檔 |
 | R-JUDGE-FINITE-01 | 送入 wsemi `judge` 之運算元須為有限數:取自資料之值先以有效數字判定,非有效數字走非數字分支(2026-10-31,wsemi 1.9.35～1.9.36 `judge` 改以 `isenum` 判定且容差改 12 位有效數字;2026-12-12 規則 1 由「先 `cdbl`」改) | 本檔 |
 | R-NUM-JUDGE-01 | 位置參數與資料欄以有效數字(`isenum`)判定;計算所得值刻意不套(2026-12-12,排程第 1070 項 b 輪批 2a 非液化函數;同日批 3 擴及液化:方法參數、`calc` 之三段取值與應力閘門、SPT 液化之資料欄與 `PGA`/`Mw`/水位、`calcVerticalStress` 之 `rd`/`rsat`,熱路徑以 `isFinNum`) | 本檔 |
 | R-MSG-V19-01 | 非液化函數之錯誤訊息固定句型 `invalid <名>: must be <條件>` 且不帶輸入值、拋錯前不回顯輸入;計算所得值之診斷訊息刻意不改;液化輸出內之傳遞文字以 `mapE4` 導出期望(2026-12-12,排程第 1070 項 b 輪批 2b) | 本檔 |
@@ -64,6 +65,19 @@
   - `test/unit-liqOwnerFrozen.test.mjs`(86 案):仿實務資料(有效值為主;含缺 `rd`、缺 `rsat`、缺 `N60`、回填、岩石、空白分類)之 40 孔含 `rd`、40 孔缺 `rd`、5 孔臨界 PGA,各法之 FS、PL、H1PL、H1、stlTS、stlIY、CRR、CSR 與 `sv`、`svpUsual`、`svpDesign` 與 `test/unit-liqOwnerFrozen.json` 比對(凍結值取 12 位有效數字,相對誤差 ≤1e-9);另 1 案守門資料之鑑別力(缺 `rsat` 而 `sv` 為 `''` 且其下仍有應力之孔、20 m 內 `FS` 為 `''` 之層之 PL 沿用其上之值而其下再增加者,各須達下限).期望值由 `test/tools/liqOwnerFrozenMake.mjs` 以**業主認可之版本(現為 1.2.78)之發布包 dist** 產生(孔之產生器為 `test/tools/liqGenReal.mjs`),該檔頭聲明:業主要求改變時,先於本條〈已裁示之例外〉登記.
   - `test/unit-liquefactionFrozen.test.mjs` 之比對:凍結值(1.2.49)不重產、不新增例外;僅以 `test/tools/liqKeptVs.mjs` 於比對前移除已保留之項(錯誤層之 `err`、`MPa` 之 `''`)造成之差異,逐項列明於該檔;各案還原之筆數於該測試之 `nKept` 逐案釘住,未列之案須為 0.
   - 撤銷之三項另由 `test/unit-liqIntegration.test.mjs`(D、E)、`test/unit-liqPlUnevaluable.test.mjs`、`test/unit-liqNumJudge.test.mjs` 之 SPT 閘門案、`test/calcLiquefactionSpt.test.mjs` 鎖住;期望值為 1.2.78 之行為,改期望值須先依本條〈已裁示之例外〉登記.
+
+## R-LIQ-METHOD-01 液化方法之名稱與不認得之方法名
+
+### 規則
+
+1. SPT 之方法名固定為 `sptSeed`、`sptHBF2012`、`sptHBF2017`、`sptNCEER`、`sptJRA1996`、`sptJRA2017`、`sptTY`(2026-12-26 由 `sptNJRA*` 更名,只改名稱).方法名即輸出欄名之起首,更名即破壞性變更;不並存舊名.
+2. 不認得之方法名以 `invalid methods[<序號>]: must be one of …` 指出(V19;不回顯輸入,V20).只認方法物件之自有鍵,不得以 `get` 取用:原型鏈上之 `toString` 等會被當成方法執行.
+3. 依方法名分流者以明確清單比對,不得以包含字串判定(`calcLiquefactionSpt` 之 `methodsNoMw`).
+4. 凍結檔與標準答案檔不因更名重產:讀入時以 `test/tools/liqOldNames.mjs` 換名,並以固定筆數斷言;逐字比對序列化文字者把現行輸出換回舊名再比.
+
+### 測試對應
+
+`test/unit-liqMethods.test.mjs`(名稱、`Mw` 之需求、不認得之名稱、原始碼內無舊名).
 
 ## R-JUDGE-FINITE-01 送入 `judge` 之運算元須為有限數
 

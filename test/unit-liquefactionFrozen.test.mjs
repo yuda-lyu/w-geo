@@ -12,6 +12,7 @@ import { restoreVsKept } from './tools/liqKeptVs.mjs'
 import { stripDupState, takeErrLayers, isShortPga, withoutLastPga } from './tools/liqKeptOwner.mjs'
 import { takeErrCalc, checkErrCalc } from './tools/liqErrCalc.mjs'
 import * as G from './tools/liqGen.mjs'
+import { toOldNames } from './tools/liqOldNames.mjs'
 
 
 //規格(Gitea #232, 加速calcLiquefactionSptForCriticalPga之內部複製與共用計算):
@@ -108,7 +109,7 @@ describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
             //E2: unitSvSvp無效於入口拋固定訊息
             if (c.fn === 'critical' && unitBad.includes(c.seed)) {
                 assert.ok(g.args[2].unitSvSvp === 'xx', `seed ${c.seed} 之輸入unitSvSvp不是'xx', unitBad清單失效`)
-                let r = runOne(d.f, d.call, g.args)
+                let r = toOldNames(runOne(d.f, d.call, g.args))
                 assert.ok(r.err === msgUnitSvSvp, `拋錯不符: ${r.err}`)
                 assert.ok(r.logs === '', `console應無輸出`)
                 assert.ok(r.modified === false, `拋錯前不應修改輸入`)
@@ -120,12 +121,12 @@ describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
                 let e = pgaBad[c.seed]
                 assert.ok(!(Number(g.args[2][e.key]) > 0) && g.args[2][e.key] !== undefined, `seed ${c.seed} 之${e.key}不是非正值, pgaBad清單失效`)
                 let errs = null
-                let r = runOne(d.f, (f, a) => {
+                let r = toOldNames(runOne(d.f, (f, a) => {
                     let out = f(...a)
                     delete a[2][e.key]
                     errs = takeErrCalc(out)
                     return out
-                }, g.args)
+                }, g.args))
                 assert.ok(r.err === null, `不應拋錯: ${r.err}`)
                 checkErrCalc(errs, d.gen(c.seed).args)
                 assert.ok(sha(r.state) === e.state, `輸出或呼叫後之輸入與1.2.49(刪鍵後)不同`)
@@ -136,7 +137,7 @@ describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
             let tally = { err: 0, zero: 0, dup: 0 }
             let short = c.fn === 'critical' && isShortPga(g.args[2].pgaMax, g.args[2].pgaSlice)
             let errs = null
-            let r = runOne(d.f, (f, a) => {
+            let r = toOldNames(runOne(d.f, (f, a) => {
                 let out = short ? withoutLastPga((t) => d.call(f, t), a) : d.call(f, a)
                 if (c.fn === 'spt') {
                     assert.ok(typeof takeErrLayers(out.dtRes) === 'string', `dtRes須有errLayers`)
@@ -145,7 +146,7 @@ describe(`液化分析之結果與1.2.49凍結值逐字相同`, function() {
                     errs = takeErrCalc(out)
                 }
                 return restoreVsKept(c.fn, a, out, tally)
-            }, g.args)
+            }, g.args))
             if (errs !== null) {
                 checkErrCalc(errs, d.gen(c.seed).args)
             }

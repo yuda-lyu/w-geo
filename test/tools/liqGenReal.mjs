@@ -77,7 +77,7 @@ export function genHole(seed, opt = {}) {
 }
 
 
-export let SPT_METHODS = ['sptHBF2012', 'sptHBF2017', 'sptNCEER', 'sptNJRA1996', 'sptNJRA2017', 'sptSeed', 'sptTY']
+export let SPT_METHODS = ['sptHBF2012', 'sptHBF2017', 'sptNCEER', 'sptJRA1996', 'sptJRA2017', 'sptSeed', 'sptTY']
 
 let range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
 

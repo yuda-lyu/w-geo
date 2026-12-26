@@ -2,6 +2,7 @@ import fs from 'fs'
 import assert from 'assert'
 import calcLiquefactionSptForCriticalPga from '../src/calcLiquefactionSptForCriticalPga.mjs'
 import { stripDupErr } from './tools/liqKeptOwner.mjs'
+import { readRenamed } from './tools/liqOldNames.mjs'
 
 
 //stripDup, 期望值之'<方法>-err'去除重複加註之最末層深度(帳本R-LIQ-OWNER-01〈已裁示之例外〉之「各層提示之彙總」), json不重產
@@ -37,16 +38,14 @@ describe(`calcLiquefactionSptForCriticalPga`, function() {
     let j
     j = fs.readFileSync('./test/calcLiquefactionSptForCriticalPga-rowsIn1.json', 'utf8')
     let rowsIn1 = JSON.parse(j)
-    j = fs.readFileSync('./test/calcLiquefactionSptForCriticalPga-resOut1.json', 'utf8')
-    let resOut1 = JSON.parse(j)
+    let resOut1 = readRenamed('./test/calcLiquefactionSptForCriticalPga-resOut1.json', 3232)
     j = fs.readFileSync('./test/calcLiquefactionSptForCriticalPga-rowsIn2.json', 'utf8')
     let rowsIn2 = JSON.parse(j)
-    j = fs.readFileSync('./test/calcLiquefactionSptForCriticalPga-resOut2.json', 'utf8')
-    let resOut2 = JSON.parse(j)
+    let resOut2 = readRenamed('./test/calcLiquefactionSptForCriticalPga-resOut2.json', 3232)
 
     let methods = [
         'sptHBF2017',
-        'sptNJRA2017',
+        'sptJRA2017',
     ]
 
     let opt = {

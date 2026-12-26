@@ -12,6 +12,10 @@ import { calcLiquefactionExtractErrLastone, joinErrLayers } from './calcLiquefac
 import calcLiquefactionAddErr from './calcLiquefactionAddErr.mjs'
 
 
+//methodsNoMw, 公式不用Mw之方法, 未給Mw時不於此拋錯
+let methodsNoMw = ['sptJRA1996', 'sptJRA2017']
+
+
 //buildDtRes, 由液化分析後之各列組成彙總列dtRes: 最下列加上各層錯誤欄位之合併
 //dtRes.errLayers: 各層提示(各列之err, 含輸入所帶者)加註深度後之彙總, 無提示則為空字串; dtRes.err: 只於計算過程有錯(errTemp非空字串)時有內容, 為各層提示與該錯誤之合併, 否則為空字串
 function buildDtRes(ltdt, errTemp) {
@@ -66,11 +70,7 @@ function calcLiquefactionSptCore(ltdt, methods, opt, cap) {
     let needMw = false
     let cneedMw = ''
     each(methods, (m) => {
-        if (m.indexOf('JRA') >= 0) {
-            // needPga = true
-            // cneedPga = m
-        }
-        else {
+        if (!methodsNoMw.includes(m)) {
             needMw = true
             cneedMw = m
         }
@@ -202,10 +202,10 @@ function calcLiquefactionSptByPrepared(cap, PGA) {
  * Unit Test: {@link https://github.com/yuda-lyu/w-geo/blob/master/test/calcLiquefactionSpt.test.mjs Github}
  * @memberOf w-geo
  * @param {Array} ltdt 輸入各土層數據陣列，各數據為物件，可含起始深度(depthStart，單位m)、結束深度(depthEnd，單位m)、土壤分類(soilClassification)、N60、FC、PI、D50、D10、乾單位重(rd，單位kN/m3)、飽和單位重(rsat，單位kN/m3)等；不修改輸入
- * @param {Array} methods 輸入方法名稱字串陣列，例如['sptHBF2017','sptNJRA2017']
+ * @param {Array} methods 輸入方法名稱字串陣列，例如['sptHBF2017','sptJRA2017']
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {Number} opt.PGA 輸入設計地表最大水平加速度數字，單位g，必給，未給或非有效數字即拋錯
- * @param {Number} [opt.Mw=''] 輸入地震矩規模數字，所選方法含非JRA者時必給，未給或非有效數字即拋錯，預設''
+ * @param {Number} [opt.Mw=''] 輸入地震矩規模數字，所選方法含非JRA者時必給，未給或非有效數字即拋錯；只含JRA者未給時不拋錯，但仍無法計算而原因記於dtRes.err，預設''
  * @param {Number} [opt.waterLevelUsual=0] 輸入常時地下水位數字，單位m，未給或非有效數字取0，預設0
  * @param {Number} [opt.waterLevelDesign=0] 輸入設計地下水位數字，單位m，未給或非有效數字取0，預設0
  * @param {String} [opt.unitSvSvp='kPa'] 輸入應力單位字串，可選'kPa'或'MPa'，給了其他值即拋錯，預設'kPa'

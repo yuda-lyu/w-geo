@@ -104,8 +104,8 @@ let methodCases = [
     { kind: 'SPT', m: 'sptHBF2012', base: baseSpt, keys: [...kSptCommon, 'PI'] },
     { kind: 'SPT', m: 'sptHBF2017', base: baseSpt, keys: [...kSptCommon, 'PI'] },
     { kind: 'SPT', m: 'sptNCEER', base: baseSpt, keys: kSptCommon },
-    { kind: 'SPT', m: 'sptNJRA1996', base: baseNjra, keys: ['depth', 'waterLevelDesign', 'N60', 'FC', 'PI', 'D50', 'D10', 'vibrationType', 'svpUsual', 'svpDesign', 'sv', 'PGA'] },
-    { kind: 'SPT', m: 'sptNJRA2017', base: baseNjra, keys: ['depth', 'waterLevelDesign', 'N60', 'FC', 'PI', 'D50', 'D10', 'vibrationType', 'svpUsual', 'svpDesign', 'sv', 'PGA'] },
+    { kind: 'SPT', m: 'sptJRA1996', base: baseNjra, keys: ['depth', 'waterLevelDesign', 'N60', 'FC', 'PI', 'D50', 'D10', 'vibrationType', 'svpUsual', 'svpDesign', 'sv', 'PGA'] },
+    { kind: 'SPT', m: 'sptJRA2017', base: baseNjra, keys: ['depth', 'waterLevelDesign', 'N60', 'FC', 'PI', 'D50', 'D10', 'vibrationType', 'svpUsual', 'svpDesign', 'sv', 'PGA'] },
     { kind: 'SPT', m: 'sptTY', base: baseSpt, keys: kSptCommon, defKeys: ['a', 'n', 'Cr', 'Cs'] },
     { kind: 'CPT', m: 'cptHBF2012', base: baseCpt, keys: kCptCommon, ovKeys: ['svp'] },
     { kind: 'CPT', m: 'cptHBF2017', base: baseCpt, keys: kCptCommon, ovKeys: ['svp'] },
@@ -257,7 +257,7 @@ describe(`unit-liqNumJudge: calcLiquefaction.calc 之取值三段與閘門(N1、
         { kind: 'SPT', key: 'waterLevelDesign', optv: 2, rows: rowsSpt, opt: { PGA: 0.3, Mw: 7, methods: ['sptHBF2017'] } },
         { kind: 'SPT', key: 'Mw', optv: 7.1, rows: rowsSpt, opt: { PGA: 0.3, methods: ['sptHBF2017'] } },
         { kind: 'SPT', key: 'PGA', optv: 0.25, rows: rowsSpt, opt: { Mw: 7, methods: ['sptHBF2017'] } },
-        { kind: 'SPT', key: 'vibrationType', optv: 2, rows: rowsSpt, opt: { PGA: 0.3, Mw: 7, methods: ['sptNJRA2017'] } },
+        { kind: 'SPT', key: 'vibrationType', optv: 2, rows: rowsSpt, opt: { PGA: 0.3, Mw: 7, methods: ['sptJRA2017'] } },
         { kind: 'CPT', key: 'coe_a', optv: 0.7, rows: rowsCpt, opt: { PGA: 0.3, Mw: 7, methods: ['cptHBF2012'] } },
     ]
     for (let t of tri) {
@@ -299,7 +299,7 @@ describe(`unit-liqNumJudge: calcLiquefaction.calc 之取值三段與閘門(N1、
     let optDef = [
         { kind: 'SPT', key: 'waterLevelUsual', def: 0, rows: rowsSpt, opt: { PGA: 0.3, Mw: 7, methods: ['sptHBF2017'] } },
         { kind: 'SPT', key: 'waterLevelDesign', def: 0, rows: rowsSpt, opt: { PGA: 0.3, Mw: 7, methods: ['sptHBF2017'] } },
-        { kind: 'SPT', key: 'vibrationType', def: 1, rows: rowsSpt, opt: { PGA: 0.3, Mw: 7, methods: ['sptNJRA2017'] } },
+        { kind: 'SPT', key: 'vibrationType', def: 1, rows: rowsSpt, opt: { PGA: 0.3, Mw: 7, methods: ['sptJRA2017'] } },
         { kind: 'CPT', key: 'coe_a', def: 0.8, rows: rowsCpt, opt: { PGA: 0.3, Mw: 7, methods: ['cptHBF2012'] } },
     ]
     for (let t of optDef) {
@@ -369,9 +369,9 @@ describe(`unit-liqNumJudge: calcLiquefaction.calc 之取值三段與閘門(N1、
     })
 
     //V20: 指定不存在之方法時拋錯, 拋錯前不以console回顯輸入(方法名等)
-    it(`methods 含不存在之方法時拋 func is not a function, 且無任何 console 輸出(V20)`, function() {
+    it(`methods 含不存在之方法時指出其序號與可用之方法名, 不回顯該名, 且無任何 console 輸出(V20)`, function() {
         let c = capture(() => calcLiquefaction.calc('SPT', rowsSpt(), { unitSvSvp: 'kPa', PGA: 0.3, Mw: 7, methods: ['sptBad'] }))
-        assert.ok(c.err instanceof Error && c.err.message === 'func is not a function', '須拋func is not a function')
+        assert.ok(c.err instanceof Error && c.err.message === `invalid methods[0]: must be one of 'sptSeed', 'sptHBF2012', 'sptHBF2017', 'sptNCEER', 'sptJRA1996', 'sptJRA2017', 'sptTY'`, c.err?.message)
         assert.deepStrictEqual(c.logs, [])
     })
 
@@ -381,7 +381,7 @@ describe(`unit-liqNumJudge: calcLiquefaction.calc 之取值三段與閘門(N1、
 //calcLiquefactionSpt之PGA、Mw(E甲)與資料欄(B13～B17), 夾具同既有之calcLiquefactionSpt測試
 let readJson = (fp) => JSON.parse(fs.readFileSync(fp, 'utf8'))
 let sptRows = () => readJson('./test/calcLiquefactionSpt-rowsIn1.json')
-let sptMethods = ['sptHBF2017', 'sptNJRA2017']
+let sptMethods = ['sptHBF2017', 'sptJRA2017']
 let sptOpt = { waterLevelUsual: 0.7, waterLevelDesign: 0.7, PGA: 0.32, Mw: 7.3, unitSvSvp: 'kPa' }
 let runSpt = (rows, opt) => {
     let c = capture(() => calcLiquefactionSpt(rows, sptMethods, opt))
@@ -437,8 +437,8 @@ describe(`unit-liqNumJudge: calcLiquefactionSpt(B13～B17)`, function() {
         delete y.Mw
         return y
     })
-    //訊息之方法名: PGA為最後一個需PGA之方法(各方法皆需), Mw為需Mw之方法(sptNJRA不需Mw)
-    let mNeed = { PGA: 'sptNJRA2017', Mw: 'sptHBF2017' }
+    //訊息之方法名: PGA為最後一個需PGA之方法(各方法皆需), Mw為需Mw之方法(sptJRA不需Mw)
+    let mNeed = { PGA: 'sptJRA2017', Mw: 'sptHBF2017' }
     for (let k of ['PGA', 'Mw']) {
         for (let v of NOT_NUM) {
             it(`B15～B17: opt.${k}=${lab(v)}(列無 ${k} 欄)拋 use method[${mNeed[k]}] but ${k} is not a number`, function() {
@@ -629,8 +629,8 @@ describe(`unit-liqNumJudge: 改動行上之既有門檻、轉值之下游與閘�
         })
     }
 
-    //sptNJRA之砂礫分界: D50以isFinNum判定後以Number(D50)<2判砂
-    for (let m of ['sptNJRA1996', 'sptNJRA2017']) {
+    //sptJRA之砂礫分界: D50以isFinNum判定後以Number(D50)<2判砂
+    for (let m of ['sptJRA1996', 'sptJRA2017']) {
         it(`${m}: D50<2 為砂、D50>=2 為礫(1.99、'1.99' 同砂之結果; 2、'2' 不同於砂)`, function() {
             let fsOf = (D50) => callMethod('SPT', m, { ...baseNjra(), D50 }).FS
             let sand = fsOf(0.2)
@@ -665,7 +665,7 @@ describe(`unit-liqNumJudge: 改動行上之既有門檻、轉值之下游與閘�
     //calc之opt: 未給(不含鍵、undefined、null)之選配鍵, opt.debug時不得警告(只在給了而無效時警告)
     it(`calc: opt.debug 時未給(不含鍵、undefined、null)之選配 opt 鍵不警告`, function() {
         let msgs = []
-        calc('SPT', rowsSpt(), { PGA: 0.3, Mw: 7, methods: ['sptNJRA2017'], waterLevelUsual: undefined, waterLevelDesign: null, debug: true, funLog: (msg) => msgs.push(msg) })
+        calc('SPT', rowsSpt(), { PGA: 0.3, Mw: 7, methods: ['sptJRA2017'], waterLevelUsual: undefined, waterLevelDesign: null, debug: true, funLog: (msg) => msgs.push(msg) })
         calc('CPT', rowsCpt(), { PGA: 0.3, Mw: 7, methods: ['cptHBF2012'], coe_a: null, debug: true, funLog: (msg) => msgs.push(msg) })
         assert.deepStrictEqual(msgs, [])
     })

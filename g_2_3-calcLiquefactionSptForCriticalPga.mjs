@@ -49,7 +49,7 @@ function calc(k) {
 
     let methods = [
         'sptHBF2017',
-        'sptNJRA2017',
+        'sptJRA2017',
     ]
 
     let opt = {

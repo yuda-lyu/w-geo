@@ -235,6 +235,14 @@ SPT 液化之錯誤與提示分三種欄位，`calcLiquefactionSpt` 於 `dtRes`�
 | `errLayers` | 各層 `err`(輸入所帶之文字與前處理之提示)加註深度後之彙總，各層之文字整段保留；計算出錯者只含輸入所帶之文字 | 以 `keysPick: ['errLayers']` 取出 |
 | `<方法>-err` | 該方法於各層之提示加註深度後之彙總 | 恆有 |
 
+### 液化方法 sptNJRA1996、sptNJRA2017 更名為 sptJRA1996、sptJRA2017(1.2.90 之後之版本)
+
+只改名稱，公式、判定與數值不變；不並存舊名。須改：
+
+- 傳入之方法名：`sptNJRA1996`、`sptNJRA2017` 改為 `sptJRA1996`、`sptJRA2017`；直接取用 `calcLiquefaction.mLiques.SPT` 者亦同。
+- 輸出欄名：`sptNJRA2017-FS`、`sptNJRA2017-PL` 等以方法名起首之欄隨之改為 `sptJRA2017-…`；已存之成果須自行換名。
+- 不認得之方法名：訊息由 `func is not a function` 改為 `invalid methods[<序號>]: must be one of 'sptSeed', …`(序號由 0 起，列出該分析種類之全部可用名稱，不回顯傳入之名稱)。`calcLiquefaction.calc` 仍為拋錯，`calcLiquefactionSpt` 仍記於 `dtRes.err`，`calcLiquefactionSptForCriticalPga` 記於 `err`。只認方法物件之自有鍵：`'toString'` 等原型鏈上之名稱亦視為不認得(舊版不報錯而輸出無意義之欄)。
+
 ### 相依 wsemi 升至 ^1.9.36(`judge`、`dig` 判定改變)
 
 - **深度比較之容差**：本套件以 wsemi `judge` 比較深度(起訖深度之連續、相等、先後)。`judge` 容差由固定 `1e-9` 改為 12 位有效數字(相對精度)：|x| 約 10～1000 與舊版同級，|x| ≥ 1000 較寬，|x| < 1 較嚴，且小於 `1e-9` 之小數不再歸零(如 `1e-11` 與 `0` 現可區分)。本套件全套測試執行中之 879,052 次 `judge` 呼叫，新舊版結果全部相同；一般深度(0.001～數百公尺)不受影響。

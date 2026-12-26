@@ -1,8 +1,8 @@
 import assert from 'assert'
-import fs from 'fs'
 import calcLiquefaction from '../src/calcLiquefaction.mjs'
 import calcLiquefactionSptForCriticalPga from '../src/calcLiquefactionSptForCriticalPga.mjs'
 import { ownerCases, runCase, pickCase, genHole, sameValue, SPT_METHODS } from './tools/liqGenReal.mjs'
+import { readRenamed } from './tools/liqOldNames.mjs'
 
 
 //規格(sgud/rule/rulebook.md R-LIQ-OWNER-01): 液化分析之計算邏輯依業主認可之版本(現為 1.2.78), 重構等改動之結果至多差浮點末位(相對差≤1e-9)
@@ -10,7 +10,7 @@ import { ownerCases, runCase, pickCase, genHole, sameValue, SPT_METHODS } from '
 //輸入: test/tools/liqGenReal.mjs之仿實務鑽孔合成資料(40孔給rd、40孔不給rd、5孔臨界PGA)
 //比對欄位: 各方法之FS、PL、H1PL、H1、stlTS、stlIY、CRR、CSR與sv、svpUsual、svpDesign; 臨界PGA之各方法state與failurePGA
 
-let frozen = JSON.parse(fs.readFileSync('test/unit-liqOwnerFrozen.json', 'utf8'))
+let frozen = readRenamed('test/unit-liqOwnerFrozen.json', 1480)
 let mod = { calcLiquefaction, calcLiquefactionSptForCriticalPga }
 
 

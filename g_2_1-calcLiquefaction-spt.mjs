@@ -55,7 +55,7 @@ function calc(k) {
         unitSvSvp: 'kPa',
         // methods: [
         //     'sptHBF2017',
-        //     'sptNJRA2017',
+        //     'sptJRA2017',
         // ],
     }
 

@@ -1,6 +1,7 @@
 import fs from 'fs'
 import calcLiquefaction from '../src/calcLiquefaction.mjs'
 import assertApprox from './tools/assertApprox.mjs'
+import { readRenamed } from './tools/liqOldNames.mjs'
 
 
 //註: 標準數據(rowsOut)內CRR75,CRR,FS,vstrIY,stlIY,PL等欄位, 其末位數字取決於JS引擎`**`(冪運算)之捨入結果,
@@ -16,12 +17,10 @@ describe(`calcLiquefaction`, function() {
     let j
     j = fs.readFileSync('./test/calcLiquefaction-spt-rowsIn1.json', 'utf8')
     let rowsIn1 = JSON.parse(j)
-    j = fs.readFileSync('./test/calcLiquefaction-spt-rowsOut1.json', 'utf8')
-    let rowsOut1 = JSON.parse(j)
+    let rowsOut1 = readRenamed('./test/calcLiquefaction-spt-rowsOut1.json', 598)
     j = fs.readFileSync('./test/calcLiquefaction-spt-rowsIn2.json', 'utf8')
     let rowsIn2 = JSON.parse(j)
-    j = fs.readFileSync('./test/calcLiquefaction-spt-rowsOut2.json', 'utf8')
-    let rowsOut2 = JSON.parse(j)
+    let rowsOut2 = readRenamed('./test/calcLiquefaction-spt-rowsOut2.json', 598)
 
     let opt = {
         // waterLevelUsual: 0.7,
@@ -36,8 +35,8 @@ describe(`calcLiquefaction`, function() {
     //         let ks = [
     //             'sptHBF2012',
     //             'sptHBF2017',
-    //             'sptNJRA1996',
-    //             'sptNJRA2017',
+    //             'sptJRA1996',
+    //             'sptJRA2017',
     //             'sptNCEER',
     //             'sptSeed',
     //             'sptTY',

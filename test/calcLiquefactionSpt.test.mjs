@@ -1,6 +1,7 @@
 import fs from 'fs'
 import assert from 'assert'
 import calcLiquefactionSpt from '../src/calcLiquefactionSpt.mjs'
+import { readRenamed } from './tools/liqOldNames.mjs'
 
 
 describe(`calcLiquefactionSpt`, function() {
@@ -8,16 +9,14 @@ describe(`calcLiquefactionSpt`, function() {
     let j
     j = fs.readFileSync('./test/calcLiquefactionSpt-rowsIn1.json', 'utf8')
     let rowsIn1 = JSON.parse(j)
-    j = fs.readFileSync('./test/calcLiquefactionSpt-resOut1.json', 'utf8')
-    let resOut1 = JSON.parse(j)
+    let resOut1 = readRenamed('./test/calcLiquefactionSpt-resOut1.json', 322)
     j = fs.readFileSync('./test/calcLiquefactionSpt-rowsIn2.json', 'utf8')
     let rowsIn2 = JSON.parse(j)
-    j = fs.readFileSync('./test/calcLiquefactionSpt-resOut2.json', 'utf8')
-    let resOut2 = JSON.parse(j)
+    let resOut2 = readRenamed('./test/calcLiquefactionSpt-resOut2.json', 322)
 
     let methods = [
         'sptHBF2017',
-        'sptNJRA2017',
+        'sptJRA2017',
     ]
 
     let opt = {
@@ -33,8 +32,8 @@ describe(`calcLiquefactionSpt`, function() {
     //         let ks = [
     //             'sptHBF2012',
     //             'sptHBF2017',
-    //             'sptNJRA1996',
-    //             'sptNJRA2017',
+    //             'sptJRA1996',
+    //             'sptJRA2017',
     //             'sptNCEER',
     //             'sptSeed',
     //             'sptTY',

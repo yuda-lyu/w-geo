@@ -516,7 +516,7 @@ describe(`unit-liqIntegration: E 只給sv、svp時(SPT、VS)不以svp補svpUsual
         getOptReader.resetWarned()
     })
 
-    let ms = ['sptSeed', 'sptHBF2012', 'sptHBF2017', 'sptNCEER', 'sptNJRA1996', 'sptTY']
+    let ms = ['sptSeed', 'sptHBF2012', 'sptHBF2017', 'sptNCEER', 'sptJRA1996', 'sptTY']
     let optBase = { PGA: 0.3, Mw: 7, methods: ms }
     let stress = (opt) => {
         let r = calc('SPT', rowsSpt(), { ...optBase, ...opt })
