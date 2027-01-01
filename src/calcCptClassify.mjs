@@ -3980,7 +3980,7 @@ function simplifyRamsey(iRamFrQt, iRamBqQt, opt = {}) {
         return returnZone ? iRamFrQt : cFrQt
     }
     else if (iRamFrQt === null && iRamBqQt !== null) {
-        return returnZone ? iRamFrQt : cBqQt
+        return returnZone ? iRamBqQt : cBqQt
     }
     else if (cFrQt !== cBqQt) {
         if (fsFirst) {
@@ -3991,7 +3991,7 @@ function simplifyRamsey(iRamFrQt, iRamBqQt, opt = {}) {
             let iRamFrQtIsSandy = iRamFrQt === 5 || iRamFrQt === 8 || iRamFrQt === 9
             let iRamBqQtIsSandy = iRamBqQt === 5 || iRamBqQt === 8 || iRamBqQt === 9
             if (iRamFrQtIsSandy && iRamBqQtIsSandy) {
-                return returnZone ? iRamFrQt : cBqQt //皆砂性故使用cBqQt
+                return returnZone ? iRamBqQt : cBqQt //皆砂性故使用cBqQt
             }
             else if (!iRamFrQtIsSandy && !iRamBqQtIsSandy) {
                 return returnZone ? iRamFrQt : cFrQt //皆黏性故使用cFrQt

@@ -45,7 +45,7 @@ import sepDepthStartEndByDepth from '../src/sepDepthStartEndByDepth.mjs'
 import smoothDepthByKey from '../src/smoothDepthByKey.mjs'
 
 
-//spec: opt只讀自有屬性且每鍵一次, 非一般物件視為未給, 無效值視為未給取預設(K3, V4); K3例外之鍵(unitSvSvp)給了而無效即throw, 訊息固定不含值(V19, V20)
+//spec: opt只讀自有屬性且每鍵一次, 非一般物件視為未給, 無效值視為未給取預設(K3, V4); K3例外之鍵(unitSvSvp, buildInterpFun之mode)給了而無效即throw, 訊息固定不含值(V19, V20)
 
 
 let readJson = (fn) => JSON.parse(fs.readFileSync(`./test/${fn}`, 'utf8'))
@@ -795,8 +795,9 @@ describe(`opt reading(getOptReader)`, function() {
     let warnsTags = (msgs, c) => tagsByKey(c).every((t) => msgs.some((s) => s.startsWith(`[w-geo ${t}] invalid opt.${c.k}: must be `)))
 
     describe(`opt.debug: an invalid value warns with the function tag`, function() {
-        //unitSvSvp給無效值即throw; 液化SPT之PGA, Mw, waterLevel*與smoothDepthByKey之ranger以ro.read取原值另行判定, 不經警告
+        //unitSvSvp與buildInterpFun之mode給無效值即throw; 液化SPT之PGA, Mw, waterLevel*與smoothDepthByKey之ranger以ro.read取原值另行判定, 不經警告
         let noWarn = (c) => c.k === 'unitSvSvp' ||
+            (c.n === 'buildInterpFun' && c.k === 'mode') ||
             (c.n.startsWith('calcLiquefactionSpt') && ['PGA', 'Mw', 'waterLevelUsual', 'waterLevelDesign'].includes(c.k)) ||
             (c.n === 'smoothDepthByKey' && c.k === 'ranger')
         for (let c of wiring) {

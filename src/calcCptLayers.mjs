@@ -6,6 +6,7 @@ import isNumber from 'lodash-es/isNumber.js'
 import dig from 'wsemi/src/dig.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import isearr from 'wsemi/src/isearr.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
@@ -156,6 +157,9 @@ function calcCptLayer(ltdt, method, opt = {}) {
             getType: (dt, kdt) => {
                 let Ic = get(dt, key, '')
                 let type = ''
+                if (!isenum(Ic)) {
+                    return type //非有效數字(含null、空字串與未給)不歸入任何分類, 否則與門檻比較時會被當成0
+                }
                 each(icis, (ici) => {
                     if (Ic < ici.max) {
                         type = `${key}(${dig(ici.min, 2)}-${dig(ici.max, 2)})`

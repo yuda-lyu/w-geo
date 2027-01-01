@@ -1,6 +1,7 @@
 import get from 'lodash-es/get.js'
 import map from 'lodash-es/map.js'
 import dtRelaPsdContent from './dtRelaPsdContent.mjs'
+import addRowErr from './lib/_addRowErr.mjs'
 
 
 function calcRelaPsdContent(ltdt, opt = {}) {
@@ -29,7 +30,9 @@ function calcRelaPsdContent(ltdt, opt = {}) {
             }
 
         }
-        catch (err) {}
+        catch (err) {
+            dt = addRowErr(dt, err)
+        }
 
         return dt
     })

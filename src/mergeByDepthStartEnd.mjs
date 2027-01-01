@@ -689,11 +689,11 @@ function mergeByDepthStartEnd(rows, opt = {}) {
             }
         }
 
-        //while proc
+        //while proc, 每輪合併1次並由該輪結果接續, 不得對合併前之列重算(會重複呼叫funMerge與重複計入來源指標)
         let r = proc(rows)
         while (r.merge) {
-            r = proc(rows)
             rows = r.rows
+            r = proc(rows)
         }
 
     }

@@ -533,14 +533,14 @@ describe(`unit-numJudge: 資料欄位(N1)`, function() {
         sameAsText((v) => calcLayersByCompress(rows(v), opt))
         sameAsText((v) => calcLayersByCompress([{ depthStart: v, depthEnd: 1, type: 'a' }, { depthStart: 1, depthEnd: 4, type: 'b' }, { depthStart: 4, depthEnd: 20, type: 'c' }], opt))
         sameAsText((v) => calcLayersByCompress([{ depthStart: 0, depthEnd: 5, type: 'a', ind: v }, { depthStart: 5, depthEnd: 10, type: 'b' }], { numMaxLayers: 5 }))
-        //baseOnOriginalLayers: 同type相鄰層合併後以原列回傳並附type_merge_*(未被合併之層無fromInds, 不回傳, 故此處以兩層同type使其合併)
+        //baseOnOriginalLayers: 以原列回傳並附type_merge_*, 未被合併之層(此處第3列)亦回傳, 其值為自身之type
         //type為有效數字(含前後空白之字串)轉number, 其餘字串(含'0x10'、'Infinity')原樣保留
         let rowsMg = (v) => [{ depthStart: 0, depthEnd: 5, type: v }, { depthStart: 5, depthEnd: 10, type: v }, { depthStart: 10, depthEnd: 12, type: 'b' }]
         let optMg = { numMaxLayers: 5, baseOnOriginalLayers: true }
         sameAsText((v) => calcLayersByCompress(rowsMg(v), optMg))
         for (let [v, tm] of [['7', 7], [' 7 ', 7], [7, 7], ['abc', 'abc'], ['0x10', '0x10'], ['Infinity', 'Infinity']]) {
             let rs = outcome(() => calcLayersByCompress(rowsMg(v), optMg)).ok
-            assert.deepStrictEqual(rs.map((x) => x['type_merge_2(5)']), [tm, tm], `type[${v}]`)
+            assert.deepStrictEqual(rs.map((x) => x['type_merge_2(5)']), [tm, tm, 'b'], `type[${v}]`)
         }
         assert.throws(() => calcLayersByCompress([{ depthStart: 0, depthEnd: 0.01, type: Infinity }, { depthStart: 0.01, depthEnd: 0.02, type: 'b' }, { depthStart: 0.02, depthEnd: 5, type: 'c' }], { numMaxLayers: 2, keyMgType: 'type' }), /invalid key\[type\]/)
     })

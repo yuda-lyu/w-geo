@@ -12,6 +12,12 @@ import cnst from './cnst.mjs'
 let Pa = cnst.Pa
 
 
+//isDepth, 含深度項之經驗式(Sinotech、Andrus)須有正之有效深度才可計算: 深度0代入負次方得Infinity, 負值得NaN; 不符者vs為null, 同其他輸入欄無效者
+function isDepth(v) {
+    return isenum(v, { use: 'positive' })
+}
+
+
 function calcCptVelocityShear(ltdt, opt = {}) {
 
     //ro
@@ -137,12 +143,12 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let depth = get(v, 'depth', null)
-            if (isenum(Icn) && isenum(qt)) {
+            if (isenum(Icn) && isenum(qt) && isDepth(depth)) {
                 Icn = Number(Icn)
                 if (Icn <= sepIcn) {
                     qt = Number(qt)
                     Icn = Number(Icn)
-                    depth = toFinNum(depth) ?? 0
+                    depth = Number(depth)
                     qt *= 1000 //MPa -> kPa
                     let ASF = 1
                     vs = 2.27 * (qt ** 0.451) * (Icn ** 1.250) * (depth ** (-0.103)) * ASF
@@ -198,12 +204,12 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let depth = get(v, 'depth', null)
-            if (isenum(Icn) && isenum(qt)) {
+            if (isenum(Icn) && isenum(qt) && isDepth(depth)) {
                 Icn = Number(Icn)
                 if (Icn > sepIcn) {
                     qt = Number(qt)
                     Icn = Number(Icn)
-                    depth = toFinNum(depth) ?? 0
+                    depth = Number(depth)
                     qt *= 1000 //MPa -> kPa
                     let ASF = 1
                     vs = 2.27 * (qt ** 0.360) * (Icn ** 1.992) * (depth ** (-0.096)) * ASF
@@ -228,11 +234,11 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let depth = get(v, 'depth', null)
-            if (isenum(Icn) && isenum(qt)) {
+            if (isenum(Icn) && isenum(qt) && isDepth(depth)) {
                 Icn = Number(Icn)
                 qt = Number(qt)
                 Icn = Number(Icn)
-                depth = toFinNum(depth) ?? 0
+                depth = Number(depth)
                 qt *= 1000 //MPa -> kPa
                 let ASF = 1
                 vs = 2.27 * (qt ** 0.412) * (Icn ** 0.989) * (depth ** 0.033) * ASF
@@ -243,18 +249,18 @@ function calcCptVelocityShear(ltdt, opt = {}) {
             // let Icn = get(v, 'Icn', null)
             let Icn = get(v, '_Ic', null) //bbb
             let depth = get(v, 'depth', null)
-            if (isenum(Icn) && isenum(qt)) {
+            if (isenum(Icn) && isenum(qt) && isDepth(depth)) {
                 qt = Number(qt)
                 Icn = Number(Icn)
-                depth = toFinNum(depth) ?? 0
+                depth = Number(depth)
                 qt *= 1000 //MPa -> kPa
                 let ASF = 1.115
                 vs = 2.62 * (qt ** 0.395) * (Icn ** 0.912) * (depth ** 0.124) * ASF
             }
         }
 
-        //save vs
-        v.vs = vs
+        //save vs, 各式算得非有限數者(負值之非整數次方得NaN, 0之負次方與log10(0)得Infinity)為null, 同輸入欄無效者
+        v.vs = toFinNum(vs)
 
         return v
     })

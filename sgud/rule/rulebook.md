@@ -19,6 +19,8 @@
 | R-OPT-READ-01 | 使用者之 opt 一律以 wsemi `getOptReader` 讀取:只讀自有屬性、每鍵一次、無效取預設(K3),決定資料口徑之鍵無效即拋(2026-12-11,排程第 1070 項 b 輪批 1;2026-12-12 批 3 含 `calcLiquefaction`,無預設之 `Mw`/`PGA` 給了而無效即拋) | 本檔 |
 | R-SMOOTH-WIN-01 | `smoothDepthByKey` 窗形之優先序(點數窗 > 深度窗 > 預設點數窗 5)與不改呼叫端物件(2026-12-11,排程第 1070 項) | 本檔 |
 | R-INPUT-CLEAR-01 | 參數檢測與自動清除:必要參數無效即拒絕且訊息固定不含值、標記先去頭尾空白再比對、訊息寫「自動清除」者確實清為 `null`(2026-12-11,排程第 1070 項) | 本檔 |
+| R-LAYER-FILL-01 | 分層、補值、合併、分區與剪力波速之輸出:缺值不歸類、不以 0 代算,原始列與每次合併皆恰處理一次,回傳型別不因選項而異(2027-01-01) | `rulebook_layer.md` |
+| R-ROW-ERR-01 | 逐列計算拋錯者不得靜默:原列保留而失敗原因記入 `err`(2027-01-01) | `rulebook_layer.md` |
 
 ## 分冊索引
 
@@ -29,6 +31,7 @@
 | `rulebook.md`(本檔) | 總說明、依條之〈索引〉、液化計算邏輯屬業主 | 〈索引〉、R-LIQ-OWNER-01 |
 | `rulebook_liq.md` | 方法名稱、內部函數之複製、整合路徑、公式之定義與出處 | R-LIQ-METHOD-01、R-LIQ-CLONE-01、R-LIQ-INTEG-01、R-LIQ-LIT-01 |
 | `rulebook_input.md` | 有限數、位置參數與資料欄、`interp1` 重複 x、opt 之生效與讀取、窗形、自動清除、訊息 | R-JUDGE-FINITE-01、R-NUM-JUDGE-01、R-INTERP1-DUPX-01、R-OPT-KEY-01、R-OPT-READ-01、R-SMOOTH-WIN-01、R-INPUT-CLEAR-01、R-MSG-V19-01 |
+| `rulebook_layer.md` | 分層、補值、合併、分區、剪力波速之輸出;逐列計算失敗之記錄 | R-LAYER-FILL-01、R-ROW-ERR-01 |
 
 ## R-LIQ-OWNER-01 液化計算邏輯屬業主,非業主要求不改
 

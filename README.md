@@ -243,6 +243,27 @@ SPT 液化之錯誤與提示分三種欄位，`calcLiquefactionSpt` 於 `dtRes`�
 - 輸出欄名：`sptNJRA2017-FS`、`sptNJRA2017-PL` 等以方法名起首之欄隨之改為 `sptJRA2017-…`；已存之成果須自行換名。
 - 不認得之方法名：訊息由 `func is not a function` 改為 `invalid methods[<序號>]: must be one of 'sptSeed', …`(序號由 0 起，列出該分析種類之全部可用名稱，不回顯傳入之名稱)。`calcLiquefaction.calc` 仍為拋錯，`calcLiquefactionSpt` 仍記於 `dtRes.err`，`calcLiquefactionSptForCriticalPga` 記於 `err`。只認方法物件之自有鍵：`'toString'` 等原型鏈上之名稱亦視為不認得(舊版不報錯而輸出無意義之欄)。
 
+### 分層、補值、剪力波速與逐列計算錯誤之修正(版本晚於 1.2.93)
+
+液化評估與垂直應力之輸出不變。以下各項只在所列情形改變輸出，其餘輸入之結果與先前相同：
+
+| 函數與情形 | 先前 | 現在 | 使用端須做之事 |
+| --- | --- | --- | --- |
+| `complementDepthData`，`afterSearchMode` 為 `'no'` 而偵測到急墜段 | 回傳 `undefined` | 回傳處理後之數據陣列(起訖為同一列者原樣回傳) | 移除自行補上之 `undefined` 處置 |
+| `calcLayersByCompress`，`baseOnOriginalLayers` 為 `true` | 未與他層合併之原始列不輸出 | 每一原始列恰輸出一次，次序同輸入，以 `layer_no` 標示所屬層 | 先前自行補回缺漏之列者移除之，否則重複 |
+| `calcLayersByCompress`，自訂 `keyDepthStart`、`keyDepthEnd`、`keyInd`、`keyFromInds` | 未轉交合併步驟：相接之同類層未合併、指標欄仍用預設欄名 | 與用預設欄名者逐層相同 | 層數可能變少；讀 `ind`、`fromInds` 者改讀自訂之欄名 |
+| `calcLayersByCompress`，`saveFromInds` 為 `false` | 仍輸出 `ind`、`fromInds` | 不輸出 | 需要來源指標者改給 `true` 或不給 |
+| `calcLayersByCompress`，`levelsForThicknessMax`、`levelsForMgValueIcnDiffMax` 含空位(稀疏陣列) | 照用 | 視為未給，取預設 | 給完整之陣列 |
+| `calcCptLayers`，`Ic`、`Icn` 分層而該值為 `null`、`''`、未給等非有效數字 | `null`、`''` 與未給被當成 0，歸入最低一級 | 該列不歸入任何土類，不輸出(同其他分類方法之無分區者) | 輸出之層間可能有缺口，須能處理 |
+| `calcCptVelocityShear` 之 `Sinotech(2023)` 兩式與 `Andrus(2007)` 兩式，深度缺值或非正數 | `vs` 為 `Infinity`、`NaN` 或 0 | `vs` 為 `null` | 以 `vs` 為 `null` 判斷未計算 |
+| `calcCptVelocityShear` 之全部方法，算得非有限數(如錐尖阻抗為負、側摩擦為 0，或 `Hegazy and Mayne(1995) for all` 而錐尖阻抗約 13 kPa 以下) | `vs` 為 `NaN` 或 `Infinity` | `vs` 為 `null` | 同上 |
+| `mergeByDepthStartEnd`，`typeDetect` 為 `'iterate'` 且有合併 | 第一輪合併執行兩次：`funMerge` 多呼叫一次、`fromInds` 之指標重複 | 每次合併恰呼叫一次、指標不重複 | 先前自行去除重複指標者可移除 |
+| `calcDepthMaxCeil`、`calcDepthMinFloor`，`interval` 為 0 或負數 | 得 `NaN` 或方向相反之值 | 取預設 0.1 | 無 |
+| `buildInterpFun`，`mode` 給了而非 `'linear'`、`'stairs'`、`'blocks'` | 其他字串(如 `'Stairs'`)靜默以線性內插；空字串與非字串取預設 `'stairs'` | 一律拋 `invalid opt.mode: must be one of 'linear', 'stairs', 'blocks'` | 更正 `mode` 之值；要用預設 `'stairs'` 者不給 |
+| `simplifyRamsey`，`returnZone` 為 `true` 而採用孔隙水壓圖(僅該圖有分區，或 `fsFirst` 為 `false` 且兩圖皆為砂性而分類不同) | 回傳摩擦比圖之分區(可能為 `null`) | 回傳孔隙水壓圖之分區 | 依分區上色或統計者重新產生 |
+| `complementDepthData`、`calcDepthStartEndByConnect`、`calcDepthStartEndByDepth`、`calcDepthStartEndByGroup`、`checkDepth`，欄名含 `.` 或 `[]`(如 `'d.m'`) | 讀不到該欄：不補值、不檢出重複深度或層間缺口 | 與一般欄名者相同 | 原本通過之資料可能因深度重複或重疊而拋錯，須更正資料 |
+| `calcIntrpPsdContentIso`、`calcIntrpPsdContentUscs`、`calcRelaPlasticity`、`calcRelaPorous`、`calcRelaPsdContent`，某列計算拋錯 | 原列照回，無任何提示 | 該列之 `err` 欄記入失敗原因(如 `Error: invalid dt.GSD`；既有之 `err` 保留於前，以 `, ` 相接) | 以 `err` 判斷未計算之列；對整列逐欄比對者須計入此欄。接著送入液化分析者，該原因會併入其輸出之 `err` 與 `errLayers`，各計算值不變 |
+
 ### 相依 wsemi 升至 ^1.9.36(`judge`、`dig` 判定改變)
 
 - **深度比較之容差**：本套件以 wsemi `judge` 比較深度(起訖深度之連續、相等、先後)。`judge` 容差由固定 `1e-9` 改為 12 位有效數字(相對精度)：|x| 約 10～1000 與舊版同級，|x| ≥ 1000 較寬，|x| < 1 較嚴，且小於 `1e-9` 之小數不再歸零(如 `1e-11` 與 `0` 現可區分)。本套件全套測試執行中之 879,052 次 `judge` 呼叫，新舊版結果全部相同；一般深度(0.001～數百公尺)不受影響。

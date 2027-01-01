@@ -9,6 +9,7 @@ import isfun from 'wsemi/src/isfun.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import buildInterpFun from './buildInterpFun.mjs'
 import dtRelaPlasticity from './dtRelaPlasticity.mjs'
+import addRowErr from './lib/_addRowErr.mjs'
 
 
 function calcRelaPlasticity(ltdt, opt = {}) {
@@ -94,7 +95,9 @@ function calcRelaPlasticity(ltdt, opt = {}) {
             }
 
         }
-        catch (err) {}
+        catch (err) {
+            dt = addRowErr(dt, err)
+        }
 
         return dt
     })

@@ -199,7 +199,7 @@ function calcDepthStartEndByConnect(rows, opt = {}) {
         }
 
         //de0, ds1
-        let de0 = get(rows, `${k - 1}.${keyDepthEnd}`, null)
+        let de0 = get(rows[k - 1], keyDepthEnd, null)
         let ds1 = get(v, keyDepthStart, null)
         de0 = Number(de0)
         ds1 = Number(ds1)
@@ -223,7 +223,7 @@ function calcDepthStartEndByConnect(rows, opt = {}) {
         }
 
         //de0, ds1
-        let de0 = get(rows, `${k - 1}.${keyDepthEnd}`, null)
+        let de0 = get(rows[k - 1], keyDepthEnd, null)
         let ds1 = get(v, keyDepthStart, null)
         de0 = Number(de0)
         ds1 = Number(ds1)

@@ -1,5 +1,7 @@
 import get from 'lodash-es/get.js'
 import set from 'lodash-es/set.js'
+import has from 'lodash-es/has.js'
+import some from 'lodash-es/some.js'
 import each from 'lodash-es/each.js'
 import size from 'lodash-es/size.js'
 import isNumber from 'lodash-es/isNumber.js'
@@ -11,9 +13,23 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { toFinNum } from './lib/_num.mjs'
 
 
+//getCell, 取第k列之key欄, 先取列再取欄, 使欄名含'.'或'[]'者讀得到(不可併為單一路徑字串)
+function getCell(rows, key, k) {
+    return get(get(rows, k), key)
+}
+
+
+//setCells, 將第k0至k1列之key欄設為getValue(k); 欄名含'.'或'[]'而有任一列直接具該欄者以單一鍵寫入(缺該欄之列亦寫入同名欄), 其餘依路徑字串寫入
+function setCells(rows, key, k0, k1, getValue) {
+    let direct = some(rows, (v) => has(v, [key]))
+    for (let k = k0; k <= k1; k++) {
+        set(rows, direct ? [k, key] : `${k}.${key}`, getValue(k))
+    }
+}
+
+
 function gv(rows, key, k) {
-    let v = get(rows, `${k}.${key}`)
-    return toFinNum(v)
+    return toFinNum(getCell(rows, key, k))
 }
 
 
@@ -73,8 +89,8 @@ function getSuitable(rows, keyDepth, keyValue, indJump, searchLen, closedValue, 
     if (searchMode === 'no') {
         return {
             k: indJump,
-            depth: get(rows, `${indJump}.${keyDepth}`),
-            value: get(rows, `${indJump}.${keyValue}`),
+            depth: getCell(rows, keyDepth, indJump),
+            value: getCell(rows, keyValue, indJump),
         }
     }
 
@@ -82,8 +98,8 @@ function getSuitable(rows, keyDepth, keyValue, indJump, searchLen, closedValue, 
     if (!isnum(closedValue)) {
         return {
             k: indJump,
-            depth: get(rows, `${indJump}.${keyDepth}`),
-            value: get(rows, `${indJump}.${keyValue}`),
+            depth: getCell(rows, keyDepth, indJump),
+            value: getCell(rows, keyValue, indJump),
         }
     }
 
@@ -257,9 +273,9 @@ function getSuitable(rows, keyDepth, keyValue, indJump, searchLen, closedValue, 
 
 function cmpLinearFill(rows, keys, k0, k1) {
 
-    //check
+    //check, 起訖為同一列(afterSearchMode為'no'時)即無可處理之段, 原樣回傳
     if (k0 === k1) {
-        return
+        return rows
     }
     else if (k0 > k1) {
         throw new Error('k0 > k1')
@@ -276,14 +292,14 @@ function cmpLinearFill(rows, keys, k0, k1) {
         let v1 = gv(rows, key, k1)
         let len = k1 - k0
 
-        //set
-        for (let k = k0; k <= k1; k++) {
+        //setCells
+        setCells(rowsTemp, key, k0, k1, (k) => {
             let w0 = (k - k0) / len
             let w1 = (k1 - k) / len
             let v = w1 * v0 + w0 * v1
             // console.log('set', key, 'w0, w1', w0, w1, 'k, v', k, v, 'v0', v0, 'v1', v1)
-            set(rowsTemp, `${k}.${key}`, v)
-        }
+            return v
+        })
 
     })
 
@@ -293,9 +309,9 @@ function cmpLinearFill(rows, keys, k0, k1) {
 
 function cmpCut(rows, keys, k0, k1) {
 
-    //check
+    //check, 同cmpLinearFill
     if (k0 === k1) {
-        return
+        return rows
     }
     else if (k0 > k1) {
         throw new Error('k0 > k1')
@@ -307,10 +323,8 @@ function cmpCut(rows, keys, k0, k1) {
     //keys
     each(keys, (key) => {
 
-        //set
-        for (let k = k0; k <= k1; k++) {
-            set(rowsTemp, `${k}.${key}`, '')
-        }
+        //setCells
+        setCells(rowsTemp, key, k0, k1, () => '')
 
     })
 

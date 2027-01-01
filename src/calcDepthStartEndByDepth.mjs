@@ -182,7 +182,7 @@ function calcDepthStartEndByDepth(rows, opt = {}) {
         }
 
         //dc0, dc1
-        let dc0 = get(rows, `${k - 1}.${keyDepth}`, null)
+        let dc0 = get(rows[k - 1], keyDepth, null)
         let dc1 = get(v, keyDepth, null)
         dc0 = Number(dc0)
         dc1 = Number(dc1)

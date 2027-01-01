@@ -1,5 +1,6 @@
 import map from 'lodash-es/map.js'
 import dtRelaPorous from './dtRelaPorous.mjs'
+import addRowErr from './lib/_addRowErr.mjs'
 
 
 function calcRelaPorous(ltdt, opt = {}) {
@@ -17,7 +18,9 @@ function calcRelaPorous(ltdt, opt = {}) {
             }
 
         }
-        catch (err) {}
+        catch (err) {
+            dt = addRowErr(dt, err)
+        }
 
         return dt
     })

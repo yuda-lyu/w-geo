@@ -8,7 +8,6 @@ import isarr from 'wsemi/src/isarr.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
-import isearr from 'wsemi/src/isearr.mjs'
 import cstr from 'wsemi/src/cstr.mjs'
 import arrSort from 'wsemi/src/arrSort.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
@@ -55,11 +54,11 @@ function calcLayersByCompress(ltdt, opt = {}) {
     //keyMgValueIcn
     let keyMgValueIcn = ro('keyMgValueIcn', 'Icn', isestr)
 
-    //isLevels, 各級門檻須為非空陣列且元素皆有效數字, 否則視為未給
-    let isLevels = (v) => isearr(v) && v.every((x) => isenum(x))
+    //specLevels, 各級門檻須為非空陣列且元素皆有效數字(稀疏之格亦須檢測), 否則視為未給
+    let specLevels = { check: (x) => isenum(x), min: 1 }
 
     //levelsForThicknessMax
-    let levelsForThicknessMax = ro('levelsForThicknessMax', null, isLevels)
+    let levelsForThicknessMax = ro.arr('levelsForThicknessMax', null, specLevels)
     if (levelsForThicknessMax === null) {
         levelsForThicknessMax = [
             0.0201,
@@ -93,7 +92,7 @@ function calcLayersByCompress(ltdt, opt = {}) {
     }
 
     //levelsForMgValueIcnDiffMax
-    let levelsForMgValueIcnDiffMax = ro('levelsForMgValueIcnDiffMax', null, isLevels)
+    let levelsForMgValueIcnDiffMax = ro.arr('levelsForMgValueIcnDiffMax', null, specLevels)
     if (levelsForMgValueIcnDiffMax === null) {
         levelsForMgValueIcnDiffMax = [
             0.20,
@@ -137,11 +136,31 @@ function calcLayersByCompress(ltdt, opt = {}) {
     //rowsInTemp
     let rowsInTemp = cloneDeep(rowsIn)
 
+    //trackInds, 是否追蹤各層之來源: 依原始層輸出者須由來源指標取回各列, 故不儲存來源指標時亦須追蹤
+    let trackInds = saveFromInds || baseOnOriginalLayers
+
+    //baseOnOriginalLayers, 來源一律以列序追蹤, 不沿用輸入列既有之指標欄(其值未必為列序); 既有之值保留於rowsInTemp
+    if (baseOnOriginalLayers) {
+        rowsIn = map(rowsIn, (v, k) => {
+            v[keyInd] = k
+            delete v[keyFromInds]
+            return v
+        })
+    }
+
+    //optMerge, 合併相鄰同類層之設定, 鍵名須全數轉交
+    let optMerge = {
+        keyDepth,
+        keyDepthStart,
+        keyDepthEnd,
+        keyType,
+        saveFromInds: trackInds,
+        keyInd,
+        keyFromInds,
+    }
+
     //calcLayersByMerge
     if (true) {
-        let optMerge = {
-            keyType,
-        }
         rowsIn = calcLayersByMerge(rowsIn, optMerge)
         // console.log('rowsIn[0](calcLayersByMerge)', rowsIn[0], size(rowsIn))
     }
@@ -287,7 +306,7 @@ function calcLayersByCompress(ltdt, opt = {}) {
             //合併至上層(本層), 合併層儲存至下層
             rs[k][keyDepthEnd] = rs[k + 1][keyDepthEnd] //下層結束深度給上層
             rs[k] = updateLayerDepthAndThickness(rs[k])
-            if (saveFromInds) {
+            if (trackInds) {
                 rs[k] = updateLayerFromInds(rs[k + 1], rs[k]) //下層已合併指標儲存至上層
             }
             let r = rs[k] //儲存上層
@@ -298,7 +317,7 @@ function calcLayersByCompress(ltdt, opt = {}) {
             //合併至下層, 合併層為下層故不用再轉存
             rs[k + 1][keyDepthStart] = rs[k][keyDepthStart] //上層起始深度給下層
             rs[k + 1] = updateLayerDepthAndThickness(rs[k + 1])
-            if (saveFromInds) {
+            if (trackInds) {
                 rs[k + 1] = updateLayerFromInds(rs[k], rs[k + 1]) //上層已合併指標儲存至下層
             }
             rs[k] = null //標注須刪除上層
@@ -314,9 +333,6 @@ function calcLayersByCompress(ltdt, opt = {}) {
         rs = filter(rs, iseobj)
 
         //calcLayersByMerge
-        let optMerge = {
-            keyType,
-        }
         rs = calcLayersByMerge(rs, optMerge)
         // console.log('rs[0](calcLayersByMerge)', rs[0], size(rs))
 
@@ -624,12 +640,12 @@ function calcLayersByCompress(ltdt, opt = {}) {
         let _rowsOut = []
         each(rowsOut, (v, k) => {
         // console.log(k, v)
-            let type = v.type
+            let type = get(v, keyType)
             if (isenum(type)) {
                 type = Number(type)
             }
-            v.fromInds = arrSort(v.fromInds)
-            each(v.fromInds, (i) => {
+            let inds = isarr(v[keyFromInds]) ? arrSort(v[keyFromInds]) : [v[keyInd]] //未經合併之層無來源指標欄, 其來源即自身
+            each(inds, (i) => {
                 let r = rowsInTemp[i]
                 r['layer_no'] = k + 1
                 r[`type_merge_${nrsf}(${numMaxLayers})`] = type

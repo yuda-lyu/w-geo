@@ -30,8 +30,8 @@ function buildInterpFun(ltdt, keyDepth, keyTarget, opt = {}) {
     //keyDepthEnd
     let keyDepthEnd = ro('keyDepthEnd', 'depthEnd', isestr)
 
-    //mode
-    let mode = ro('mode', 'stairs', isestr) //每點為bar中心點向上下擴散
+    //mode, 預設stairs為每點為bar中心點向上下擴散; 決定內插所得之值, 故給了而不在清單內者拋錯, 不改用預設(opt非一般物件者同其餘各鍵視為未給)
+    let mode = ro.opt === 'object' ? ro.strictEnum('mode', 'stairs', ['linear', 'stairs', 'blocks']) : 'stairs'
 
     //ps, 提取數據
     let ps = []

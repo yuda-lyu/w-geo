@@ -137,6 +137,8 @@
 2. 呼叫本套件之深度工具函數(`calcDepthStartEndByDepth`、`calcDepthMax`、`calcDepthMin`、`calcDepthMaxMin`)時,轉傳 `keyDepth`、`keyDepthStart`、`keyDepthEnd`(或整個 `opt`).
 3. 傳給被呼叫函數之選項名須存在於被呼叫函數(以 Grep 被呼叫函數之 `ro('<名>'`、`ro.num('<名>'`、`ro.int('<名>'` 核對);不存在之選項名會被靜默忽略.
 4. 測試以「給自訂鍵名之結果與預設鍵名相同」為 oracle,另以同列放置預設欄名之誘餌值(與自訂欄不同),證明讀的是自訂欄.
+5. 呼叫 `calcLayersByMerge` 者,深度、分類與來源指標之鍵名(`keyDepthStart`、`keyDepthEnd`、`keyType`、`keyInd`、`keyFromInds`)及 `saveFromInds` 須全數轉傳(或整個 `opt`)(2027-01-01).
+6. **欄名可含 `.` 或 `[]`**:讀某列之某欄一律先取列再取欄(`get(rows[k - 1], key)`),不得把列序與欄名併成一個路徑字串(併了之後欄名會被拆成巢狀路徑而讀不到,且不報錯);寫入時該列或他列直接具該欄者以單一鍵寫入(2027-01-01).
 
 ### 盤點指令與站點全集(2026-12-11)
 
@@ -152,9 +154,13 @@
 | `dtIntrpPsdBySize.mjs` 讀 `GSP` | **本輪補套**(`get(dt, keyGSP, '')`) |
 | `dtIntrpPsdContentIso.mjs`、`dtIntrpPsdContentUscs.mjs` `find(psds, …)` 與取 fraction | 已套(第 b 輪批 1):以 `[keySize]`、`[keyFraction]` 讀 |
 
+規則 5 盤點:`Grep "calcLayersByMerge\(" src`(扣除定義與 JSDoc 範例須 3 處):`calcLayersByCompress.mjs` 2 處(已轉傳,共用 `optMerge`)、`calcCptLayers.mjs` 1 處(已轉傳,整個 `opt`).
+
+規則 6 盤點:`Grep "\b[gs]et\((rows|rs|ltdt|rowsTemp)\b[^)]*`" src`(樣式末為反引號;須只剩 `buildSvsAndSvps.mjs` 2 處、`calcCptUnitWeight.mjs` 3 處、`complementDepthData.mjs` 1 處).前兩檔**刻意不改**(其輸出流入垂直應力,依 R-LIQ-OWNER-01;含 `.` 之欄名於該處拋錯,不會算出錯值);`complementDepthData.mjs` 為 `setCells` 之路徑寫入分支(各列皆無同名之直接欄時才用).已套:`complementDepthData.mjs`(`getCell`、`setCells`)、`calcDepthStartEndByConnect.mjs` 2 處、`calcDepthStartEndByDepth.mjs`、`calcDepthStartEndByGroup.mjs`、`checkDepth.mjs` 各 1 處.
+
 ### 測試對應
 
-`test/unit-optApplied.test.mjs` 之 `D-GE02`(7 案)、`D-GE03`(4 案)、`D-GE04`(5 案)、`D-GE17`(3 案,經具名匯出 `buildIntrpSvSvp`).單跑:`npx mocha --no-parallel test/unit-optApplied.test.mjs --timeout 180000`(以 `quiet-run --lock` 包).
+規則 5、6:`test/unit-layerAndFill.test.mjs` 之 `calcLayersByCompress`、`complementDepthData`、`column names containing a dot or brackets`.`test/unit-optApplied.test.mjs` 之 `D-GE02`(7 案)、`D-GE03`(4 案)、`D-GE04`(5 案)、`D-GE17`(3 案,經具名匯出 `buildIntrpSvSvp`).單跑:`npx mocha --no-parallel test/unit-optApplied.test.mjs --timeout 180000`(以 `quiet-run --lock` 包).
 
 ## R-OPT-READ-01 使用者之 opt 之讀取與無效值處置
 
@@ -164,10 +170,11 @@
 
 1. 使用者傳入之 opt 一律以 `getOptReader`(變數名 `ro`)讀取,不用 lodash `get`、解構或點號.
 2. `ro(key, def, check, desc)` **必帶 check**(不給 check 一律回 def,等於該鍵永遠失效).數值鍵 `ro.num`(`isenum`,`'0x10'`、`Infinity` 無效),整數鍵 `ro.int`(`iseint`);字串、函數、布林、列舉、陣列各給對應之 check(陣列連元素一起判).
-3. 決定資料口徑之鍵(`unitSvSvp`)經 `src/lib/_num.mjs` 之 `readUnitSvSvp(ro, { required, def })`(`ro.strict`);CPT 與垂直應力 `required: true`,SPT 液化 `required: false`(取 `'kPa'`),`calcCpt` 之 `stress` 為 `required: false`、`def: 'MPa'`.
+3. 決定資料口徑之鍵(`unitSvSvp`)經 `src/lib/_num.mjs` 之 `readUnitSvSvp(ro, { required, def })`(`ro.strict`);CPT 與垂直應力 `required: true`,SPT 液化 `required: false`(取 `'kPa'`),`calcCpt` 之 `stress` 為 `required: false`、`def: 'MPa'`.決定內插所得之值者同屬此類:`buildInterpFun` 之 `mode` 以 `ro.strictEnum` 讀取,給了而不在清單內(含空字串、非字串)即拋固定訊息;`opt` 非一般物件時仍視為未給(取 `'stairs'`)(2027-01-01).
 4. 同一讀取器同一鍵只讀一次;無效時另取預設之鍵須沿用同一取值者(如 `rsatIni`)於入口讀一次再傳入,不在下層重讀.迭代(`calcCptUnitWeight`)與逐列(`calcCpt`)之處各自建讀取器重讀,同舊版.
 5. 向下展開整份 opt 時,只在 `ro.opt === 'object'` 時展開(`{ ...(ro.opt === 'object' ? opt : {}), … }`),否則非一般物件之鍵經展開復活.
 6. 套件內部建構之 cfg 若以解構讀且鍵可能缺,先鋪預設(`{ …預設, ...cfg }`),使解構只讀自有屬性.
+7. 陣列鍵以 `ro.arr(key, def, { check, min })` 讀取:稀疏之格亦須檢測(`Array.prototype.every` 跳過空位而放行),且回副本(2027-01-01).盤點:`Grep "\.every\(" src`,須只剩 `calcLiquefactionSptForCriticalPga.mjs` 之 `stlLims`、`keysPick` 2 站(刻意不套:液化檔案,依 R-LIQ-OWNER-01 須經核准);已套:`calcLayersByCompress.mjs` 之 `levelsForThicknessMax`、`levelsForMgValueIcnDiffMax`.
 
 ### 盤點指令與站點全集(2026-12-11)
 
@@ -237,7 +244,7 @@
 
 ### 盤點指令與站點全集(2026-12-12)
 
-- 站點:`node test/tools/listMsgSites.mjs`(179 站／60 檔,`--all` 含液化 627 站／69 檔);其中插值非名稱或索引者 0 站(`test/unit-messages.test.mjs` 之 `NAME_EXPRS` 與限定於各檔之 `NAME_EXPRS_BY_FILE` 以外;`key` 於 `calcCptLayers` 為參數值,故不得列為通用名稱),`kpErr` 帶值 14 站(`relaPlasticity` 10、`relaPorous` 4,規則 3).
+- 站點:`node test/tools/listMsgSites.mjs`(180 站／61 檔〔2027-01-01〕;2026-12-12 時為 179 站／60 檔,`--all` 含液化 627 站／69 檔);其中插值非名稱或索引者 0 站(`test/unit-messages.test.mjs` 之 `NAME_EXPRS` 與限定於各檔之 `NAME_EXPRS_BY_FILE` 以外;`key` 於 `calcCptLayers` 為參數值,故不得列為通用名稱),`kpErr` 帶值 14 站(`relaPlasticity` 10、`relaPorous` 4,規則 3).
 - 守門:`npx mocha --no-parallel test/unit-messages.test.mjs`——逐檔站數釘住(`SITES_BY_FILE`:檔名→[throw, push, assign],新增、消失或遷移皆失敗;另釘總數)、插值檢查(名稱白名單限定各檔)、`ckJudge` 呼叫之第 4、5 引數為字面界限值、`throw` 前一行不得為無條件之 `console`、`useShowLog` 守護之 console 逐檔釘住、掃描器盲點自測與正例自驗(修前寫法判為帶值).
 - 盲點:掃描器為詞法掃描,看不到「以變數持有之訊息」(`calcCpt` 3 站)、運算式中以 `+` 串接之訊息、`catch` 後重拋之訊息;此三類以逐站案或人工盤點.
 

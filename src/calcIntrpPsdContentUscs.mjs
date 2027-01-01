@@ -1,5 +1,6 @@
 import map from 'lodash-es/map.js'
 import dtIntrpPsdContentUscs from './dtIntrpPsdContentUscs.mjs'
+import addRowErr from './lib/_addRowErr.mjs'
 
 
 function calcIntrpPsdContentUscs(ltdt, opt = {}) {
@@ -18,7 +19,9 @@ function calcIntrpPsdContentUscs(ltdt, opt = {}) {
             }
 
         }
-        catch (err) {}
+        catch (err) {
+            dt = addRowErr(dt, err)
+        }
 
         return dt
     })

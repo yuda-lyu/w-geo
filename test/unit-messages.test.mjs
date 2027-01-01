@@ -361,7 +361,7 @@ describe(`unit-messages: 原始碼掃描(守門)`, function() {
     }
 
     it('掃描範圍與站點數(逐檔釘住; 新增、消失或遷移皆須同步檢視)', function() {
-        assert.strictEqual(files.length, 60, '掃描檔數')
+        assert.strictEqual(files.length, 61, '掃描檔數')
         let got = {}
         for (let s of sites) {
             got[s.file] = got[s.file] || [0, 0, 0]

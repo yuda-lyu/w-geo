@@ -7,8 +7,8 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
 
 function calcDepthMaxCeil(depth, interval) {
 
-    //interval, 須為有效數字(有限數或十進位字串, 轉number使用), 否則取0.1
-    if (isenum(interval)) {
+    //interval, 須為正之有效數字(有限數或十進位字串, 轉number使用), 否則取0.1
+    if (isenum(interval, { use: 'positive' })) {
         interval = Number(interval)
     }
     else {
@@ -24,8 +24,8 @@ function calcDepthMaxCeil(depth, interval) {
 
 function calcDepthMinFloor(depth, interval) {
 
-    //interval, 須為有效數字(有限數或十進位字串, 轉number使用), 否則取0.1
-    if (isenum(interval)) {
+    //interval, 須為正之有效數字(有限數或十進位字串, 轉number使用), 否則取0.1
+    if (isenum(interval, { use: 'positive' })) {
         interval = Number(interval)
     }
     else {
